@@ -839,7 +839,7 @@ function capsule(r,len,material){return new THREE.Mesh(new THREE.CapsuleGeometry
 var MAPS=[
   {id:"arena",name:"Arena RHEMA",desc:"A arena noturna clássica, com portão, lanternas de fogo e gelo"},
   {id:"plaza",name:"Praça Florida",desc:"Praça gramada bem florida, com fonte, bancos e piqueniques"},
-  {id:"church",name:"Igreja Moderna",desc:"Palco grande e iluminado, com banda tocando ao fundo"},
+  {id:"church",name:"PALCO",desc:"Palco grande e iluminado, com banda tocando ao fundo"},
   {id:"random",name:"Aleatório",desc:"O jogo sorteia um dos três mapas para a luta"}
 ];
 var MAP_IDS=["arena","plaza","church"];
@@ -875,7 +875,7 @@ var MAP_LOOK={
 /* Mapa autoritativo do online: depois que o anfitrião define o mapa, o
    convidado fica travado nele — preview local, tela de mapa antiga ou
    estado anterior (ex.: Praça Florida) nunca sobrescrevem o mapa do
-   anfitrião (ex.: Igreja Moderna) no lobby, contagem, luta ou revanche. */
+   anfitrião (ex.: PALCO) no lobby, contagem, luta ou revanche. */
 function hostMapLockId(){
   if(typeof mode!=="undefined"&&mode==="online-guest"&&
      typeof online!=="undefined"&&online&&isMapId(online.hostMapId))
@@ -1311,7 +1311,7 @@ function makeBgPerson(parent,x,y,z,scale,shirt,pants,pose,seed){
   });
 })();
 
-/* ===== Mapa: Igreja Moderna =====
+/* ===== Mapa: PALCO =====
    Interior de igreja evangélica moderna: palco grande e iluminado ao
    fundo com telão de LED, bateria, guitarrista, baixista e tecladista
    tocando, púlpito e congregação nas laterais/primeiro plano. Os
