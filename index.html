@@ -2727,10 +2727,10 @@ function renderRoster(){
     card.className="card "+skin.element;
     card.setAttribute("role","button");card.setAttribute("tabindex","0");
     card.setAttribute("aria-pressed","false");
-    card.setAttribute("aria-label","Selecionar "+CHARS[charKey].name+", skin "+skin.skinName+", poder "+skin.powerLabel);
+    card.setAttribute("aria-label","Selecionar "+CHARS[charKey].name+", poder "+skin.powerLabel);
     card.innerHTML='<div class="art"><img src="'+skin.full+'" alt="'+CHARS[charKey].name+
-      ' — skin '+skin.skinName+'"></div><div class="body"><h2>'+CHARS[charKey].name+
-      '</h2><div class="stats">Skin: '+skin.skinName+'<br>Poder: '+skin.powerLabel+'</div></div>';
+      '"></div><div class="body"><h2>'+CHARS[charKey].name+
+      '</h2><div class="stats">Poder: '+skin.powerLabel+'</div></div>';
     function choose(){selectFighter(charKey,card);}
     card.addEventListener("click",choose);
     card.addEventListener("keydown",function(e){
@@ -5378,9 +5378,9 @@ function renderOnlineCharPick(containerId,currentCharKey,disabled,onPick){
     var on=currentCharKey===charKey;
     b.className=on?"on":"";
     b.setAttribute("aria-pressed",on?"true":"false");
-    b.setAttribute("aria-label","Escolher "+CHARS[charKey].name+", skin "+skin.skinName+", poder "+skin.powerLabel);
-    b.innerHTML='<img src="'+skin.full+'" alt="'+CHARS[charKey].name+' — skin '+skin.skinName+'">'+
-      '<span>'+CHARS[charKey].name+'</span><small>Skin: '+skin.skinName+'<br>Poder: '+skin.powerLabel+'</small>';
+    b.setAttribute("aria-label","Escolher "+CHARS[charKey].name+", poder "+skin.powerLabel);
+    b.innerHTML='<img src="'+skin.full+'" alt="'+CHARS[charKey].name+'">'+
+      '<span>'+CHARS[charKey].name+'</span><small>Poder: '+skin.powerLabel+'</small>';
     b.addEventListener("click",function(){audio();onPick(charKey);});
     wrap.appendChild(b);
   });
