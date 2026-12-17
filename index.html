@@ -877,6 +877,7 @@
     <div class="map-current" id="endMapCurrent"></div>
     <div class="menu-actions">
       <button class="btn btn-fire" id="rematchBtn" style="width:auto;margin:0">REVANCHE</button>
+      <button class="btn btn-ghost" id="changeCharBtn">TROCAR PERSONAGEM</button>
       <button class="btn btn-online hidden" id="lobbyBtn" style="width:auto;margin:0">VOLTAR AO LOBBY ONLINE</button>
       <button class="btn btn-ghost" id="endMapBtn">TROCAR MAPA</button>
       <button class="btn btn-ghost" id="menuBtn">MENU PRINCIPAL</button>
@@ -983,6 +984,15 @@ var MARCELO_METAL_MULTIPLIER=2;
    e ataca normalmente (só vale a colisão normal entre corpos). */
 var LASER_WARNING_TIME=1.0;
 var LASER_BEAM_TIME=4.0;
+/* Hits do feixe: a cada 0,25s de exposição (4 hits/s), cada um com metade
+   do dano de um chute do Victor (multiplicador dele já aplicado em
+   kickDmg) — 1s acertando = 2 chutes cheios; 4s = 16 hits. A queimadura
+   acompanha proporcional: 0,25 HP/s por 2s a cada hit, cumulativa, com a
+   mesma taxa total de antes no feixe contínuo (teto de 2 HP/s). */
+var LASER_HIT_INTERVAL=0.25;
+var LASER_HIT_KICK_FRACTION=0.5;
+var LASER_BURN_RATE=0.25;
+var LASER_BURN_TIME=2;
 /* Pulo duplo: o 1º impulso leva os pés a ~1,08 m; o 2º, apertado perto do topo,
    eleva os pés a ~2,4 m — acima da cabeça do Victor (1,83 m) tempo suficiente
    para atravessar o rival e pousar do outro lado. */
@@ -3811,7 +3821,7 @@ var MARCELO_CFG=makeCfg({height:1.86,bulk:1.18,skin:0xd9a276,skinShade:0xbd855c,
   shoeColor:0x2a2e36,soleColor:0xf2f0ea,shoeType:"sneaker",auraColor:0xb8c7d9});
 
 /* ================= ESTADO DO JOGO ================= */
-var CHAR_ORDER=["victor","ana","lucas","ludmilla","gabriel","isabela","luis","paulo","milena","nycolle","giovanna","marcelo"];
+var CHAR_ORDER=["victor","ana","gabriel","ludmilla","marcelo","lucas","giovanna","nycolle","paulo","milena","luis","isabela"];
 /* Balanceamento por porte (altura/peso já cadastrados): quem é menor e mais
    leve anda mais rápido e bate mais fraco; quem é maior e mais pesado anda
    mais devagar e bate mais forte. Os multiplicadores são do PERSONAGEM —
@@ -3831,7 +3841,8 @@ var CHAR_ORDER=["victor","ana","lucas","ludmilla","gabriel","isabela","luis","pa
    Danos percentuais fixos (onda do Gabriel 30% da vida, carro do Luis 35%
    da vida) e ticks fixos de status (queimaduras, choque de 3 HP) NÃO são
    multiplicados. Metal do Marcelo (×2), visor do Lucas (×2) e laser do
-   Discipulador (dano de chute) empilham sobre o dano já multiplicado. */
+   Discipulador (metade do dano de chute por hit, 4 hits/s) empilham sobre
+   o dano já multiplicado. */
 var BASE_MOVE_SPEED=2.35;      /* velocidade atual do Luis Henrique */
 var BASE_PUNCH_DMG=61/12;      /* média do soco do elenco antes do ajuste */
 var BASE_KICK_DMG=93/12;       /* média do chute do elenco antes do ajuste */
@@ -4328,9 +4339,11 @@ function tickStatuses(f,dt){
       e dar pulo duplo sem cancelar; ser atingido também não cancela.
    2) FEIXE de 4,0s INDEFENSÁVEL na direção do olhar, com o Victor livre
       para andar, pular e dar pulo duplo (o feixe nasce dos olhos e
-      acompanha posição, altura e direção dele). A cada 1s de exposição, o
-      rival leva dano de um chute e ganha uma queimadura cumulativa de
-      1 HP/s por 2s — defender não reduz nenhum dos dois. O tick NÃO
+      acompanha posição, altura e direção dele). A cada 0,25s de exposição
+      (4 hits por segundo), o rival leva metade do dano de um chute do
+      Victor — 1s no feixe = 2 chutes cheios — e ganha uma queimadura
+      cumulativa de 0,25 HP/s por 2s; defender não reduz nenhum dos dois.
+      O tick NÃO
       empurra, NÃO atordoa, NÃO desacelera, NÃO cancela ação e NÃO trava
       input nem sobrescreve a velocidade do atingido: quem está no raio
       anda para frente contra ele ganhando terreno, anda para trás, pula,
@@ -4384,18 +4397,19 @@ function updateLaser(f,opp,dt){
   if(hit){
     burst(opp.x-f.facing*.18,eyeY,.28,3,0xffa02e,2.0,.4,.8,2);
     f.laserHitAcc+=dt;
-    while(f.laserHitAcc>=1){
-      f.laserHitAcc-=1;
+    /* epsilon: resíduo de ponto flutuante não rouba o 16º hit do feixe */
+    while(f.laserHitAcc>=LASER_HIT_INTERVAL-1e-9){
+      f.laserHitAcc-=LASER_HIT_INTERVAL;
       /* dano puro: sem empurrão, sem atordoamento, sem hitstop e sem
          tocar em vx/vy/ação do atingido — ele segue livre durante o raio */
-      var landed=applyDamage(f,opp,f.char.kickDmg,
+      var landed=applyDamage(f,opp,f.char.kickDmg*LASER_HIT_KICK_FRACTION,
         {noKnock:true,noStun:true,heavy:true,noHitstop:true,unblockable:true,isSpecial:true,color:0xffa02e,colorCss:"#ffb03a"});
       if(landed==="hit"&&opp.hp>0){
-        addBurn(opp,1,2,"laser");
+        addBurn(opp,LASER_BURN_RATE,LASER_BURN_TIME,"laser");
         dmgNumber(opp.x,opp.y+opp.char.cfg.height+.2,
           "QUEIMADURA ×"+opp.burns.length,"#ffb03a");
       }
-      if(landed==="reflect"&&f.hp>0)addBurn(f,1,2,"laser");
+      if(landed==="reflect"&&f.hp>0)addBurn(f,LASER_BURN_RATE,LASER_BURN_TIME,"laser");
       if(opp.hp<=0||f.hp<=0)break;
     }
   }
@@ -6646,6 +6660,34 @@ $("rematchBtn").addEventListener("click",function(){
   }
   startMatch();
 });
+/* TROCAR PERSONAGEM no fim da partida: volta para a escolha de personagem
+   sem passar pelo menu principal. Local: mantém o modo (CPU ou 2P) e recomeça
+   o fluxo normal — personagem, skin, mapa e luta (no 2P os dois escolhem de
+   novo em sequência). Online: mesmo retorno conectado ao lobby do botão
+   "VOLTAR AO LOBBY ONLINE" (requestOnlineLobby), com a mesma proteção contra
+   cliques simultâneos e mensagens antigas — a conexão e o código se mantêm. */
+function changeCharacterFromEnd(){
+  audio();
+  if(mode==="online-host"||mode==="online-guest")return requestOnlineLobby();
+  if(gameState!=="matchEnd")return false;
+  var type=(mode==="2p")?"2p":"cpu";
+  skinFlow={type:type,step:0,charKey:"victor",p1CharKey:"victor"};
+  mode=type;humanSide=0;
+  selectingFighter=false;
+  paused=false;gameState="menu";stateT=0;timeScale=1;slowmoT=0;hitstop=0;shake=0;
+  F.forEach(function(f){f.wins=0;f.meter=0;});
+  resetPositions();F[0].x=-ARENA_MENU_X;F[1].x=ARENA_MENU_X;
+  $("hud").style.display="none";
+  refreshNowPlayingPosition(); /* aviso da música abaixo do HUD na luta */
+  $("topbtns").style.display="none";
+  $("touch").classList.remove("playing");
+  $("endScreen").classList.add("hidden");
+  $("pauseScreen").classList.add("hidden");
+  openRoster();
+  updateMusic();
+  return true;
+}
+$("changeCharBtn").addEventListener("click",function(){changeCharacterFromEnd();});
 $("lobbyBtn").addEventListener("click",function(){requestOnlineLobby();});
 $("menuBtn").addEventListener("click",backToMenu);
 $("pauseMenuBtn").addEventListener("click",backToMenu);
@@ -7871,6 +7913,10 @@ window.RHEMA_FIGHT_DEBUG={
   MARCELO_METAL_MULTIPLIER:MARCELO_METAL_MULTIPLIER,
   BASE_MOVE_SPEED:BASE_MOVE_SPEED,BASE_PUNCH_DMG:BASE_PUNCH_DMG,BASE_KICK_DMG:BASE_KICK_DMG,
   MOVE_SPEED_FACTOR:MOVE_SPEED_FACTOR,
+  LASER_WARNING_TIME:LASER_WARNING_TIME,LASER_BEAM_TIME:LASER_BEAM_TIME,
+  LASER_HIT_INTERVAL:LASER_HIT_INTERVAL,LASER_HIT_KICK_FRACTION:LASER_HIT_KICK_FRACTION,
+  LASER_BURN_RATE:LASER_BURN_RATE,LASER_BURN_TIME:LASER_BURN_TIME,
+  updateLaser:updateLaser,burnRate:burnRate,
   camera:function(){return {x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,aspect:camera.aspect};},
   projectiles:function(){return projectiles;},
   state:function(){return {gameState:gameState,mode:mode,humanSide:humanSide,round:round,roundTimer:roundTimer};},
@@ -7912,6 +7958,7 @@ window.RHEMA_FIGHT_DEBUG={
         artist:$("nowPlayingArtist").textContent}};
   },
   requestOnlineLobby:requestOnlineLobby,applyOnlineLobbyReturn:applyOnlineLobbyReturn,
+  changeCharacterFromEnd:changeCharacterFromEnd,
   refreshEndButtons:refreshEndButtons,updateOnlineLobby:updateOnlineLobby,
   onlineShowLobby:onlineShowLobby,maybeStartCountdown:maybeStartCountdown,
   applyOnlineMap:applyOnlineMap,handleOnlineMessage:handleOnlineMessage,
