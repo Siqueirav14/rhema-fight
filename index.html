@@ -192,9 +192,15 @@
   /* Controles touch: esquerda/direita (ou analógico) à esquerda, poder/especial
      no centro, chute/soco/defesa/pulo em losango à direita — tudo dentro da
      tela, sem faixa de fundo, respeitando a safe-area. */
-  #touch{--tbtn:clamp(48px,14.5vw,66px);position:fixed;left:0;right:0;bottom:0;z-index:22;display:none;justify-content:space-between;align-items:flex-end;gap:6px;padding:0 calc(10px + env(safe-area-inset-right,0px)) calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) calc(10px + env(safe-area-inset-left,0px));pointer-events:none;touch-action:none}
+  /* Tamanho dos botões (Controles): Pequeno = tamanho de sempre (padrão),
+     Médio = diâmetro ×1,5 e Grande = diâmetro ×2. Tudo que é botão de
+     luta deriva de --tbtn (setas, analógico e seu botão interno, PODER,
+     ESPECIAL e o losango), incluindo texto/ícone e área de toque. */
+  #touch{--tbtn-scale:1;--tbtn-base:clamp(48px,14.5vw,66px);--tbtn:calc(var(--tbtn-base)*var(--tbtn-scale));position:fixed;left:0;right:0;bottom:0;z-index:22;display:none;justify-content:space-between;align-items:flex-end;gap:6px;padding:0 calc(10px + env(safe-area-inset-right,0px)) calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) calc(10px + env(safe-area-inset-left,0px));pointer-events:none;touch-action:none}
+  body.btnsize-medio #touch{--tbtn-scale:1.5}
+  body.btnsize-grande #touch{--tbtn-scale:2}
   body.touch #touch.playing{display:flex}
-  @media (orientation:landscape) and (max-height:520px){#touch{--tbtn:clamp(44px,12.5vh,56px)}}
+  @media (orientation:landscape) and (max-height:520px){#touch{--tbtn-base:clamp(44px,12.5vh,56px)}}
   .tmove{flex:none;display:flex;align-items:flex-end}
   #arrowPad{display:flex;gap:8px}
   .tcenter{flex:none;display:flex;flex-direction:column;gap:8px;align-items:center}
@@ -213,19 +219,71 @@
   .tright .pos-jump.on{transform:translateX(-50%) scale(.93)}
   .tmove .tbtn.on,.tcenter .tbtn.on{transform:scale(.93)}
   /* analógico virtual: ocupa o mesmo espaço das duas setas */
-  #stick{pointer-events:auto;position:relative;width:calc(var(--tbtn)*2 + 8px);height:calc(var(--tbtn)*2 + 8px);border-radius:50%;border:2px solid rgba(255,255,255,.5);background:radial-gradient(circle,rgba(10,12,26,.38) 0 55%,rgba(10,12,26,.62) 78%);touch-action:none;-webkit-user-select:none;user-select:none}
+  #stick{pointer-events:auto;position:relative;width:calc(var(--tbtn)*2 + 8px*var(--tbtn-scale));height:calc(var(--tbtn)*2 + 8px*var(--tbtn-scale));border-radius:50%;border:2px solid rgba(255,255,255,.5);background:radial-gradient(circle,rgba(10,12,26,.38) 0 55%,rgba(10,12,26,.62) 78%);touch-action:none;-webkit-user-select:none;user-select:none}
   #stick.active{border-color:#fff;background:radial-gradient(circle,rgba(30,34,64,.5) 0 55%,rgba(16,18,40,.72) 78%)}
   .stick-dir{position:absolute;color:rgba(255,255,255,.65);font-size:calc(var(--tbtn)*.2);line-height:1;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.8)}
-  .sd-up{top:7px;left:50%;transform:translateX(-50%)}
-  .sd-down{bottom:7px;left:50%;transform:translateX(-50%)}
-  .sd-left{left:8px;top:50%;transform:translateY(-50%)}
-  .sd-right{right:8px;top:50%;transform:translateY(-50%)}
-  #stickKnob{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(40,44,80,.85) 70%);box-shadow:0 6px 16px rgba(0,0,0,.55);pointer-events:none}
+  .sd-up{top:calc(7px*var(--tbtn-scale));left:50%;transform:translateX(-50%)}
+  .sd-down{bottom:calc(7px*var(--tbtn-scale));left:50%;transform:translateX(-50%)}
+  .sd-left{left:calc(8px*var(--tbtn-scale));top:50%;transform:translateY(-50%)}
+  .sd-right{right:calc(8px*var(--tbtn-scale));top:50%;transform:translateY(-50%)}
+  /* botão interno do analógico: mesmo diâmetro de sempre no Pequeno
+     (46% da base) e escala exata ×1,5/×2 nos outros tamanhos */
+  #stickKnob{position:absolute;left:50%;top:50%;width:calc(var(--tbtn)*.92 + 1.84px*var(--tbtn-scale));height:calc(var(--tbtn)*.92 + 1.84px*var(--tbtn-scale));margin:calc(var(--tbtn)*-.46 - .92px*var(--tbtn-scale)) 0 0 calc(var(--tbtn)*-.46 - .92px*var(--tbtn-scale));border-radius:50%;border:2px solid rgba(255,255,255,.85);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(40,44,80,.85) 70%);box-shadow:0 6px 16px rgba(0,0,0,.55);pointer-events:none}
   #stick.active #stickKnob{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(70,76,130,.9) 70%)}
   /* analógico só esquerda/direita: trilho horizontal, botão só anda no eixo X */
   #stick.horizontal{height:calc(var(--tbtn)*1.18);border-radius:999px}
   #stick.horizontal .sd-up,#stick.horizontal .sd-down{display:none}
   #stick.horizontal #stickKnob{width:calc(var(--tbtn)*.92);height:calc(var(--tbtn)*.92);margin:calc(var(--tbtn)*-.46) 0 0 calc(var(--tbtn)*-.46)}
+  /* Botões Médio/Grande em retrato estreito: os três conjuntos não cabem
+     lado a lado sem se sobrepor, então ancoram nos cantos em dois níveis —
+     movimento no canto inferior esquerdo, PODER/ESPECIAL logo acima dele
+     e o losango à direita, elevado acima das setas. Com analógico,
+     PODER/ESPECIAL e o losango sobem acima da base do analógico. Em
+     retrato largo (tablet) e na paisagem de celular, os conjuntos seguem
+     lado a lado como sempre. */
+  @media (orientation:portrait) and (max-width:760px){
+    body.btnsize-grande #touch{top:0}
+    body.btnsize-grande #touch .tmove{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.btnsize-grande #touch .tcenter{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + var(--tbtn))}
+    body.btnsize-grande #touch .tright{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + var(--tbtn))}
+    body.btnsize-grande.move-analogH #touch .tcenter,
+    body.btnsize-grande.move-analogH #touch .tright{bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + var(--tbtn)*1.18)}
+    body.btnsize-grande.move-analog4 #touch .tcenter,
+    body.btnsize-grande.move-analog4 #touch .tright{bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + var(--tbtn)*2 + 8px*var(--tbtn-scale))}
+  }
+  @media (orientation:portrait) and (max-width:600px){
+    body.btnsize-medio #touch{top:0}
+    body.btnsize-medio #touch .tmove{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.btnsize-medio #touch .tcenter{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + var(--tbtn))}
+    body.btnsize-medio #touch .tright{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + var(--tbtn))}
+    body.btnsize-medio.move-analogH #touch .tcenter,
+    body.btnsize-medio.move-analogH #touch .tright{bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + var(--tbtn)*1.18)}
+    body.btnsize-medio.move-analog4 #touch .tcenter,
+    body.btnsize-medio.move-analog4 #touch .tright{bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + var(--tbtn)*2 + 8px*var(--tbtn-scale))}
+  }
+  /* Retrato bem estreito no Grande: o losango sobe um pouco mais para
+     SOCO não encostar em PODER. */
+  @media (orientation:portrait) and (max-width:380px){
+    body.btnsize-grande.move-arrows #touch .tright,
+    body.btnsize-grande.move-analog4 #touch .tright,
+    body.btnsize-grande.move-analogH #touch .tright{bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + var(--tbtn)*2.05)}
+    body.btnsize-grande.move-analog4 #touch .tcenter{left:calc(2px + env(safe-area-inset-left,0px))}
+    body.btnsize-grande.move-analog4 #touch .tright{right:calc(2px + env(safe-area-inset-right,0px))}
+  }
+  /* Paisagem estreita (celular pequeno/fold): movimento e losango nos
+     cantos inferiores e PODER/ESPECIAL acima do movimento — com o
+     analógico de 4 direções, PODER/ESPECIAL viram uma fileira no topo
+     central, para nada sair da tela nem cobrir os outros botões. */
+  @media (orientation:landscape) and (max-width:600px){
+    body.btnsize-medio #touch,body.btnsize-grande #touch{top:0}
+    body.btnsize-medio #touch .tmove,body.btnsize-grande #touch .tmove{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.btnsize-medio #touch .tright,body.btnsize-grande #touch .tright{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    body.btnsize-medio #touch .tcenter,body.btnsize-grande #touch .tcenter{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + var(--tbtn));margin-left:0}
+    body.btnsize-medio.move-analogH #touch .tcenter,
+    body.btnsize-grande.move-analogH #touch .tcenter{bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + var(--tbtn)*1.18)}
+    body.btnsize-medio.move-analog4 #touch .tcenter,
+    body.btnsize-grande.move-analog4 #touch .tcenter{flex-direction:row;left:50%;transform:translateX(-50%);bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}
+  }
   /* configuração Setas / Analógico (Controles e pausa) */
   .move-setting{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px;width:min(920px,94vw);background:rgba(10,12,26,.85);border:1.5px solid rgba(255,255,255,.28);border-radius:14px;padding:13px 16px;box-shadow:0 14px 36px rgba(0,0,0,.5)}
   .move-setting .ms-label{font-size:13px;font-weight:900;letter-spacing:.14em}
@@ -249,7 +307,65 @@
   .logo-small{width:min(44vw,168px);margin-bottom:2px}
   #menu .logo-small{width:min(42vw,170px)}
   #winner-box .logo-small{width:min(46vw,176px);margin-bottom:0}
-  #homeMenu .subtitle{margin:10px 0 30px}
+  /* Logo da mão RHEMA bem grande de fundo no menu principal, atrás da
+     logo e dos botões, com glitch leve e rapidão de tempos em tempos:
+     burst de ~0,25s a cada 5s (fatias deslocadas + cópias vermelha/ciano
+     + linhas de interferência) e volta ao normal. */
+  #homeMenu{overflow:hidden}
+  .hand-bg{position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+  #homeMenu>*:not(.hand-bg):not(.audio-corner){position:relative;z-index:1}
+  .hand-img{position:absolute;width:min(132vmin,980px);height:auto;opacity:.18;-webkit-user-drag:none}
+  .hand-base{animation:handGlitch 5s linear infinite}
+  .hand-r{opacity:0;filter:invert(48%) sepia(90%) saturate(600%) hue-rotate(-50deg) brightness(1.15);animation:handGlitchR 5s linear infinite}
+  .hand-c{opacity:0;filter:invert(72%) sepia(55%) saturate(520%) hue-rotate(150deg) brightness(1.1);animation:handGlitchC 5s linear infinite}
+  .hand-bg::after{content:"";position:absolute;inset:0;opacity:0;
+    background:repeating-linear-gradient(180deg,transparent 0 3px,rgba(255,255,255,.13) 3px 4px);
+    animation:handScan 5s linear infinite}
+  @keyframes handGlitch{
+    0%,88.9%,95%,100%{transform:none;clip-path:none}
+    89%{transform:translate(-4px,1px) skewX(-2deg);clip-path:inset(8% 0 4% 0)}
+    90.5%{transform:translate(5px,-1px);clip-path:inset(0 0 12% 0)}
+    92%{transform:translate(-3px,0) skewX(1.5deg);clip-path:inset(14% 0 0 0)}
+    93.5%{transform:translate(2px,1px);clip-path:none}
+  }
+  @keyframes handGlitchR{
+    0%,88.9%,95%,100%{opacity:0;transform:none;clip-path:none}
+    89%{opacity:.55;transform:translate(7px,0);clip-path:inset(12% 0 60% 0)}
+    90.5%{opacity:.55;transform:translate(-8px,0);clip-path:inset(46% 0 28% 0)}
+    92%{opacity:.42;transform:translate(5px,0);clip-path:inset(70% 0 8% 0)}
+    93.5%{opacity:.3;transform:translate(-4px,0);clip-path:inset(28% 0 52% 0)}
+  }
+  @keyframes handGlitchC{
+    0%,88.9%,95%,100%{opacity:0;transform:none;clip-path:none}
+    89%{opacity:.55;transform:translate(-7px,0);clip-path:inset(56% 0 16% 0)}
+    90.5%{opacity:.55;transform:translate(8px,0);clip-path:inset(4% 0 76% 0)}
+    92%{opacity:.42;transform:translate(-5px,0);clip-path:inset(34% 0 44% 0)}
+    93.5%{opacity:.3;transform:translate(4px,0);clip-path:inset(78% 0 4% 0)}
+  }
+  @keyframes handScan{
+    0%,88.9%,95%,100%{opacity:0}
+    89%,93.5%{opacity:1}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .hand-base,.hand-r,.hand-c,.hand-bg::after{animation:none}
+    .hand-r,.hand-c{display:none}
+  }
+  #homeMenu .main-menu{margin-top:28px}
+  /* Ícones de áudio sem texto (som, música, próxima): visual pequeno,
+     área de toque de 44px; desligado = apagado, com risco e sem ondas. */
+  .audio-corner{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));z-index:5;display:flex;gap:8px}
+  .audio-icon{position:relative;flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);
+    background:rgba(10,12,26,.62);color:#fff;cursor:pointer;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;padding:0;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);transition:opacity .15s,filter .15s,transform .08s}
+  .audio-icon:hover{filter:brightness(1.2)}
+  .audio-icon:active{transform:scale(.94)}
+  .audio-icon svg{width:22px;height:22px;display:block;pointer-events:none}
+  .audio-icon.off{opacity:.5;color:rgba(255,255,255,.75)}
+  .audio-icon.off .waves{display:none}
+  .audio-icon.off::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:2.5px;border-radius:2px;
+    background:#ff5348;transform:rotate(-38deg);box-shadow:0 1px 3px rgba(0,0,0,.8)}
+  #topbtns .audio-icon{width:42px;height:42px}
   .main-menu{display:flex;flex-direction:column;gap:12px;width:min(360px,88vw)}
   .main-menu .btn{width:100%;font-size:18px;padding:16px 20px;letter-spacing:.12em}
   .btn-online{background:linear-gradient(180deg,#4fc4f5,#1668b8)}
@@ -306,9 +422,35 @@
     #hud{padding-left:8px;padding-right:8px}
   }
 
-  /* aviso breve (tela cheia / deitar o celular) */
+  /* aviso breve (ex.: quem escolhe o mapa no online) */
   #rotateHint{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);z-index:60;max-width:min(92vw,520px);text-align:center;background:rgba(8,10,22,.92);border:1.5px solid rgba(255,176,58,.8);color:#fff;font-weight:800;font-size:14px;line-height:1.4;padding:11px 16px;border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease}
   #rotateHint.show{opacity:1;transform:translate(-50%,0)}
+  /* aviso da música cadastrada: canto superior direito, ~4s, sem capturar
+     toque. Na luta desce para logo abaixo do HUD (e dos botões de pausa/
+     som no toque), para não cobrir barras, timer nem botões. */
+  #nowPlaying{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:65;
+    display:flex;align-items:center;gap:10px;max-width:min(80vw,348px);
+    background:rgba(8,10,22,.92);border:1.5px solid rgba(255,176,58,.85);border-radius:12px;
+    padding:9px 14px 9px 11px;box-shadow:0 14px 36px rgba(0,0,0,.6);
+    opacity:0;transform:translateY(-10px);pointer-events:none;
+    transition:opacity .35s ease,transform .35s ease}
+  #nowPlaying.show{opacity:1;transform:translateY(0)}
+  #nowPlaying.in-fight{top:calc(160px + env(safe-area-inset-top,0px))}
+  body.touch #nowPlaying.in-fight{top:calc(170px + env(safe-area-inset-top,0px))}
+  #nowPlaying .np-note{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:18px;color:#14162c;background:linear-gradient(180deg,#ffd98a,#ffb03a)}
+  #nowPlaying .np-text{min-width:0;text-align:left}
+  #nowPlaying .np-title{font-size:14.5px;font-weight:900;line-height:1.25;overflow-wrap:anywhere;text-shadow:0 1px 3px #000}
+  #nowPlaying .np-artist{font-size:12px;font-weight:700;opacity:.88;line-height:1.3;overflow-wrap:anywhere}
+  @media (max-width:640px){
+    #nowPlaying{max-width:min(82vw,300px);padding:8px 12px 8px 9px}
+    #nowPlaying .np-title{font-size:13.5px}
+    #nowPlaying .np-artist{font-size:11.5px}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    #nowPlaying.in-fight,body.touch #nowPlaying.in-fight{top:calc(134px + env(safe-area-inset-top,0px))}
+  }
+  @media (prefers-reduced-motion:reduce){#nowPlaying{transition:opacity .2s ease;transform:none}}
   /* ===== Celular deitado (paisagem baixa): HUD compacto, botões nas
      laterais e menus que cabem/rolam sem cortar nada. O retrato aprovado
      não muda: tudo aqui só vale em landscape com pouca altura. ===== */
@@ -328,9 +470,10 @@
     #announce span{font-size:clamp(40px,16vh,84px)}
     body.touch #topbtns{top:calc(88px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px))}
     .iconbtn{width:38px;height:38px;font-size:15px}
+    #topbtns .audio-icon{width:38px;height:38px}
     /* luta: movimento à esquerda; poder/especial encostados no grupo de
        golpes à direita, liberando o centro da arena */
-    #touch{--tbtn:clamp(44px,12vh,54px);gap:10px;
+    #touch{--tbtn-base:clamp(44px,12vh,54px);gap:10px;
       padding:0 calc(12px + env(safe-area-inset-right,0px)) calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) calc(12px + env(safe-area-inset-left,0px))}
     .tcenter{margin-left:auto;gap:7px}
     #arrowPad{gap:7px}
@@ -341,7 +484,7 @@
     h1.title{font-size:min(7.5vw,10vh)}
     .screen-title{font-size:min(6vw,9vh)}
     .subtitle{margin:5px 0 9px;font-size:11px}
-    #homeMenu .subtitle{margin-bottom:14px}
+    #homeMenu .main-menu{margin-top:12px}
     .pick-hint{margin:-2px 0 8px;font-size:12px}
     .main-menu{flex-direction:row;width:auto;gap:10px;flex-wrap:wrap;justify-content:center}
     .main-menu .btn{width:auto;min-width:min(190px,28vw);font-size:16px;padding:12px 16px;min-height:46px}
@@ -489,17 +632,22 @@
 <div id="announce"><span id="announceText"></span></div>
 <div id="dmgLayer"></div>
 <div id="homeMenu" class="overlay">
+  <div class="hand-bg" aria-hidden="true">
+    <img class="hand-img hand-base" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-r" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-c" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+  </div>
+  <div class="audio-corner">
+    <button class="audio-icon" id="muteBtnHome" type="button" aria-pressed="false" aria-label="Desligar o som" title="Som ligado — toque para desligar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="waves" d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button>
+    <button class="audio-icon musicBtn" id="musicBtnHome" type="button" aria-pressed="true" aria-label="Desligar a música" title="Música ligada — toque para desligar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></button>
+    <button class="audio-icon nextTrackBtn" id="nextTrackBtnHome" type="button" aria-label="Passar para a próxima música" title="Próxima música"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6l8.5 6L6 18z"/><rect x="16" y="6" width="2.6" height="12" rx=".6"/></svg></button>
+  </div>
   <h1 class="logo"><img class="logo-img logo-hero" src="assets/rhema-fight-logo.svg" alt="RHEMA FIGHT" width="1964" height="1099"></h1>
-  <div class="subtitle">12 LUTADORES · MELHOR DE 3 ROUNDS</div>
   <nav class="main-menu" aria-label="Menu principal">
     <button class="btn btn-fire" id="homeLocal" style="margin:0">JOGAR LOCAL</button>
     <button class="btn btn-online" id="homeOnline">JOGAR ONLINE</button>
     <button class="btn btn-ghost" id="homeControls">CONTROLES</button>
   </nav>
-  <div class="back-row">
-    <button class="btn btn-ghost fullscreenBtn" type="button">⛶ TELA CHEIA / DEITAR TELA</button>
-    <button class="btn btn-ghost" id="muteBtnHome">SOM: LIGADO</button>
-  </div>
 </div>
 <div id="controlsScreen" class="overlay hidden">
   <img class="logo-img logo-small" src="assets/rhema-fight-logo.svg" alt="RHEMA FIGHT" width="1964" height="1099">
@@ -513,6 +661,15 @@
       <button type="button" class="move-opt" data-move="analogH" aria-pressed="false">◀◎▶ ANALÓGICO ESQUERDA/DIREITA</button>
     </span>
     <span class="ms-hint">A escolha fica salva neste aparelho e vale para as próximas lutas (local e online). Também dá para trocar na tela de pausa. No <b>4 direções</b>, empurrar para cima pula (e de novo no ar faz o pulo duplo) e para baixo defende. No <b>esquerda/direita</b>, o analógico só anda para os lados — use os botões PULO ×2 e DEFESA.</span>
+  </div>
+  <div class="move-setting">
+    <span class="ms-label">TAMANHO DOS BOTÕES</span>
+    <span class="seg" role="group" aria-label="Tamanho dos botões do celular">
+      <button type="button" class="btnsize-opt on" data-btnsize="pequeno" aria-pressed="true">PEQUENO</button>
+      <button type="button" class="btnsize-opt" data-btnsize="medio" aria-pressed="false">MÉDIO</button>
+      <button type="button" class="btnsize-opt" data-btnsize="grande" aria-pressed="false">GRANDE</button>
+    </span>
+    <span class="ms-hint"><b>Pequeno</b> é o tamanho padrão, o de sempre. <b>Médio</b> deixa os botões da luta no celular <b>50% maiores</b> e <b>Grande</b>, <b>100% maiores</b> (o dobro) — setas, analógico, PODER, ESPECIAL, CHUTE, SOCO, DEFESA e PULO ×2. A escolha fica salva neste aparelho e já vale para a próxima luta.</span>
   </div>
   <div class="ctl-grid">
     <div class="ctl-panel fire">
@@ -547,7 +704,7 @@
       <div class="ctl-row"><span class="keys"><kbd>CHUTE</kbd></span><span>Chute forte (lado direito, botão de cima)</span></div>
       <div class="ctl-row"><span class="keys"><kbd>DEFESA</kbd></span><span>Defender (segure o botão, lado direito; funciona também no ar, sem travar o pulo)</span></div>
       <div class="ctl-row"><span class="keys"><kbd>PULO ×2</kbd></span><span>Pular — toque de novo no ar para o <b>pulo duplo</b> (lado direito, botão de baixo)</span></div>
-      <div class="ctl-row"><span class="keys"><kbd>↻ DEITAR</kbd></span><span><b>Deite o celular</b> para jogar em paisagem: a tela gira e os botões se adaptam. O botão <b>“Tela cheia / Deitar tela”</b> do menu e da pausa tenta travar em paisagem onde o navegador permite</span></div>
+      <div class="ctl-row"><span class="keys"><kbd>↻ DEITAR</kbd></span><span><b>Deite o celular</b> para jogar em paisagem: a tela gira e os botões se adaptam sozinhos ao novo formato</span></div>
     </div>
   </div>
   <div class="ctl-note">★ O <b>especial</b> só funciona com a <b>barra de especial cheia</b> — ela enche ao acertar golpes e ao apanhar. Com a barra cheia, aparece “ESPECIAL PRONTO!” na tela. Cada <b>personagem e skin</b> tem poder e especial próprios. <b>Poder, especial e defesa funcionam também pulando</b>, sem interromper o avanço do pulo. Fique de olho nos avisos acima das barras: escudos, visor, metal, kimono, raízes, eletrocussão e <b>controles invertidos</b> mostram o tempo restante. O laser do Discipulador avisa antes: os <b>olhos do Victor pegam fogo por 1 segundo</b> e só então o raio indefensável sai por 4 segundos, sem empurrar nem travar quem é atingido.</div>
@@ -614,12 +771,11 @@
 </div>
 <div id="menu" class="overlay hidden">
   <h1 class="logo"><img class="logo-img logo-small" src="assets/rhema-fight-logo.svg" alt="RHEMA FIGHT" width="1964" height="1099"></h1>
-  <div class="subtitle">12 LUTADORES · MELHOR DE 3 ROUNDS</div>
   <div class="pick-hint" id="rosterHint">Clique em um lutador e escolha a skin — a CPU escolhe outro lutador</div>
   <div class="roster-footer">
     <div class="menu-actions">
       <button class="btn btn-ghost" id="play2p">2 JOGADORES (MESMO TECLADO)</button>
-      <button class="btn btn-ghost" id="muteBtn">SOM: LIGADO</button>
+      <button class="audio-icon" id="muteBtn" type="button" aria-pressed="false" aria-label="Desligar o som" title="Som ligado — toque para desligar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="waves" d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button>
     </div>
     <div class="diff">CPU:
       <button data-diff="0">FÁCIL</button><button data-diff="1" class="on">NORMAL</button><button data-diff="2">DIFÍCIL</button>
@@ -665,13 +821,16 @@
   </div>
 </div>
 <div id="pauseScreen" class="overlay hidden">
+  <div class="audio-corner">
+    <button class="audio-icon" id="muteBtnPause" type="button" aria-pressed="false" aria-label="Desligar o som" title="Som ligado — toque para desligar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="waves" d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button>
+    <button class="audio-icon musicBtn" id="musicBtnPause" type="button" aria-pressed="true" aria-label="Desligar a música" title="Música ligada — toque para desligar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></button>
+    <button class="audio-icon nextTrackBtn" id="nextTrackBtnPause" type="button" aria-label="Passar para a próxima música" title="Próxima música"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6l8.5 6L6 18z"/><rect x="16" y="6" width="2.6" height="12" rx=".6"/></svg></button>
+  </div>
   <img class="logo-img logo-small" src="assets/rhema-fight-logo.svg" alt="RHEMA FIGHT" width="1964" height="1099">
   <h1 class="title" style="font-size:44px">PAUSA</h1>
   <div class="menu-actions">
     <button class="btn btn-fire" id="resumeBtn" style="width:auto;margin:0">CONTINUAR</button>
     <button class="btn btn-ghost" id="pauseMapBtn">TROCAR MAPA</button>
-    <button class="btn btn-ghost" id="muteBtnPause" aria-pressed="false">SOM: LIGADO</button>
-    <button class="btn btn-ghost fullscreenBtn" type="button">⛶ TELA CHEIA / DEITAR TELA</button>
     <button class="btn btn-ghost" id="pauseMenuBtn">MENU</button>
   </div>
   <div class="map-current" id="pauseMapCurrent"></div>
@@ -685,9 +844,13 @@
   </div>
 </div>
 <div id="rotateHint" role="status" aria-live="polite"></div>
+<div id="nowPlaying" role="status" aria-live="polite" aria-label="Música tocando agora">
+  <span class="np-note" aria-hidden="true">♪</span>
+  <span class="np-text"><span class="np-title" id="nowPlayingTitle"></span><br><span class="np-artist" id="nowPlayingArtist"></span></span>
+</div>
 <div id="topbtns">
   <button class="iconbtn" id="pauseBtn" aria-label="Pausar">❚❚</button>
-  <button class="iconbtn" id="muteBtn2" aria-label="Silenciar">♪</button>
+  <button class="iconbtn audio-icon" id="muteBtn2" type="button" aria-pressed="false" aria-label="Desligar o som" title="Som ligado — toque para desligar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="waves" d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button>
 </div>
 <div id="touch" aria-label="Controles de toque">
   <div class="tmove">
@@ -765,9 +928,10 @@ var JUMP_VELOCITY=5.4;
 var DOUBLE_JUMP_VELOCITY=6.1;
 function initGame(){
 
-/* ================= ÁUDIO SINTETIZADO (WebAudio, sem arquivos) =================
-   Efeitos e música são gerados no próprio jogo: funciona igual no Muse e
-   no GitHub Pages. O contexto só nasce/retoma após gesto do usuário
+/* ================= ÁUDIO (WebAudio + músicas cadastradas) =================
+   Efeitos e a música de reserva são gerados no próprio jogo; as músicas
+   cadastradas são MP3 em assets/ (playlist logo abaixo). Funciona igual no
+   Muse e no GitHub Pages. O contexto só nasce/retoma após gesto do usuário
    (clique/toque/tecla), como os navegadores exigem. Um compressor no canal
    principal + limites de repetição por tipo de som evitam estouro e
    "metralhadora" quando muitos golpes acertam ao mesmo tempo. */
@@ -775,6 +939,144 @@ var AC=null,sfxGain=null,musicGain=null,masterGain=null;
 var MUTE_KEY="rhemaFight.muted";
 var muted=false;
 try{muted=window.localStorage.getItem(MUTE_KEY)==="1";}catch(e){}
+/* ================= MÚSICAS CADASTRADAS (playlist) =================
+   Faixas fixas do jogo, em assets/ (MP3, que toca também no Safari/iPhone).
+   Para cadastrar outra música: copie o MP3 para assets/ e acrescente uma
+   linha {title, artist, src} nesta lista — o resto (loop, próxima faixa,
+   aviso com nome/artista) já funciona sozinho. As faixas tocam em
+   sequência e, depois da última, voltam para a primeira. Só a faixa
+   atual é carregada (um único <audio> troca de src), então abrir o jogo
+   não baixa a playlist inteira. A playlist toca no menu, na seleção, no lobby e na luta,
+   sempre localmente em cada aparelho (no online não sincroniza), e
+   substitui a musiquinha sintetizada enquanto estiver tocando; os efeitos
+   sonoros continuam por cima. Se o arquivo falhar ao carregar, a música
+   sintetizada volta como reserva. */
+var PLAYLIST=[
+  {title:"Leão de Judá + Vem com Josué",artist:"Matheus Schuindt",
+   src:"assets/leao-de-juda-vem-com-josue.mp3"},
+  {title:"Estações",artist:"Matheus Schuindt",
+   src:"assets/estacoes-matheus-schuindt.mp3"},
+  {title:"João",artist:"Oficina G3",
+   src:"assets/joao-oficina-g3.mp3"}
+];
+var MUSIC_KEY="rhemaFight.music";
+var musicEnabled=true;
+try{musicEnabled=window.localStorage.getItem(MUSIC_KEY)!=="0";}catch(e){}
+var trackIndex=0,trackEl=null,trackFailed=false,trackAnnounce=true,trackErrors=0;
+var trackPlayPending=false,trackVolumeTarget=0,trackFadeTimer=0,nowPlayingTimer=0;
+/* volume da faixa abaixo dos efeitos; na pausa abaixa mais. (No iPhone o
+   Safari ignora o volume do elemento, por isso o MP3 já foi gravado com o
+   nível reduzido na conversão.) */
+var TRACK_VOLUME=.78,TRACK_VOLUME_PAUSED=.32;
+function currentTrack(){return PLAYLIST.length?PLAYLIST[trackIndex%PLAYLIST.length]:null;}
+function refreshNowPlayingPosition(){
+  var el=$("nowPlaying");if(!el)return;
+  var hud=$("hud");
+  el.classList.toggle("in-fight",!!(hud&&hud.style.display==="block"));
+}
+function showNowPlaying(){
+  var track=currentTrack(),el=$("nowPlaying");
+  if(!track||!el)return;
+  $("nowPlayingTitle").textContent=track.title;
+  $("nowPlayingArtist").textContent=track.artist;
+  refreshNowPlayingPosition();
+  el.classList.remove("show");
+  void el.offsetWidth; /* reinicia a entrada suave a cada música */
+  el.classList.add("show");
+  clearTimeout(nowPlayingTimer);
+  nowPlayingTimer=setTimeout(function(){el.classList.remove("show");},4200);
+}
+function hideNowPlaying(){
+  var el=$("nowPlaying");
+  if(el)el.classList.remove("show");
+  clearTimeout(nowPlayingTimer);nowPlayingTimer=0;
+}
+function setTrackVolume(target){
+  trackVolumeTarget=target;
+  if(!trackEl)return;
+  clearInterval(trackFadeTimer);
+  trackFadeTimer=setInterval(function(){
+    if(!trackEl){clearInterval(trackFadeTimer);return;}
+    var v=trackEl.volume,diff=trackVolumeTarget-v;
+    if(Math.abs(diff)<=.04){trackEl.volume=trackVolumeTarget;clearInterval(trackFadeTimer);return;}
+    trackEl.volume=clamp(v+(diff>0?.04:-.04),0,1);
+  },50);
+}
+function ensureTrackEl(){
+  if(trackEl||!PLAYLIST.length)return trackEl;
+  trackEl=document.createElement("audio");
+  trackEl.preload="auto";
+  trackEl.setAttribute("playsinline","");
+  trackEl.volume=0;
+  trackEl.src=currentTrack().src;
+  trackEl.addEventListener("playing",function(){
+    trackPlayPending=false;trackErrors=0;
+    /* aviso só quando a música começa de verdade: 1ª vez, repetição do
+       loop, próxima faixa ou ao religar a música/o som */
+    if(trackAnnounce){trackAnnounce=false;showNowPlaying();}
+  });
+  trackEl.addEventListener("ended",function(){
+    /* fim da faixa: avança na playlist (com uma só, repete em loop) */
+    trackIndex=(trackIndex+1)%PLAYLIST.length;
+    trackAnnounce=true;
+    var src=currentTrack().src;
+    if(trackEl.getAttribute("src")!==src)trackEl.src=src;
+    else{try{trackEl.currentTime=0;}catch(e){}}
+    updateMusic();
+  });
+  trackEl.addEventListener("error",function(){
+    if(trackFailed)return;
+    trackPlayPending=false;trackErrors++;
+    if(trackErrors<PLAYLIST.length){
+      /* uma faixa indisponível não derruba a playlist: pula para a próxima */
+      trackIndex=(trackIndex+1)%PLAYLIST.length;
+      trackAnnounce=true;
+      trackEl.src=currentTrack().src;
+      updateMusic();
+      return;
+    }
+    trackFailed=true;
+    updateMusic(); /* nenhuma faixa carregou: volta a música sintetizada */
+  });
+  return trackEl;
+}
+function trackShouldPlay(){
+  return musicEnabled&&PLAYLIST.length>0&&!trackFailed&&!muted&&
+    audioUnlocked&&!document.hidden;
+}
+function playTrack(){
+  ensureTrackEl();
+  if(!trackEl)return;
+  setTrackVolume((typeof paused!=="undefined"&&paused)?TRACK_VOLUME_PAUSED:TRACK_VOLUME);
+  if(!trackEl.paused||trackPlayPending)return;
+  trackPlayPending=true;
+  try{
+    var p=trackEl.play();
+    if(p&&p.then)p.then(function(){trackPlayPending=false;},function(err){
+      trackPlayPending=false;
+      if(err&&err.name==="NotSupportedError"&&!trackFailed){
+        trackFailed=true;updateMusic();
+      }
+      /* NotAllowedError: o próximo toque/clique tenta de novo (unlockAudio) */
+    });
+    else trackPlayPending=false;
+  }catch(e){trackPlayPending=false;}
+}
+function pauseTrack(){
+  if(trackEl&&!trackEl.paused){try{trackEl.pause();}catch(e){}}
+  trackPlayPending=false;
+}
+function nextTrack(){
+  if(!PLAYLIST.length)return;
+  ensureTrackEl();
+  trackIndex=(trackIndex+1)%PLAYLIST.length;
+  trackFailed=false;trackErrors=0;
+  trackAnnounce=true;
+  var src=currentTrack().src;
+  if(trackEl.getAttribute("src")!==src)trackEl.src=src;
+  else{try{trackEl.currentTime=0;}catch(e){}}
+  updateMusic();
+}
 var audioUnlocked=false;
 var silentEl=null; /* <audio> silencioso em loop: no iPhone, ele muda a
    sessão de áudio para "playback" e o WebAudio passa a sair mesmo com a
@@ -1044,7 +1346,28 @@ function scheduleMusic(){
     music.step++;music.nextTime+=stepDur;
   }
 }
+function stopSynthMusic(){
+  if(!music.playing)return;
+  music.playing=false;music.gainTarget=null;
+  clearInterval(music.timer);music.timer=0;music.nextTime=0;
+  if(musicGain&&AC){
+    try{musicGain.gain.setTargetAtTime(0,AC.currentTime,.08);}
+    catch(e){musicGain.gain.value=0;}
+  }
+}
 function updateMusic(){
+  /* faixa cadastrada tocando: a sintetizada fica fora (nunca as duas) */
+  if(trackShouldPlay()){
+    stopSynthMusic();
+    playTrack();
+    return;
+  }
+  pauseTrack();
+  if(muted||!musicEnabled)hideNowPlaying();
+  /* MÚSICA desligada = silêncio de música (a sintetizada não volta);
+     ela só é reserva se o arquivo da playlist falhar ao carregar */
+  if(!musicEnabled){stopSynthMusic();return;}
+  if(PLAYLIST.length&&!trackFailed){stopSynthMusic();return;}
   var shouldPlay=!muted&&audioUnlocked&&!document.hidden;
   if(shouldPlay&&!audio())shouldPlay=false;
   if(shouldPlay){
@@ -1065,15 +1388,11 @@ function updateMusic(){
         }catch(e){musicGain.gain.value=target;}
       }
     }
-  }else if(music.playing){
-    music.playing=false;music.gainTarget=null;
-    clearInterval(music.timer);music.timer=0;music.nextTime=0;
-    if(musicGain&&AC){
-      try{musicGain.gain.setTargetAtTime(0,AC.currentTime,.08);}
-      catch(e){musicGain.gain.value=0;}
-    }
-  }
+  }else stopSynthMusic();
 }
+/* pré-carrega a faixa (sem tocar) para ela começar rápido no 1º toque;
+   se a música ou o som estiverem desligados, nem baixa o arquivo */
+if(musicEnabled&&!muted)ensureTrackEl();
 /* Voltar para a aba/app: o iOS suspende/interrompe o contexto ao sair;
    tenta retomar (e religa a música) assim que a página volta a aparecer. */
 function resumeOnReturn(){
@@ -4751,6 +5070,11 @@ function resetStick(){
 }
 function applyMoveControl(save){
   var analog=moveControl!=="arrows";
+  /* classes no body: o layout dos botões Médio/Grande em retrato depende
+     da altura do conjunto de movimento (setas × analógico) */
+  document.body.classList.toggle("move-arrows",moveControl==="arrows");
+  document.body.classList.toggle("move-analog4",moveControl==="analog4");
+  document.body.classList.toggle("move-analogH",moveControl==="analogH");
   $("arrowPad").classList.toggle("hidden",analog);
   $("stick").classList.toggle("hidden",!analog);
   $("stick").classList.toggle("horizontal",moveControl==="analogH");
@@ -4779,6 +5103,39 @@ document.querySelectorAll(".move-opt").forEach(function(b){
   });
 });
 applyMoveControl(false);
+
+/* ===== Tamanho dos botões do celular (Controles): Pequeno é o padrão de
+   sempre; Médio = diâmetro ×1,5 e Grande = diâmetro ×2 (CSS --tbtn-scale).
+   A escolha fica salva neste aparelho e já vale para a próxima luta. ===== */
+var BUTTON_SIZE_KEY="rhemaFight.buttonSize";
+var buttonSize="pequeno";
+try{
+  var savedBtnSize=window.localStorage.getItem(BUTTON_SIZE_KEY);
+  if(savedBtnSize==="medio"||savedBtnSize==="grande"||savedBtnSize==="pequeno")
+    buttonSize=savedBtnSize;
+}catch(err){}
+function applyButtonSize(save){
+  document.body.classList.toggle("btnsize-pequeno",buttonSize==="pequeno");
+  document.body.classList.toggle("btnsize-medio",buttonSize==="medio");
+  document.body.classList.toggle("btnsize-grande",buttonSize==="grande");
+  document.querySelectorAll(".btnsize-opt").forEach(function(b){
+    var on=b.getAttribute("data-btnsize")===buttonSize;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  if(save){
+    try{window.localStorage.setItem(BUTTON_SIZE_KEY,buttonSize);}catch(err){}
+  }
+}
+document.querySelectorAll(".btnsize-opt").forEach(function(b){
+  b.addEventListener("click",function(){
+    audio();
+    var v=b.getAttribute("data-btnsize");
+    buttonSize=(v==="medio"||v==="grande")?v:"pequeno";
+    applyButtonSize(true);
+  });
+});
+applyButtonSize(false);
 
 /* Analógico virtual:
    - 4 direções: lados movem com intensidade proporcional (zona morta
@@ -5699,6 +6056,7 @@ function startMatch(){
   $("endScreen").classList.add("hidden");
   $("pauseScreen").classList.add("hidden");
   $("hud").style.display="block";
+  refreshNowPlayingPosition(); /* aviso da música abaixo do HUD na luta */
   $("topbtns").style.display="flex";
   $("touch").classList.add("playing");
   paused=false;
@@ -5768,6 +6126,7 @@ function backToMenu(){
   F.forEach(function(f){f.wins=0;f.meter=0;});
   resetPositions();F[0].x=-ARENA_MENU_X;F[1].x=ARENA_MENU_X;
   $("hud").style.display="none";
+  refreshNowPlayingPosition(); /* aviso da música abaixo do HUD na luta */
   $("topbtns").style.display="none";
   $("touch").classList.remove("playing");
   $("endScreen").classList.add("hidden");
@@ -6234,15 +6593,13 @@ function setMute(m,persist){
   if(persist!==false){
     try{window.localStorage.setItem(MUTE_KEY,muted?"1":"0");}catch(e){}
   }
-  ["muteBtn","muteBtnHome","muteBtnPause"].forEach(function(id){
+  ["muteBtn","muteBtnHome","muteBtnPause","muteBtn2"].forEach(function(id){
     var el=$(id);if(!el)return;
-    el.textContent=muted?"SOM: DESLIGADO":"SOM: LIGADO";
+    el.classList.toggle("off",muted);
     el.setAttribute("aria-pressed",muted?"true":"false");
+    el.setAttribute("aria-label",muted?"Ligar o som":"Desligar o som");
+    el.title=muted?"Som desligado — toque para ligar":"Som ligado — toque para desligar";
   });
-  var icon=$("muteBtn2");
-  icon.textContent=muted?"✕":"♪";icon.style.opacity=muted?.55:1;
-  icon.setAttribute("aria-pressed",muted?"true":"false");
-  icon.setAttribute("aria-label",muted?"Ligar o som":"Desligar o som");
   if(AC&&sfxGain){ /* desligar corta também os efeitos já soando */
     try{sfxGain.gain.setTargetAtTime(muted?0:1,AC.currentTime,muted?.02:.03);}
     catch(e){sfxGain.gain.value=muted?0:1;}
@@ -6250,8 +6607,28 @@ function setMute(m,persist){
   if(muted&&silentEl){try{silentEl.pause();}catch(e){}}
   updateMusic();
 }
+function setMusicEnabled(on,persist){
+  musicEnabled=!!on;
+  if(persist!==false){
+    try{window.localStorage.setItem(MUSIC_KEY,musicEnabled?"1":"0");}catch(e){}
+  }
+  ["musicBtnHome","musicBtnPause"].forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.classList.toggle("off",!musicEnabled);
+    el.setAttribute("aria-pressed",musicEnabled?"true":"false");
+    el.setAttribute("aria-label",musicEnabled?"Desligar a música":"Ligar a música");
+    el.title=musicEnabled?"Música ligada — toque para desligar":"Música desligada — toque para ligar";
+  });
+  if(musicEnabled)trackAnnounce=true; /* religou: avisa nome/artista de novo */
+  updateMusic();
+}
+function toggleMusic(){
+  setMusicEnabled(!musicEnabled); /* primeiro o estado novo… */
+  unlockAudio();                  /* …depois destrava dentro deste toque */
+}
 function toggleMute(){
   var turningOn=muted;
+  if(turningOn)trackAnnounce=true; /* som religado: avisa a música de novo */
   setMute(!muted);   /* primeiro o estado novo… */
   unlockAudio();     /* …depois cria/retoma dentro deste mesmo toque… */
   if(turningOn)SFX.soundOn(); /* …e confirma na hora que destravou */
@@ -6260,7 +6637,12 @@ $("muteBtn").addEventListener("click",toggleMute);
 $("muteBtnHome").addEventListener("click",toggleMute);
 $("muteBtnPause").addEventListener("click",toggleMute);
 $("muteBtn2").addEventListener("click",toggleMute);
+$("musicBtnHome").addEventListener("click",toggleMusic);
+$("musicBtnPause").addEventListener("click",toggleMusic);
+$("nextTrackBtnHome").addEventListener("click",function(){unlockAudio();nextTrack();});
+$("nextTrackBtnPause").addEventListener("click",function(){unlockAudio();nextTrack();});
 setMute(muted,false); /* aplica a preferência salva neste aparelho */
+setMusicEnabled(musicEnabled,false);
 /* Cliques/seleções de menu (delegação: vale também para cards criados
    depois). Botões de luta no toque ficam de fora — eles têm os sons da luta.
    Roda na fase de bolha, depois do handler do botão, então ligar o som já
@@ -6287,10 +6669,8 @@ document.querySelectorAll(".diff button").forEach(function(b){
     document.querySelectorAll(".diff button").forEach(function(x){x.classList.toggle("on",x===b);});
   });
 });
-/* ===== Tela cheia / deitar tela =====
-   Tenta fullscreen + travar em paisagem onde o navegador permite (ex.:
-   Chrome no Android). Onde não permite (ex.: iPhone), avisa para deitar o
-   aparelho — o layout se adapta sozinho ao girar, sem travar em retrato. */
+/* Aviso breve na tela (ex.: quem escolhe o mapa no online). Sem botão de
+   tela cheia: ao deitar o celular, o layout se adapta sozinho ao girar. */
 var rotateHintTimer=0;
 function showRotateHint(msg){
   var el=$("rotateHint");
@@ -6298,49 +6678,8 @@ function showRotateHint(msg){
   clearTimeout(rotateHintTimer);
   rotateHintTimer=setTimeout(function(){el.classList.remove("show");},3000);
 }
-function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
-function updateFullscreenButtons(){
-  document.querySelectorAll(".fullscreenBtn").forEach(function(b){
-    b.textContent=isFullscreen()?"⛶ SAIR DA TELA CHEIA":"⛶ TELA CHEIA / DEITAR TELA";
-  });
-}
-async function toggleLandscapeFullscreen(){
-  audio();
-  try{
-    if(isFullscreen()){
-      if(document.exitFullscreen)await document.exitFullscreen();
-      else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
-      if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();
-      updateFullscreenButtons();
-      return;
-    }
-    var el=document.documentElement,entered=false;
-    try{
-      if(el.requestFullscreen){await el.requestFullscreen({navigationUI:"hide"});entered=true;}
-      else if(el.webkitRequestFullscreen){el.webkitRequestFullscreen();entered=true;}
-    }catch(err){
-      try{
-        if(el.requestFullscreen){await el.requestFullscreen();entered=true;}
-      }catch(err2){}
-    }
-    var locked=false;
-    if(screen.orientation&&screen.orientation.lock){
-      try{await screen.orientation.lock("landscape");locked=true;}catch(err3){}
-    }
-    updateFullscreenButtons();
-    setTimeout(fitCamera,80);
-    if(locked)showRotateHint("Tela deitada ativada — bom jogo! ↻");
-    else if(entered)showRotateHint("Tela cheia ativada. Deite o celular para jogar em paisagem ↻");
-    else showRotateHint("Deite o celular para jogar em paisagem — a tela gira e os botões se adaptam ↻");
-  }catch(err){
-    showRotateHint("Deite o celular para jogar em paisagem — a tela gira e os botões se adaptam ↻");
-  }
-}
-document.querySelectorAll(".fullscreenBtn").forEach(function(b){
-  b.addEventListener("click",toggleLandscapeFullscreen);
-});
-document.addEventListener("fullscreenchange",function(){updateFullscreenButtons();setTimeout(fitCamera,60);});
-document.addEventListener("webkitfullscreenchange",function(){updateFullscreenButtons();setTimeout(fitCamera,60);});
+document.addEventListener("fullscreenchange",function(){setTimeout(fitCamera,60);});
+document.addEventListener("webkitfullscreenchange",function(){setTimeout(fitCamera,60);});
 
 /* ================= ONLINE 1×1 (PeerJS / WebRTC) =================
    Anfitrião = autoridade: simula a luta com as mesmas regras do local e envia
@@ -6415,6 +6754,7 @@ function applyOnlineLobbyReturn(msg){
   }
   resetPositions();F[0].x=-ARENA_MENU_X;F[1].x=ARENA_MENU_X;
   $("hud").style.display="none";
+  refreshNowPlayingPosition(); /* aviso da música abaixo do HUD na luta */
   $("topbtns").style.display="none";
   $("touch").classList.remove("playing");
   $("endScreen").classList.add("hidden");
@@ -6862,6 +7202,7 @@ function startGuestMatch(){
   $("endScreen").classList.add("hidden");
   $("pauseScreen").classList.add("hidden");
   $("hud").style.display="block";
+  refreshNowPlayingPosition(); /* aviso da música abaixo do HUD na luta */
   $("topbtns").style.display="flex";
   $("touch").classList.add("playing");
   setPaused(false);
@@ -7483,8 +7824,30 @@ window.RHEMA_FIGHT_DEBUG={
   MAPS:MAPS,mapGroups:mapGroups,setMap:setMap,currentMap:function(){return currentMapId;},
   openMapSelection:openMapSelection,chooseMap:chooseMap,selectOnlineMap:selectOnlineMap,
   SFX:SFX,setMute:setMute,isMuted:function(){return muted;},
-  musicState:function(){return {playing:music.playing,step:music.step,
-    ctx:AC?AC.state:null,gain:musicGain?musicGain.gain.value:null};},
+  PLAYLIST:PLAYLIST,nextTrack:nextTrack,
+  buttonSize:function(){return buttonSize;},
+  setButtonSize:function(v){
+    buttonSize=(v==="medio"||v==="grande")?v:"pequeno";
+    applyButtonSize(true);return buttonSize;
+  },
+  moveControl:function(){return moveControl;},
+  setMusicEnabled:setMusicEnabled,isMusicEnabled:function(){return musicEnabled;},
+  musicState:function(){
+    var track=currentTrack(),toast=$("nowPlaying");
+    return {playing:music.playing,synthPlaying:music.playing,step:music.step,
+      ctx:AC?AC.state:null,gain:musicGain?musicGain.gain.value:null,
+      musicEnabled:musicEnabled,muted:muted,audioUnlocked:audioUnlocked,
+      track:track?{title:track.title,artist:track.artist,src:track.src,
+        index:trackIndex,failed:trackFailed,announcePending:trackAnnounce,
+        paused:trackEl?trackEl.paused:null,
+        currentTime:trackEl?trackEl.currentTime:null,
+        duration:trackEl&&isFinite(trackEl.duration)?trackEl.duration:null,
+        volume:trackEl?trackEl.volume:null}:null,
+      toast:{visible:!!(toast&&toast.classList.contains("show")),
+        inFight:!!(toast&&toast.classList.contains("in-fight")),
+        title:$("nowPlayingTitle").textContent,
+        artist:$("nowPlayingArtist").textContent}};
+  },
   requestOnlineLobby:requestOnlineLobby,applyOnlineLobbyReturn:applyOnlineLobbyReturn,
   refreshEndButtons:refreshEndButtons,updateOnlineLobby:updateOnlineLobby,
   onlineShowLobby:onlineShowLobby,maybeStartCountdown:maybeStartCountdown,
