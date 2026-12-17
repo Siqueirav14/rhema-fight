@@ -660,6 +660,154 @@
     #menu .back-row,#skinScreen .back-row,#mapScreen .back-row{
       background:linear-gradient(180deg,transparent,rgba(0,0,0,.95) 38%)}
   }
+
+  /* ===== Modo Arena (local): seleção, configuração, lobby e HUD ===== */
+  #modeSelectScreen,#arenaConfigScreen,#arenaLobbyScreen{background:#000;justify-content:flex-start}
+  #modeSelectScreen>*:not(.hand-bg),#arenaConfigScreen>*:not(.hand-bg),#arenaLobbyScreen>*:not(.hand-bg){position:relative;z-index:1}
+  .mode-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(760px,96vw);margin-top:18px}
+  .mode-card{cursor:pointer;font-family:inherit;color:#fff;text-align:left;background:#0a0c1a;border:2px solid rgba(255,255,255,.35);
+    border-radius:16px;padding:22px 20px;box-shadow:0 18px 44px rgba(0,0,0,.6);transition:transform .14s,filter .14s,box-shadow .14s}
+  .mode-card:hover,.mode-card:focus-visible{transform:translateY(-4px);filter:brightness(1.12);outline:none}
+  .mode-card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .mode-card.x1{border-color:rgba(255,122,26,.9)} .mode-card.arena{border-color:rgba(95,212,255,.9)}
+  .mode-card h2{font-size:clamp(26px,5vw,38px);font-weight:900;font-style:italic;letter-spacing:.06em;line-height:1}
+  .mode-card.x1 h2{color:var(--fire2)} .mode-card.arena h2{color:var(--ice2)}
+  .mode-card p{margin-top:10px;font-size:14px;font-weight:700;line-height:1.55;opacity:.94}
+  .arena-panel{width:min(980px,97vw);background:rgba(10,12,26,.94);border:1.5px solid rgba(255,255,255,.3);
+    border-radius:16px;padding:18px;box-shadow:0 18px 44px rgba(0,0,0,.55);margin-top:14px}
+  .arena-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
+  .arena-field{min-width:0}
+  .arena-field.wide{grid-column:1/-1}
+  .arena-field h3{font-size:12px;letter-spacing:.16em;font-weight:900;opacity:.92;margin-bottom:8px;text-align:left}
+  .arena-field .seg{justify-content:flex-start}
+  .arena-field .seg button:disabled{opacity:.38;cursor:default}
+  .arena-map-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+  .arena-map-grid button{cursor:pointer;font-family:inherit;color:#fff;background:rgba(16,18,36,.92);
+    border:2px solid rgba(255,255,255,.3);border-radius:11px;padding:5px 5px 7px;min-width:0}
+  .arena-map-grid button .map-preview{display:block;height:52px;border-radius:7px;overflow:hidden}
+  .arena-map-grid button .map-preview svg{display:block;width:100%;height:100%}
+  .arena-map-grid button span.map-name{display:block;font-weight:900;letter-spacing:.04em;margin-top:5px;font-size:10.5px;line-height:1.15;overflow-wrap:anywhere}
+  .arena-map-grid button.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.75),0 0 20px rgba(255,255,255,.3)}
+  .arena-summary{margin-top:16px;text-align:center;font-size:14px;font-weight:900;line-height:1.55;
+    background:rgba(0,0,0,.55);border:1.5px solid rgba(255,176,58,.65);border-radius:12px;padding:11px 14px}
+  .arena-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  .arena-actions .btn{width:auto;margin:0;min-width:min(230px,80vw)}
+  .arena-lobby-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:min(980px,97vw);margin-top:14px}
+  .arena-lobby-card{background:#0a0c1a;border:2px solid rgba(255,255,255,.35);border-radius:14px;overflow:hidden;
+    box-shadow:0 14px 36px rgba(0,0,0,.55);text-align:center;min-width:0}
+  .arena-lobby-card.team0{border-color:#ff8a1a}.arena-lobby-card.team1{border-color:#3fb9f0}
+  .arena-lobby-card img{width:100%;height:118px;object-fit:cover;object-position:50% 0;display:block}
+  .arena-lobby-card .alb-body{padding:8px 8px 11px}
+  .arena-lobby-card h3{font-size:15px;font-weight:900;letter-spacing:.06em;line-height:1.15;overflow-wrap:anywhere}
+  .arena-lobby-card p{font-size:11px;font-weight:800;letter-spacing:.05em;line-height:1.45;opacity:.92;margin-top:3px}
+  .arena-team-tag{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.1em}
+  .team0 .arena-team-tag{background:rgba(226,84,0,.85)} .team1 .arena-team-tag{background:rgba(22,104,184,.9)}
+  .card.taken{opacity:.42;filter:grayscale(.85);cursor:not-allowed}
+  .card.taken:hover{transform:none;filter:grayscale(.85)}
+  .card .taken-tag{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-6deg);z-index:2;
+    background:rgba(90,10,14,.92);border:2px solid #ff5348;color:#fff;font-weight:900;letter-spacing:.08em;
+    font-size:13px;padding:5px 10px;border-radius:8px;white-space:nowrap}
+  #arenaHud{position:fixed;top:0;left:0;right:0;z-index:21;display:none;pointer-events:none;
+    padding:calc(6px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) 0 calc(8px + env(safe-area-inset-left,0px))}
+  .arena-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1240px;margin:0 auto}
+  .arena-score{flex:1;min-width:0;font-size:clamp(11px,2vw,15px);font-weight:900;letter-spacing:.08em;
+    text-shadow:0 2px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arena-score.right{text-align:right}
+  #arenaTimer{flex:none;min-width:76px;text-align:center;font-size:clamp(26px,4.5vw,38px);font-weight:900;line-height:1;
+    font-variant-numeric:tabular-nums;text-shadow:0 3px 0 rgba(0,0,0,.75),0 0 20px rgba(0,0,0,.65)}
+  #arenaTimer small{display:block;font-size:8.5px;letter-spacing:.28em;font-weight:800;opacity:.85;margin-top:2px}
+  #arenaTimer.urgent{color:#ff5348}
+  .arena-cards{display:grid;grid-template-columns:repeat(var(--arena-cols,8),minmax(0,150px));
+    justify-content:center;gap:6px;max-width:1240px;margin:6px auto 0}
+  .arena-card{position:relative;min-width:0;background:rgba(8,10,22,.88);border:2px solid rgba(255,255,255,.4);
+    border-radius:10px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.55)}
+  .arena-card.team0{border-color:#ff8a1a}.arena-card.team1{border-color:#3fb9f0}
+  .arena-card .ac-head{display:flex;gap:6px;align-items:center;padding:4px 6px 3px;min-width:0}
+  .arena-card .ac-photo{position:relative;flex:none;width:34px;height:34px;border-radius:7px;overflow:hidden;background:#222}
+  .arena-card .ac-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+  .arena-card .ac-ko{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    color:#ff2213;font-size:15px;font-weight:900;font-style:italic;letter-spacing:.02em;
+    text-shadow:0 1px 0 #000,0 0 7px rgba(0,0,0,.9);transform:rotate(-8deg)}
+  .arena-card.ko .ac-photo img{filter:grayscale(1) brightness(.72)}
+  .arena-card.ko .ac-ko{display:flex}
+  .arena-card.ko{filter:grayscale(.55)}
+  .arena-card .ac-names{min-width:0;flex:1}
+  .arena-card .ac-name{font-size:11px;font-weight:900;letter-spacing:.03em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arena-card .ac-sub{font-size:8.5px;font-weight:800;letter-spacing:.04em;line-height:1.25;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arena-card .ac-wins{flex:none;font-size:11px;font-weight:900;color:#ffd98a;text-shadow:0 1px 3px #000}
+  .arena-card .ac-bars{padding:0 6px 6px}
+  .arena-card .ac-bar{position:relative;height:12px;background:rgba(0,0,0,.72);border:1.5px solid rgba(255,255,255,.75);overflow:hidden}
+  .arena-card .ac-hp{height:100%;width:100%;background:linear-gradient(180deg,#ffe97a,#ffb03a 55%,#e86a00);transition:width .16s ease-out}
+  .arena-card.team1 .ac-hp{background:linear-gradient(180deg,#d8f7ff,#5fd4ff 55%,#1d7fd6)}
+  .arena-card .ac-hp.low{animation:lowhp .5s infinite alternate}
+  .arena-card .ac-hpnum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:9.5px;font-weight:900;letter-spacing:.06em;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
+  .arena-card .ac-meter{height:7px;margin-top:3px;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.5);overflow:hidden}
+  .arena-card .ac-meterfill{height:100%;width:0%;background:linear-gradient(90deg,#8a2be2,#ff2e88);transition:width .15s}
+  .arena-card .ac-meter.full .ac-meterfill{background:linear-gradient(90deg,#ff2e88,#ffb03a,#fff36b)}
+  .arena-card .ac-power{font-size:8.5px;font-weight:900;letter-spacing:.05em;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95}
+  body.touch.arena-playing #topbtns{top:calc(168px + env(safe-area-inset-top,0px))}
+  body.arena-playing #nowPlaying.in-fight{top:calc(196px + env(safe-area-inset-top,0px))}
+  @media (orientation:landscape) and (max-height:560px){
+    body.touch.arena-playing #topbtns{top:calc(138px + env(safe-area-inset-top,0px))}
+    body.arena-playing #nowPlaying.in-fight{top:calc(150px + env(safe-area-inset-top,0px))}
+  }
+  #arenaWarning{display:none;max-width:760px;margin:7px auto 0;text-align:center;font-weight:900;letter-spacing:.07em;
+    font-size:clamp(12px,2.6vw,17px);color:#fff;background:rgba(120,12,8,.88);border:2px solid #ff5348;
+    border-radius:999px;padding:5px 16px;text-shadow:0 1px 3px #000}
+  #arenaWarning.show{display:block;animation:arenaWarn .55s infinite alternate}
+  @keyframes arenaWarn{from{filter:brightness(.82)}to{filter:brightness(1.25)}}
+  @media (prefers-reduced-motion:reduce){#arenaWarning.show{animation:none}.mode-card{transition:none}.mode-card:hover{transform:none}}
+  @media (max-width:760px){
+    .mode-choice{grid-template-columns:1fr}
+    .arena-config-grid{grid-template-columns:1fr}
+    .arena-map-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .arena-lobby-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .arena-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .arena-card .ac-photo{width:28px;height:28px}
+    .arena-card .ac-name{font-size:9.5px}.arena-card .ac-sub{font-size:7.5px}
+    .arena-score{font-size:10px}
+  }
+  @media (orientation:portrait) and (max-width:900px){
+    .arena-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+    .arena-card .ac-head{padding:3px 4px 2px;gap:4px}
+    .arena-card .ac-photo{width:22px;height:22px;border-radius:5px}
+    .arena-card .ac-ko{font-size:9px}
+    .arena-card .ac-name{font-size:9px;letter-spacing:0}
+    .arena-card .ac-sub{display:none}
+    .arena-card .ac-wins{display:none}
+    .arena-card .ac-bars{padding:0 4px 4px}
+    .arena-card .ac-bar{height:11px}
+    .arena-card .ac-power{font-size:7.5px;letter-spacing:0}
+    .arena-card .ac-power-prefix{display:none}
+    body.touch.arena-playing #topbtns{top:calc(224px + env(safe-area-inset-top,0px))}
+    body.arena-playing #nowPlaying.in-fight{top:calc(252px + env(safe-area-inset-top,0px))}
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .arena-panel{padding:12px 14px;margin-top:8px}
+    .arena-config-grid{gap:9px 16px}
+    .arena-field h3{margin-bottom:5px}
+    .arena-field .seg button{padding:7px 10px;min-height:34px;font-size:11.5px}
+    .arena-map-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+    .arena-map-grid button .map-preview{height:36px}
+    .arena-summary{margin-top:10px;padding:8px 10px;font-size:12.5px}
+    .arena-actions{margin-top:10px}.arena-actions .btn{min-height:42px;padding:10px 16px}
+    .arena-lobby-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+    .arena-lobby-card img{height:min(17vh,76px)}
+    .arena-lobby-card .alb-body{padding:5px 6px 7px}
+    .arena-lobby-card h3{font-size:12.5px}.arena-lobby-card p{font-size:9.5px}
+    .mode-choice{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+    .mode-card{padding:14px 16px}.mode-card p{font-size:12.5px;margin-top:7px}
+    .arena-cards{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:4px}
+    .arena-card .ac-head{padding:3px 5px 2px}.arena-card .ac-photo{width:27px;height:27px}
+    .arena-card .ac-bars{padding:0 5px 5px}.arena-card .ac-bar{height:10px}
+    .arena-card .ac-power{font-size:7px;letter-spacing:0;margin-top:2px}
+    .arena-card .ac-power-prefix{display:none}
+    .arena-card .ac-name{font-size:9px;letter-spacing:0}
+    .arena-card .ac-sub{font-size:7px;letter-spacing:0}
+    #arenaTimer{font-size:27px;min-width:64px}
+    #arenaWarning{margin-top:5px;padding:3px 12px}
+  }
 </style>
 </head>
 <body>
@@ -692,6 +840,114 @@
 </div>
 <div id="announce"><span id="announceText"></span></div>
 <div id="dmgLayer"></div>
+
+<div id="arenaHud" aria-label="Placar do Modo Arena">
+  <div class="arena-topbar">
+    <div class="arena-score" id="arenaScoreL">MODO ARENA</div>
+    <div id="arenaTimer">2:00<small>TEMPO</small></div>
+    <div class="arena-score right" id="arenaScoreR">ROUND 1</div>
+  </div>
+  <div class="arena-cards" id="arenaCards"></div>
+  <div id="arenaWarning" role="status" aria-live="polite"></div>
+</div>
+<div id="modeSelectScreen" class="overlay hidden">
+  <div class="hand-bg" aria-hidden="true"><div class="hand-move">
+    <img class="hand-img hand-base" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-r" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-c" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+  </div></div>
+  <img class="logo-img logo-small" src="assets/rhema-fight-logo.svg" alt="RHEMA FIGHT" width="1964" height="1099">
+  <div class="screen-title">JOGAR LOCAL</div>
+  <div class="subtitle">ESCOLHA O MODO DE JOGO</div>
+  <div class="mode-choice">
+    <button type="button" class="mode-card x1" id="modeX1">
+      <h2>MODO X1</h2>
+      <p>O duelo clássico: você contra a CPU ou 2 jogadores no mesmo teclado, melhor de 3 rounds na arena de sempre.</p>
+    </button>
+    <button type="button" class="mode-card arena" id="modeArena">
+      <h2>MODO ARENA</h2>
+      <p>3 a 8 lutadores numa arena 4× maior, com duas plataformas flutuantes. Todos contra todos ou equipes 2×2 / 4×4, com bots. Aos 1:00 a arena encolhe até sobrar só o terreno de cima!</p>
+    </button>
+  </div>
+  <div class="back-row"><button class="btn btn-ghost" id="modeSelectBack">← VOLTAR</button></div>
+</div>
+<div id="arenaConfigScreen" class="overlay hidden">
+  <div class="hand-bg" aria-hidden="true"><div class="hand-move">
+    <img class="hand-img hand-base" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-r" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-c" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+  </div></div>
+  <img class="logo-img logo-small" src="assets/rhema-fight-logo.svg" alt="RHEMA FIGHT" width="1964" height="1099">
+  <div class="screen-title">MODO ARENA</div>
+  <div class="subtitle">CONFIGURE A BATALHA</div>
+  <div class="arena-panel">
+    <div class="arena-config-grid">
+      <div class="arena-field"><h3>FORMATO</h3>
+        <span class="seg" role="group" aria-label="Formato do Modo Arena">
+          <button type="button" data-arena-format="ffa">TODOS CONTRA TODOS</button>
+          <button type="button" data-arena-format="2x2">EQUIPES 2×2</button>
+          <button type="button" data-arena-format="4x4">EQUIPES 4×4</button>
+        </span></div>
+      <div class="arena-field" id="arenaTotalField"><h3>TOTAL DE JOGADORES</h3>
+        <span class="seg" role="group" aria-label="Total de jogadores">
+          <button type="button" data-arena-total="3">3</button><button type="button" data-arena-total="4">4</button>
+          <button type="button" data-arena-total="5">5</button><button type="button" data-arena-total="6">6</button>
+          <button type="button" data-arena-total="7">7</button><button type="button" data-arena-total="8">8</button>
+        </span></div>
+      <div class="arena-field"><h3>HUMANOS NESTE APARELHO</h3>
+        <span class="seg" role="group" aria-label="Humanos neste aparelho">
+          <button type="button" data-arena-humans="1">1 JOGADOR</button>
+          <button type="button" data-arena-humans="2">2 JOGADORES</button>
+        </span></div>
+      <div class="arena-field" id="arenaHuman2TeamField"><h3>JOGADOR 2 NA EQUIPE</h3>
+        <span class="seg" role="group" aria-label="Equipe do Jogador 2">
+          <button type="button" data-arena-h2team="same">MESMA EQUIPE</button>
+          <button type="button" data-arena-h2team="opposite">EQUIPE ADVERSÁRIA</button>
+        </span></div>
+      <div class="arena-field"><h3>NÍVEL DOS BOTS</h3>
+        <span class="seg" role="group" aria-label="Nível dos bots">
+          <button type="button" data-arena-bot="0">FÁCIL</button>
+          <button type="button" data-arena-bot="1">NORMAL</button>
+          <button type="button" data-arena-bot="2">DIFÍCIL</button>
+        </span></div>
+      <div class="arena-field"><h3>ROUNDS</h3>
+        <span class="seg" role="group" aria-label="Quantidade de rounds">
+          <button type="button" data-arena-rounds="3">MELHOR DE 3</button>
+          <button type="button" data-arena-rounds="5">MELHOR DE 5</button>
+          <button type="button" data-arena-rounds="7">MELHOR DE 7</button>
+        </span></div>
+      <div class="arena-field"><h3>FOGO AMIGO</h3>
+        <span class="seg" role="group" aria-label="Fogo amigo">
+          <button type="button" data-arena-ff="0">DESLIGADO</button>
+          <button type="button" data-arena-ff="1">LIGADO</button>
+        </span></div>
+      <div class="arena-field wide"><h3>MAPA</h3>
+        <div class="arena-map-grid" id="arenaMapGrid"></div></div>
+    </div>
+    <div class="arena-summary" id="arenaConfigSummary"></div>
+    <div class="arena-actions">
+      <button class="btn btn-ghost" id="arenaConfigBack">← VOLTAR</button>
+      <button class="btn btn-fire" id="arenaConfigNext">ESCOLHER PERSONAGEM →</button>
+    </div>
+  </div>
+</div>
+<div id="arenaLobbyScreen" class="overlay hidden">
+  <div class="hand-bg" aria-hidden="true"><div class="hand-move">
+    <img class="hand-img hand-base" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-r" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-c" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+  </div></div>
+  <img class="logo-img logo-small" src="assets/rhema-fight-logo.svg" alt="RHEMA FIGHT" width="1964" height="1099">
+  <div class="screen-title">MODO ARENA</div>
+  <div class="subtitle" id="arenaLobbySubtitle">PARTICIPANTES</div>
+  <div class="arena-lobby-grid" id="arenaLobbyGrid"></div>
+  <div class="arena-summary" id="arenaLobbySummary" style="width:min(980px,97vw)"></div>
+  <div class="arena-actions">
+    <button class="btn btn-ghost" id="arenaLobbyBack">← CONFIGURAÇÃO</button>
+    <button class="btn btn-ghost" id="arenaLobbyChars">TROCAR PERSONAGEM</button>
+    <button class="btn btn-fire" id="arenaStartBtn">LUTAR!</button>
+  </div>
+</div>
 <div id="homeMenu" class="overlay">
   <div class="hand-bg" aria-hidden="true"><div class="hand-move">
     <img class="hand-img hand-base" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
@@ -838,7 +1094,7 @@
   </div></div>
   <h1 class="logo"><img class="logo-img logo-small" src="assets/rhema-fight-logo.svg" alt="RHEMA FIGHT" width="1964" height="1099"></h1>
   <div class="pick-hint" id="rosterHint">Clique em um lutador e escolha a skin — a CPU escolhe outro lutador</div>
-  <div class="roster-footer">
+  <div class="roster-footer" id="rosterFooter">
     <div class="menu-actions">
       <button class="btn btn-ghost" id="play2p">2 JOGADORES (MESMO TECLADO)</button>
       <button class="audio-icon" id="muteBtn" type="button" aria-pressed="false" aria-label="Desligar o som" title="Som ligado — toque para desligar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="waves" d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button>
@@ -986,6 +1242,19 @@ var ARENA_BEAM_EDGE=7.625;       /* 6,10 × 1,25: até onde o feixe visual alcan
 var ARENA_PROJECTILE_LIMIT=9.25; /* 7,40 × 1,25 */
 var ARENA_CAR_X=8.1875;          /* 6,55 × 1,25: carro nasce no limite do mapa */
 var ARENA_TELEPORT_X=6.5;        /* 5,20 × 1,25: Nycolle reaparece do outro lado */
+/* ===== Modo Arena (local): arena 4× a largura útil do X1, com duas
+   plataformas flutuantes sólidas centradas (70% e 60% da largura).
+   Níveis a 2,1 m um do outro: o pulo duplo (pés a ~2,46 m) alcança o
+   nível de cima entrando pela lateral de fora, e a cabeça de quem está
+   embaixo (até 1,86 m) não encosta na parte de baixo da plataforma. */
+var ARENA_MODE_HALF=ARENA_HALF_WIDTH*4;          /* 28,5 · largura 57 */
+var ARENA_MODE_MID_HALF=ARENA_MODE_HALF*.70;     /* 19,95 */
+var ARENA_MODE_TOP_HALF=ARENA_MODE_HALF*.60;     /* 17,1 */
+var ARENA_MODE_LEVEL_H=2.1;
+var ARENA_MODE_PLAT_THICK=.26;
+var ARENA_MODE_TIME=120;                        /* partida de 2:00 */
+var ARENA_MODE_SHRINK_AT=60;                    /* encolhe a partir de 1:00 */
+var ARENA_MODE_SHRINK_END=30;                   /* só o topo aos 0:30 */
 /* Marcelo nerfado: braços de metal e corpo de metal dão o DOBRO de dano
    (antes triplo). Com poder e especial ativos ao mesmo tempo o teto continua
    sendo o dobro — nunca quádruplo. */
@@ -1641,6 +1910,207 @@ function setMap(id){
   if(typeof refreshMapUI==="function")refreshMapUI();
   return id;
 }
+
+/* ================= MODO ARENA (local, etapa 1) =================
+   Segundo modo de jogo, só local por enquanto: 3 a 8 lutadores (humanos
+   neste aparelho + bots) na arena larga com plataformas. O X1 (CPU/2P e
+   online 1×1) continua exatamente como estava: quando arena.active é
+   falso, nenhum caminho do Arena roda. */
+var AF=[];                 /* lutadores do Arena (pool de até 8, separado do F do X1) */
+var arena={
+  active:false,format:"ffa",total:8,humans:1,human2Team:"same",botLevel:1,
+  bestOf:3,friendlyFire:false,mapChoice:"arena",resolvedMap:"arena",
+  picks:[null,null],participants:[],scores:[0,0],shrink:0,safeHalf:ARENA_MODE_HALF,
+  shrinkWarned:false,shrinkAnnounced:false,shrinkDone:false,roundEndPending:false,
+  winnerLabel:"",winnerTeam:-1,lastRoundLabel:"",startedAt:0
+};
+function arenaIsTeams(){return arena.format==="2x2"||arena.format==="4x4";}
+function arenaTotal(){
+  if(arena.format==="2x2")return 4;
+  if(arena.format==="4x4")return 8;
+  return clamp(arena.total,3,8);
+}
+function arenaTargetWins(){return Math.ceil(arena.bestOf/2);}
+function arenaBotLabel(level){return ["FÁCIL","NORMAL","DIFÍCIL"][level]||"NORMAL";}
+function arenaTeamName(team){return team===0?"EQUIPE LARANJA":"EQUIPE AZUL";}
+function arenaTeamColor(team){return team===0?0xff8a1a:0x3fb9f0;}
+/* plataformas do Arena: [chão, meio (70%), topo (60%)] */
+function arenaPlatforms(){
+  return [
+    {half:ARENA_MODE_HALF,y:0,level:0},
+    {half:ARENA_MODE_MID_HALF,y:ARENA_MODE_LEVEL_H,level:1},
+    {half:ARENA_MODE_TOP_HALF,y:ARENA_MODE_LEVEL_H*2,level:2}
+  ];
+}
+/* meia-largura útil de cada plataforma conforme o encolhimento: o chão e
+   o meio retraem junto com a área segura e somem no fim; o topo fica. */
+function arenaPlatformHalf(level){
+  var plats=arenaPlatforms();
+  if(level>=2)return plats[2].half;
+  if(arena.shrink>=1)return 0;
+  return Math.min(plats[level].half,arena.safeHalf);
+}
+function arenaSupportY(x,fromY){
+  /* maior superfície sob x que esteja no máximo um pouco acima de fromY */
+  var plats=arenaPlatforms(),best=-Infinity;
+  for(var i=0;i<plats.length;i++){
+    var half=arenaPlatformHalf(i);
+    if(half>0&&Math.abs(x)<=half+.18&&plats[i].y<=fromY+.06&&plats[i].y>best)
+      best=plats[i].y;
+  }
+  return best;
+}
+function fighterGroundY(f){return f&&typeof f.groundY==="number"?f.groundY:0;}
+function isAirborne(f){return f.y>fighterGroundY(f)+.02;}
+function isGrounded(f){return !isAirborne(f);}
+function arenaFighters(){return AF.slice(0,arena.participants.length);}
+function arenaAliveFighters(){return arenaFighters().filter(function(f){return !f.ko&&f.hp>0;});}
+function arenaCanDamage(attacker,defender){
+  if(!arena.active||!attacker||!defender||attacker===defender)return true;
+  if(!arenaIsTeams()||arena.friendlyFire)return true;
+  return attacker.team!==defender.team;
+}
+function arenaEnemiesOf(f){
+  return arenaFighters().filter(function(o){return o!==f&&!o.ko&&o.hp>0&&arenaCanDamage(f,o);});
+}
+function arenaNearestEnemy(f){
+  var best=null,bestScore=Infinity;
+  arenaEnemiesOf(f).forEach(function(o){
+    var score=Math.abs(o.x-f.x)+Math.abs(o.y-f.y)*1.6;
+    if(score<bestScore){bestScore=score;best=o;}
+  });
+  return best;
+}
+/* alvo "principal" de um lutador: no Arena, o inimigo válido mais perto;
+   no X1, o outro lutador (comportamento de sempre). */
+function opponentOf(f){
+  if(arena.active)return arenaNearestEnemy(f)||f;
+  return f===F[0]?F[1]:F[0];
+}
+function arenaBoundsHalf(){return arena.active?ARENA_MODE_HALF:ARENA_HALF_WIDTH;}
+
+/* --- cenário do Arena: chão largo + plataformas flutuantes sólidas --- */
+var arenaGroup=new THREE.Group();arenaGroup.visible=false;scene.add(arenaGroup);
+var arenaPlatMeshes=[],arenaEdgeMats=[],arenaDangerMats=[],arenaDangerWalls=[];
+var ARENA_PLAT_LOOK={
+  arena:{top:0x5a617e,side:0x3d4462,edge:0xffb03a,core:0xff7a1a},
+  plaza:{top:0x7a9a52,side:0x5d7a3e,edge:0xffe9a8,core:0x58d68a},
+  church:{top:0x3a2c52,side:0x241c33,edge:0x22d3ee,core:0xff2e88},
+  antarctica:{top:0xdcecf6,side:0xa9c6dc,edge:0xffffff,core:0x5fd4ff},
+  amazon:{top:0x4a6b3a,side:0x54402a,edge:0xd8ffb0,core:0x58d68a},
+  goias:{top:0x4a3428,side:0x33241c,edge:0xffc23a,core:0xff5a00}
+};
+(function buildArenaPlatforms(){
+  var plats=arenaPlatforms();
+  var depths=[5.4,3.9,3.9];
+  plats.forEach(function(plat,i){
+    var g=new THREE.Group();arenaGroup.add(g);
+    var topMat=new THREE.MeshStandardMaterial({color:0x5a617e,roughness:.55,metalness:.08,transparent:true});
+    var sideMat=new THREE.MeshStandardMaterial({color:0x3d4462,roughness:.65,metalness:.05,transparent:true});
+    var edgeMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xffb03a,emissiveIntensity:1.6,roughness:.4,transparent:true});
+    var coreMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xff7a1a,emissiveIntensity:1.1,roughness:.4,transparent:true});
+    var underMat=new THREE.MeshStandardMaterial({color:0x3d4462,emissive:0x1c2138,emissiveIntensity:.55,roughness:.8,metalness:.02,transparent:true,flatShading:true});
+    var w=plat.half*2,d=depths[i];
+    var slab=new THREE.Mesh(new THREE.BoxGeometry(w,ARENA_MODE_PLAT_THICK,d),sideMat);
+    slab.position.y=plat.y-ARENA_MODE_PLAT_THICK/2;slab.receiveShadow=true;slab.castShadow=i>0;g.add(slab);
+    var top=new THREE.Mesh(new THREE.BoxGeometry(w,.07,d),topMat);
+    top.position.y=plat.y-.035;top.receiveShadow=true;g.add(top);
+    /* faixa luminosa na frente e nas laterais: marca a beirada sólida */
+    var front=new THREE.Mesh(new THREE.BoxGeometry(w,.09,.06),edgeMat);
+    front.position.set(0,plat.y-.10,d/2+.02);g.add(front);
+    [-1,1].forEach(function(sd){
+      var cap=new THREE.Mesh(new THREE.BoxGeometry(.09,ARENA_MODE_PLAT_THICK+.10,d),edgeMat);
+      cap.position.set(sd*(plat.half-.02),plat.y-ARENA_MODE_PLAT_THICK/2,0);g.add(cap);
+    });
+    if(i>0){
+      /* parte de baixo afunilada com núcleo brilhando (flutuante) */
+      var trap=new THREE.Shape();
+      trap.moveTo(-plat.half*.94,0);trap.lineTo(plat.half*.94,0);
+      trap.lineTo(plat.half*.60,-.46);trap.lineTo(-plat.half*.60,-.46);
+      trap.closePath();
+      var under=new THREE.Mesh(
+        new THREE.ExtrudeGeometry(trap,{depth:d*.78,bevelEnabled:false}),underMat);
+      under.position.set(0,plat.y-ARENA_MODE_PLAT_THICK,-d*.39);
+      under.castShadow=true;g.add(under);
+      var core=new THREE.Mesh(new THREE.OctahedronGeometry(.30),coreMat);
+      core.position.y=plat.y-ARENA_MODE_PLAT_THICK-.62;core.scale.y=1.5;g.add(core);
+      g.userData.core=core;
+    }
+    g.userData.mats=[topMat,sideMat,edgeMat,coreMat,underMat];
+    g.userData.underMat=underMat;
+    g.userData.topMat=topMat;g.userData.sideMat=sideMat;
+    g.userData.edgeMat=edgeMat;g.userData.coreMat=coreMat;
+    arenaPlatMeshes.push(g);
+  });
+  /* paredes de perigo do encolhimento (translúcidas, nas bordas seguras) */
+  [-1,1].forEach(function(sd){
+    var m=new THREE.MeshBasicMaterial({color:0xff3324,transparent:true,opacity:0,
+      side:THREE.DoubleSide,depthWrite:false});
+    var wall=new THREE.Mesh(new THREE.PlaneGeometry(4.6,8.6),m);
+    wall.rotation.y=Math.PI/2;wall.position.set(sd*ARENA_MODE_HALF,3.4,0);
+    arenaGroup.add(wall);arenaDangerWalls.push(wall);arenaDangerMats.push(m);
+  });
+})();
+function arenaApplyPlatLook(){
+  var look=ARENA_PLAT_LOOK[currentMapId]||ARENA_PLAT_LOOK.arena;
+  arenaPlatMeshes.forEach(function(g){
+    g.userData.topMat.color.set(look.top);
+    g.userData.sideMat.color.set(look.side);
+    g.userData.underMat.color.set(look.side);
+    g.userData.underMat.emissive.set(look.side);
+    g.userData.edgeMat.emissive.set(look.edge);
+    g.userData.coreMat.emissive.set(look.core);
+  });
+}
+/* alarga o cenário do mapa para a arena 4× (e restaura para o X1) */
+function arenaApplySceneScale(on){
+  MAP_IDS.forEach(function(id){
+    var g=mapGroups[id];
+    g.scale.set(on?2.7:1,on?1.18:1,1);
+    g.position.z=on?-5:0;
+    g.position.y=on?-0.55:0;
+  });
+  var look=MAP_LOOK[currentMapId];
+  scene.fog.near=look.fogNear*(on?4.2:1);
+  scene.fog.far=look.fogFar*(on?4.2:1);
+  fireLight.position.x=look.leftPos[0]*(on?3:1);
+  iceLight.position.x=look.rightPos[0]*(on?3:1);
+  moonLight.shadow.camera.left=on?-32:-11.25;
+  moonLight.shadow.camera.right=on?32:11.25;
+  moonLight.shadow.camera.top=on?14:9;
+  moonLight.shadow.camera.far=on?60:32;
+  moonLight.shadow.camera.updateProjectionMatrix();
+  hemiLight.intensity=on?1.4:1.05;
+  moonLight.intensity=on?2.9:2.35;
+  rimLight.intensity=on?1.0:.55;
+  arenaGroup.visible=!!on;
+  if(on)arenaApplyPlatLook();
+}
+function arenaUpdatePlatformVisuals(){
+  var plats=arenaPlatforms();
+  arenaPlatMeshes.forEach(function(g,i){
+    var half=arenaPlatformHalf(i);
+    var scaleX=half>0?half/plats[i].half:0.0001;
+    g.scale.x=scaleX;
+    var fade=i<2?clamp(1-Math.max(0,arena.shrink-.82)/.18,0,1):1;
+    g.visible=half>0&&fade>0;
+    g.userData.mats.forEach(function(m){m.opacity=fade;});
+    if(g.userData.core){
+      g.userData.core.rotation.y=elapsed*1.6+i;
+      g.userData.core.position.y=plats[i].y-ARENA_MODE_PLAT_THICK-.62+Math.sin(elapsed*2+i*2)*.05;
+    }
+  });
+  var danger=arena.shrink>0&&arena.shrink<1;
+  arenaDangerWalls.forEach(function(wall,i){
+    var sd=i===0?-1:1;
+    wall.position.x=sd*arena.safeHalf;
+    wall.visible=danger;
+  });
+  arenaDangerMats.forEach(function(m){
+    m.opacity=danger?.16+Math.abs(Math.sin(elapsed*5))*.13:0;
+  });
+}
+
 /* --- ajudantes de cenário: geometrias/materiais reaproveitados --- */
 var BG_GEO={
   box:new THREE.BoxGeometry(1,1,1),
@@ -3990,20 +4460,24 @@ function makeFighter(charKey){
     electricT:0,electricContactArmed:true,phoenixT:0,phoenixContactArmed:true,phoenixFallArmed:false,
     kimonoT:0,rootedT:0,metalArmsT:0,metalArmsCD:0,metalBodyT:0,
     doubleJumpUsed:false,doubleJumpT:0,
-    aiT:0,aiMove:0,aiBlock:0,aiDoubleJump:false,flashT:0,side:"L",pose:null,mats:null};
+    aiT:0,aiMove:0,aiBlock:0,aiDoubleJump:false,flashT:0,side:"L",pose:null,mats:null,
+    /* Modo Arena: chão atual (plataforma), equipe, humano/bot e alvo da IA */
+    groundY:0,team:0,human:0,botLevel:1,eliminated:false,fallDeath:false,
+    aiTarget:null,aiRetargetT:0,navSide:1,navJumpCD:0,arenaIndex:0};
 }
 /* Troca personagem/skin de um lutador: reconstrói o modelo 3D com a roupa da
    skin. Vale para qualquer personagem, inclusive espelho dos dois lados. */
 function setFighterSkin(f,skinId){
   var skin=skinById(skinId);
   if(!skin)return false;
-  if(f.skin&&f.skin.id===skin.id){f.char=charWithSkin(skin);updateFighterIdentity();return true;}
+  var isX1=(typeof F!=="undefined"&&(f===F[0]||f===F[1]));
+  if(f.skin&&f.skin.id===skin.id){f.char=charWithSkin(skin);if(isX1)updateFighterIdentity();return true;}
   if(f.model&&f.model.root)scene.remove(f.model.root);
   f.skin=skin;f.char=charWithSkin(skin);
   f.model=buildFighter(skin.cfg);
   f.pose=null;f.mats=null;f.strikeFrom=null;
   f.model.root.position.set(f.x,f.y,0);
-  updateFighterIdentity();
+  if(isX1)updateFighterIdentity();
   return true;
 }
 function fighterRoleLabel(index){
@@ -4033,15 +4507,22 @@ function renderRoster(){
   wrap.innerHTML="";
   CHAR_ORDER.forEach(function(charKey){
     var skin=skinById(selectedSkinId[charKey])||defaultSkin(charKey);
+    var takenIds=(typeof skinFlow!=="undefined"&&skinFlow.type==="arena")?arenaTakenSkinIds():[];
+    var allTaken=SKINS[charKey].every(function(sk){return takenIds.indexOf(sk.id)>=0;});
+    if(allTaken)skin=SKINS[charKey][0];
+    else if(takenIds.indexOf(skin.id)>=0)
+      skin=SKINS[charKey].filter(function(sk){return takenIds.indexOf(sk.id)<0;})[0];
     var card=document.createElement("div");
-    card.className="card "+skin.element;
+    card.className="card "+skin.element+(allTaken?" taken":"");
     card.setAttribute("role","button");card.setAttribute("tabindex","0");
     card.setAttribute("aria-pressed","false");
     card.setAttribute("aria-label","Selecionar "+CHARS[charKey].name+", poder "+skin.powerLabel);
     card.innerHTML='<div class="art"><img src="'+skin.full+'" alt="'+CHARS[charKey].name+
-      '"></div><div class="body"><h2>'+CHARS[charKey].name+
+      '">'+(allTaken?'<span class="taken-tag">JÁ ESCOLHIDO</span>':"")+
+      '</div><div class="body"><h2>'+CHARS[charKey].name+
       '</h2><div class="stats">Poder: '+skin.powerLabel+'</div></div>';
-    function choose(){selectFighter(charKey,card);}
+    if(allTaken)card.setAttribute("aria-disabled","true");
+    function choose(){if(!allTaken)selectFighter(charKey,card);}
     card.addEventListener("click",choose);
     card.addEventListener("keydown",function(e){
       if(e.key==="Enter"||e.key===" "||e.key==="Spacebar"){e.preventDefault();choose();}
@@ -4069,34 +4550,43 @@ var gameState="menu";      /* menu | intro | fight | roundEnd | matchEnd */
 var paused=false,round=1,roundTimer=60,stateT=0,timeScale=1,hitstop=0,shake=0,elapsed=0;
 var projectiles=[];
 
-function resetPositions(){
-  F[0].x=-ARENA_SPAWN_X;F[1].x=ARENA_SPAWN_X;
-  F.forEach(function(f,i){
-    f.y=0;f.vx=0;f.vy=0;f.hp=MAX_HP;f.action=null;f.stun=0;f.blocking=false;f.moving=0;
-    f.slowT=0;f.burnT=0;f.burns=[];f.frozenT=0;f.ignitedT=0;f.powerCD=0;f.ko=false;f.koT=0;
-    f.handsT=0;f.handsCD=0;f.laserWarnT=0;f.laserT=0;f.laserHitAcc=0;f.laserLen=0;f.laserHit=false;
-    f.paralyzedT=0;f.chainPendingT=0;f.waterSuspendT=0;f.waterSuspendY=0;
-    f.visorT=0;f.glassesOffT=0;f.shieldT=0;f.shieldCD=0;f.reflectT=0;f.invertT=0;
-    f.electricT=0;f.electricContactArmed=true;f.phoenixT=0;f.phoenixContactArmed=true;f.phoenixFallArmed=false;
-    f.kimonoT=0;f.rootedT=0;f.metalArmsT=0;f.metalArmsCD=0;f.metalBodyT=0;
-    f.doubleJumpUsed=false;f.doubleJumpT=0;f.aiDoubleJump=false;
-    f.model.iceShell.visible=false;f.model.aura.intensity=0;
-    f.model.waterChains.visible=false;f.model.waterSuspendChains.visible=false;f.model.laser.visible=false;
-    f.model.shieldGroup.visible=false;f.model.electricGroup.visible=false;
-    f.model.rootsGroup.visible=false;f.model.phoenixGroup.visible=false;
-    if(f.model.visor)f.model.visor.visible=false;
-    if(f.model.glasses)f.model.glasses.visible=true;
-    f.model.kimonoParts.forEach(function(part){part.visible=false;});
-    f.model.metalMeshes.forEach(function(part){if(part.userData.origMat)part.material=part.userData.origMat;});
-    f.model.handFlames.forEach(function(h){h.visible=false;});
-    f.model.eyeFlames.forEach(function(h){h.visible=false;});
-    f.model.eyeGlows.forEach(function(h){h.visible=false;});
-    f.facing=(i===0)?1:-1;
-  });
+function resetFighterState(f){
+  f.y=0;f.groundY=0;f.vx=0;f.vy=0;f.hp=MAX_HP;f.action=null;f.actionT=0;f.hitDone=false;
+  f.stun=0;f.blocking=false;f.moving=0;
+  f.slowT=0;f.burnT=0;f.burns=[];f.frozenT=0;f.ignitedT=0;f.powerCD=0;f.ko=false;f.koT=0;
+  f.eliminated=false;f.fallDeath=false;
+  f.handsT=0;f.handsCD=0;f.laserWarnT=0;f.laserT=0;f.laserHitAcc=0;f.laserLen=0;f.laserHit=false;
+  f.paralyzedT=0;f.chainPendingT=0;f.waterSuspendT=0;f.waterSuspendY=0;
+  f.visorT=0;f.glassesOffT=0;f.shieldT=0;f.shieldCD=0;f.reflectT=0;f.invertT=0;
+  f.electricT=0;f.electricContactArmed=true;f.phoenixT=0;f.phoenixContactArmed=true;f.phoenixFallArmed=false;
+  f.kimonoT=0;f.rootedT=0;f.metalArmsT=0;f.metalArmsCD=0;f.metalBodyT=0;
+  f.doubleJumpUsed=false;f.doubleJumpT=0;f.aiDoubleJump=false;f.flashT=0;
+  f.aiT=0;f.aiMove=0;f.aiBlock=0;f.aiTarget=null;f.aiRetargetT=0;f.navJumpCD=0;
+  f.model.iceShell.visible=false;f.model.aura.intensity=0;
+  f.model.waterChains.visible=false;f.model.waterSuspendChains.visible=false;f.model.laser.visible=false;
+  f.model.shieldGroup.visible=false;f.model.electricGroup.visible=false;
+  f.model.rootsGroup.visible=false;f.model.phoenixGroup.visible=false;
+  if(f.model.visor)f.model.visor.visible=false;
+  if(f.model.glasses)f.model.glasses.visible=true;
+  f.model.kimonoParts.forEach(function(part){part.visible=false;});
+  f.model.metalMeshes.forEach(function(part){if(part.userData.origMat)part.material=part.userData.origMat;});
+  f.model.handFlames.forEach(function(h){h.visible=false;});
+  f.model.eyeFlames.forEach(function(h){h.visible=false;});
+  f.model.eyeGlows.forEach(function(h){h.visible=false;});
+}
+function clearProjectiles(){
   projectiles.forEach(function(p){scene.remove(p.group);});
   projectiles=[];
   for(var gid in online.guestProj)scene.remove(online.guestProj[gid].group);
   online.guestProj={};
+}
+function resetPositions(){
+  F[0].x=-ARENA_SPAWN_X;F[1].x=ARENA_SPAWN_X;
+  F.forEach(function(f,i){
+    resetFighterState(f);
+    f.facing=(i===0)?1:-1;
+  });
+  clearProjectiles();
 }
 function announce(text,ice,hold){
   if(mode==="online-host")onlineSend({type:"announce",text:text,ice:!!ice,hold:hold||1300});
@@ -4149,6 +4639,8 @@ function shockDamage(source,target,reflected){
 function applyDamage(attacker,defender,dmg,opts){
   opts=opts||{};
   if(defender.ko||gameState!=="fight")return "none";
+  /* Modo Arena sem fogo amigo: aliado não recebe dano nem status do time */
+  if(arena.active&&attacker!==defender&&!arenaCanDamage(attacker,defender))return "none";
   var hx0=defender.x-attacker.facing*.25,hy0=defender.y+defender.char.cfg.height*.72;
   /* Paulo eletrocutado: quem bate nele não aplica dano nem status e ainda
      recebe 3 HP de choque (defesa não funciona contra o choque). */
@@ -4198,7 +4690,11 @@ function applyDamage(attacker,defender,dmg,opts){
   /* noKnock (laser): o dano não desloca o defensor nem um milímetro,
      defendendo ou não — e também não toca na velocidade dele */
   var knockAmt=(opts.noKnock||defender.waterSuspendT>0)?0:(blocked?.10:(opts.knock===undefined?.22:opts.knock));
-  if(knockAmt)defender.x=clamp(defender.x+dir*knockAmt,-ARENA_HALF_WIDTH,ARENA_HALF_WIDTH);
+  if(knockAmt){
+    /* no Arena o empurrão pode jogar para fora da plataforma (e cair) */
+    var kb=arena.active?ARENA_MODE_HALF+1.2:ARENA_HALF_WIDTH;
+    defender.x=clamp(defender.x+dir*knockAmt,-kb,kb);
+  }
   var hx=defender.x-dir*.25,hy=defender.y+defender.char.cfg.height*.72;
   if(blocked){
     SFX.block();
@@ -4218,7 +4714,7 @@ function applyDamage(attacker,defender,dmg,opts){
     defender.flashT=.12;
     shake=Math.min(.22,shake+(opts.heavy?.13:.05));
     /* sem hitstop em golpe aéreo: o impacto não pode congelar o avanço do atacante no ar */
-    if(opts.heavy&&attacker.y<=0.01&&!opts.noHitstop)hitstop=Math.max(hitstop,.045);
+    if(opts.heavy&&isGrounded(attacker)&&!opts.noHitstop)hitstop=Math.max(hitstop,.045);
     /* Victor incendiado (Noivictor): todo golpe que acerta aplica/renova a queimadura */
     if(attacker.skin.id==="victor-suit"&&attacker.ignitedT>0&&defender.hp>0)
       addBurn(defender,.5,4,"ignite");
@@ -4236,16 +4732,19 @@ function applyDamage(attacker,defender,dmg,opts){
      golpe base for defendido (a defesa não funciona contra o choque). */
   if(opts.melee&&attacker.electricT>0&&defender.hp>0)
     shockDamage(attacker,defender,false);
-  if(defender.hp<=0)endRound(attacker,defender,false);
+  if(defender.hp<=0){
+    if(arena.active)arenaEliminate(defender,attacker,"ko");
+    else endRound(attacker,defender,false);
+  }
   return blocked?"blocked":"hit";
 }
 function tickStatuses(f,dt){
   if(f.slowT>0)f.slowT=Math.max(0,f.slowT-dt);
   if(f.frozenT>0){
     f.frozenT=Math.max(0,f.frozenT-dt);
-    if(Math.random()<dt*14)burst(f.x+rand(-.3,.3),rand(.2,f.char.cfg.height),.25,1,0xbdefff,.5,.5,.3,0);
+    if(Math.random()<dt*14)burst(f.x+rand(-.3,.3),f.y+rand(.2,f.char.cfg.height),.25,1,0xbdefff,.5,.5,.3,0);
     if(f.frozenT<=0){f.model.iceShell.visible=false;
-      burst(f.x,f.char.cfg.height*.55,.2,30,0xbdefff,2.6,.6,.8,5);SFX.ice();}
+      burst(f.x,f.y+f.char.cfg.height*.55,.2,30,0xbdefff,2.6,.6,.8,5);SFX.ice();}
   }
   if(f.waterSuspendT>0&&Math.random()<dt*24)
     spawnP(f.x+rand(-.30,.30),f.y+f.char.cfg.height*rand(.42,.66),.30,
@@ -4361,7 +4860,8 @@ function tickStatuses(f,dt){
           "-"+b.rate.toString().replace(".",","),"#ffb03a");
         burst(f.x,f.y+f.char.cfg.height*.6,.3,8,0xff7a1a,1.2,.4,.8,0);
         if(f.hp<=0&&gameState==="fight"){
-          var other=F[0]===f?F[1]:F[0];endRound(other,f,false);
+          if(arena.active)arenaEliminate(f,null,"burn");
+          else{var other=F[0]===f?F[1]:F[0];endRound(other,f,false);}
         }
       }
       if(b.t<=0&&b.ticksLeft<=0)f.burns.splice(bi,1);
@@ -4421,13 +4921,25 @@ function updateLaser(f,opp,dt){
   f.laserT=Math.max(0,f.laserT-dt);
   if(f.laserT<0.000001)f.laserT=0;   /* resíduo de ponto flutuante não estica o feixe */
   var eyeY=f.y+f.model.laserEyeY;
+  /* Arena: o feixe acerta o primeiro alvo válido na linha (aliado sem
+     fogo amigo não bloqueia nem recebe); X1: o rival, como sempre. */
+  if(arena.active){
+    var beamTargets=arenaEnemiesOf(f).filter(function(o){
+      var odx=o.x-f.x;
+      return (Math.sign(odx)===f.facing||Math.abs(odx)<.25)&&Math.abs(odx)<=5.4&&
+        o.y<eyeY&&eyeY<o.y+o.char.cfg.height;
+    }).sort(function(a,b){return Math.abs(a.x-f.x)-Math.abs(b.x-f.x);});
+    if(beamTargets.length)opp=beamTargets[0];
+  }
   var dx=opp.x-f.x,dist=Math.abs(dx);
   var inFront=Math.sign(dx)===f.facing||dist<.25;
   var heightOk=opp.y<eyeY&&eyeY<opp.y+opp.char.cfg.height;
-  var hit=gameState==="fight"&&!opp.ko&&inFront&&dist<=5.4&&heightOk;
+  var hit=gameState==="fight"&&opp!==f&&!opp.ko&&inFront&&dist<=5.4&&heightOk&&
+    (!arena.active||arenaCanDamage(f,opp));
   f.laserHit=hit;
-  var edgeDist=f.facing>0?(ARENA_BEAM_EDGE-f.x):(f.x+ARENA_BEAM_EDGE);
-  f.laserLen=hit?Math.max(.35,dist-.12):clamp(edgeDist,.5,7);
+  var beamEdge=arena.active?ARENA_MODE_HALF+.5:ARENA_BEAM_EDGE;
+  var edgeDist=f.facing>0?(beamEdge-f.x):(f.x+beamEdge);
+  f.laserLen=hit?Math.max(.35,dist-.12):clamp(edgeDist,.5,arena.active?9:7);
   /* partículas do feixe e do impacto */
   for(var i=0;i<3;i++){
     var along=rand(.25,Math.max(.3,f.laserLen));
@@ -4668,6 +5180,7 @@ function spawnEntity(owner,visual,kind,opts){
   g.position.set(opts.x!==undefined?opts.x:owner.x+owner.facing*.62,
     opts.y!==undefined?opts.y:owner.y+owner.char.cfg.height*.72,0);
   scene.add(g);
+  if(arena.active)g.traverse(function(o){if(o.isPointLight)o.visible=false;});
   var p={id:++projectileSeq,group:g,owner:owner,kind:kind,visual:visual,
     fire:visual==="fire",vx:opts.vx||0,vy:opts.vy||0,gravity:opts.gravity||0,
     life:opts.life||1.8,spin:rand(0,TAU),radius:opts.radius||.46,
@@ -4699,12 +5212,18 @@ function spawnProjectile(owner,kind){
   var x=owner.x+dir*.62,y=owner.y+owner.char.cfg.height*.72;
   if(visual==="bird"){x=owner.x-dir*1.25;y=owner.y+owner.char.cfg.height*.98;}
   if(visual==="wave"){x=owner.x+dir*.55;y=owner.y+owner.char.cfg.height*.84;}
-  if(visual==="car"){x=dir>0?-ARENA_CAR_X:ARENA_CAR_X;y=0;}
+  if(visual==="car"){
+    if(arena.active){x=dir>0?-(ARENA_MODE_HALF+1):ARENA_MODE_HALF+1;y=fighterGroundY(owner);}
+    else{x=dir>0?-ARENA_CAR_X:ARENA_CAR_X;y=0;}
+  }
   return spawnEntity(owner,visual,kind,{
     x:x,y:y,dir:dir,big:kind==="special"||visual==="car"||visual==="wave",
     vx:dir*stats.speed*PROJECTILE_SPEED_FACTOR*boost,
     vy:stats.vy||0,gravity:stats.gravity||0,
-    life:(stats.life||1.6)/PROJECTILE_SPEED_FACTOR,
+    /* Arena 4× mais larga: o projétil vive mais para atravessá-la
+       (dano, velocidade e recarga são os mesmos do X1) */
+    life:((stats.life||1.6)/PROJECTILE_SPEED_FACTOR)*
+      (arena.active?(visual==="car"?3.4:2.1):1),
     radius:stats.radius,damage:stats.damage,
     isSpecial:kind==="special"||kind==="chain",
     throwable:visual!=="wave"&&visual!=="car"
@@ -4714,14 +5233,24 @@ function spawnProjectile(owner,kind){
    acerto na hora e deixa só o visual por uma fração de segundo. */
 function resolveBeam(owner,visual,damage,isSpecial,big,onHit){
   damage=damage*owner.char.dmgMult;   /* dano direto já com o balanceamento */
-  var opp=owner===F[0]?F[1]:F[0];
   var y=owner.y+owner.char.cfg.height*(visual==="eyeLaser"?.88:.74);
+  var opp=opponentOf(owner);
+  if(arena.active){
+    var beamTargets=arenaEnemiesOf(owner).filter(function(o){
+      var odx=o.x-owner.x;
+      return (Math.sign(odx)===owner.facing||Math.abs(odx)<.25)&&Math.abs(odx)<=5.6&&
+        o.y<y&&y<o.y+o.char.cfg.height;
+    }).sort(function(a,b){return Math.abs(a.x-owner.x)-Math.abs(b.x-owner.x);});
+    if(beamTargets.length)opp=beamTargets[0];
+  }
   var dx=opp.x-owner.x,dist=Math.abs(dx);
   var inFront=Math.sign(dx)===owner.facing||dist<.25;
   var heightOk=opp.y<y&&y<opp.y+opp.char.cfg.height;
-  var hit=gameState==="fight"&&!opp.ko&&inFront&&dist<=5.6&&heightOk;
-  var edgeDist=owner.facing>0?(ARENA_BEAM_EDGE-owner.x):(owner.x+ARENA_BEAM_EDGE);
-  var len=hit?Math.max(.35,dist-.12):clamp(edgeDist,.5,7.25);
+  var hit=gameState==="fight"&&opp!==owner&&!opp.ko&&inFront&&dist<=5.6&&heightOk&&
+    (!arena.active||arenaCanDamage(owner,opp));
+  var beamEdge=arena.active?ARENA_MODE_HALF+.5:ARENA_BEAM_EDGE;
+  var edgeDist=owner.facing>0?(beamEdge-owner.x):(owner.x+beamEdge);
+  var len=hit?Math.max(.35,dist-.12):clamp(edgeDist,.5,arena.active?9:7.25);
   var result="none";
   if(hit){
     result=applyDamage(owner,opp,damage,{isSpecial:!!isSpecial,knock:.24,heavy:!!big,
@@ -4759,7 +5288,7 @@ function projectileHit(p,def){
       onHit:function(d){
         if(d.hp>0){
           d.paralyzedT+=2;d.action=null;d.stun=0;d.blocking=false;
-          if(d.y<=0.01)d.vx=0;
+          if(isGrounded(d))d.vx=0;
           SFX.chain();
           dmgNumber(d.x,d.y+d.char.cfg.height+.2,"PARALISADO +2s","#a8ecff");
         }
@@ -4798,7 +5327,7 @@ function projectileHit(p,def){
       onHit:function(d){
         if(d.hp>0){
           d.waterSuspendT=WATER_SUSPEND_TIME;
-          d.waterSuspendY=Math.max(d.y,WATER_SUSPEND_HEIGHT);
+          d.waterSuspendY=Math.max(d.y,fighterGroundY(d)+WATER_SUSPEND_HEIGHT);
           d.y=d.waterSuspendY;d.vx=0;d.vy=0;d.moving=0;
           d.action=null;d.stun=0;d.blocking=false;d.doubleJumpUsed=true;
           SFX.chain();
@@ -4816,6 +5345,11 @@ function projectileHit(p,def){
     applyDamage(p.owner,def,p.damage*dm,{knock:heavy?.42:.26,heavy:heavy,
       color:cols[0],colorCss:"#ffffff",stun:heavy?.42:.3});
   }
+}
+function projectileTargets(p){
+  if(arena.active)return arenaEnemiesOf(p.owner);
+  var def=p.owner===F[0]?F[1]:F[0];
+  return def&&!def.ko?[def]:[];
 }
 function updateProjectiles(dt){
   for(var i=projectiles.length-1;i>=0;i--){
@@ -4841,26 +5375,34 @@ function updateProjectiles(dt){
       spawnP(px+rand(-.12,.12),py+rand(-.12,.12),rand(-.1,.18),
         -p.vx*.14+rand(-.3,.3),rand(-.2,.7),rand(-.2,.2),rand(.3,.6),
         cols[t],p.visual==="fire"||p.visual==="bird"?-1.4:2.0);
-    var dead=p.life<=0||Math.abs(px)>ARENA_PROJECTILE_LIMIT||py<-.4;
-    var def=p.owner===F[0]?F[1]:F[0];
-    /* escudo refletor: projétil, onda, pássaro e carro invertem dono/direção */
-    if(!dead&&gameState==="fight"&&p.reflectable&&!p.hitDone&&def.reflectT>0&&def!==p.owner){
-      var rdx=def.x-px;
-      var approaching=Math.sign(p.vx)===Math.sign(rdx)||Math.abs(rdx)<.3;
-      if(approaching&&Math.abs(rdx)<p.radius+.55&&
-         (p.visual==="car"?def.y<1.15:Math.abs(py-(def.y+def.char.cfg.height*.55))<def.char.cfg.height*.72)){
-        p.vx=-p.vx;p.owner=def;p.reflected=true;p.dir=-p.dir;
+    var projLimit=arena.active?ARENA_MODE_HALF+3:ARENA_PROJECTILE_LIMIT;
+    var dead=p.life<=0||Math.abs(px)>projLimit||py<-.4;
+    /* escudo refletor: projétil, onda, pássaro e carro invertem dono/direção.
+       No Arena vale o primeiro alvo válido com o escudo no caminho. */
+    if(!dead&&gameState==="fight"&&p.reflectable&&!p.hitDone){
+      var reflectors=projectileTargets(p).filter(function(def){
+        if(def.reflectT<=0||def===p.owner)return false;
+        var rdx=def.x-px;
+        var approaching=Math.sign(p.vx)===Math.sign(rdx)||Math.abs(rdx)<.3;
+        return approaching&&Math.abs(rdx)<p.radius+.55&&
+          (p.visual==="car"?(def.y-py<1.15&&def.y>=py-.2):
+            Math.abs(py-(def.y+def.char.cfg.height*.55))<def.char.cfg.height*.72);
+      }).sort(function(a,b){return Math.abs(a.x-px)-Math.abs(b.x-px);});
+      if(reflectors.length){
+        var rdef=reflectors[0];
+        p.vx=-p.vx;p.owner=rdef;p.reflected=true;p.dir=-p.dir;
         if(p.visual==="bird"||p.visual==="car")p.group.scale.x=-p.group.scale.x;
         SFX.reflect();
         burst(px,py,.3,30,0xff4fd8,3.0,.55,.7,3);
-        dmgNumber(def.x,def.y+def.char.cfg.height+.25,"REFLETIDO!","#ffb3ec");
-        def=F[0]===def?F[1]:F[0];
+        dmgNumber(rdef.x,rdef.y+rdef.char.cfg.height+.25,"REFLETIDO!","#ffb3ec");
       }
     }
-    /* colisão entre projéteis arremessáveis (o pássaro pode ser destruído) */
+    /* colisão entre projéteis arremessáveis (o pássaro pode ser destruído);
+       no Arena, só entre adversários — projétil de aliado passa direto */
     if(!dead&&p.throwable)for(var j=projectiles.length-1;j>=0;j--){
       if(j===i)continue;var q=projectiles[j];
       if(q.owner!==p.owner&&q.throwable&&
+         (!arena.active||!arenaIsTeams()||arena.friendlyFire||q.owner.team!==p.owner.team)&&
          Math.abs(q.group.position.x-px)<.46&&Math.abs(q.group.position.y-py)<.55){
         burst(px,py,.2,34,0xffffff,3,.6,.6,3);SFX.ice();
         scene.remove(q.group);projectiles.splice(j,1);
@@ -4869,20 +5411,34 @@ function updateProjectiles(dt){
       }
     }
     if(!dead&&gameState==="fight"&&!p.hitDone){
-      var bodyY=def.y+def.char.cfg.height*.55;
-      var hit=false;
-      if(p.visual==="car")
-        hit=Math.abs(px-def.x)<1.02&&def.y<1.0;
-      else if(p.visual==="bird")
-        hit=Math.abs(px-def.x)<.95&&Math.abs(py-bodyY)<1.05;
-      else if(p.visual!=="roots"&&p.visual!=="eyeLaser"&&p.visual!=="lightBeam")
-        hit=Math.abs(px-def.x)<p.radius&&Math.abs(py-bodyY)<def.char.cfg.height*.58+p.radius*.35;
-      if(hit){
-        dead=true;
-        projectileHit(p,def);
-      }else if(p.visual==="bird"&&p.life<=0&&Math.abs(px-def.x)<1.2&&Math.abs(py-bodyY)<1.2){
-        dead=true;
-        projectileHit(p,def);
+      /* primeiro alvo válido no caminho (mais perto do projétil) */
+      var targets=projectileTargets(p).sort(function(a,b){
+        return Math.abs(a.x-px)-Math.abs(b.x-px);});
+      for(var ti=0;ti<targets.length;ti++){
+        var def=targets[ti];
+        var bodyY=def.y+def.char.cfg.height*.55;
+        var hit=false;
+        if(p.visual==="car")
+          hit=Math.abs(px-def.x)<1.02&&def.y-py<1.0&&def.y>=py-.2;
+        else if(p.visual==="bird")
+          hit=Math.abs(px-def.x)<.95&&Math.abs(py-bodyY)<1.05;
+        else if(p.visual!=="roots"&&p.visual!=="eyeLaser"&&p.visual!=="lightBeam")
+          hit=Math.abs(px-def.x)<p.radius&&Math.abs(py-bodyY)<def.char.cfg.height*.58+p.radius*.35;
+        if(hit){
+          dead=true;
+          projectileHit(p,def);
+          break;
+        }
+      }
+      if(!dead&&p.visual==="bird"&&p.life<=0){
+        for(var bi=0;bi<targets.length;bi++){
+          var bdef=targets[bi];
+          if(Math.abs(px-bdef.x)<1.2&&Math.abs(py-(bdef.y+bdef.char.cfg.height*.55))<1.2){
+            dead=true;
+            projectileHit(p,bdef);
+            break;
+          }
+        }
       }
     }
     if(dead){scene.remove(p.group);projectiles.splice(i,1);}
@@ -4987,8 +5543,10 @@ function tryAction(f,type){
   }else if(type==="special"){
     if(f.meter<100){
       SFX.denied();
-      var w=$(f.side==="L"?"meterWrapL":"meterWrapR");
-      w.classList.remove("shake");void w.offsetWidth;w.classList.add("shake");
+      if(!arena.active){
+        var w=$(f.side==="L"?"meterWrapL":"meterWrapR");
+        w.classList.remove("shake");void w.offsetWidth;w.classList.add("shake");
+      }
       dmgNumber(f.x,f.y+f.char.cfg.height+.25,"BARRA NÃO ESTÁ CHEIA","#ff8ab0");
       return;
     }
@@ -5060,26 +5618,32 @@ function tryAction(f,type){
 }
 function updateAction(f,dt){
   if(!f.action)return;
-  var opp=f===F[0]?F[1]:F[0];
+  var opp=opponentOf(f);
   var def=ACTIONS[f.action];
   /* kimono da Nycolle: ataque, chute e poder com o dobro da velocidade */
   f.actionT+=dt*(f.kimonoT>0?2:1);
   if(!f.hitDone&&f.actionT>=def.hitAt){
     f.hitDone=true;
     if(f.action==="punch"||f.action==="kick"){
-      var dist=Math.abs(opp.x-f.x),reach=(f.action==="punch"?f.char.reach:def.range);
-      var heightOk=Math.abs((opp.y)-(f.y))<1.05;
-      if(dist<=reach&&heightOk&&Math.sign(opp.x-f.x)===f.facing){
-        /* metal do Marcelo: dobro de dano; poder + especial juntos NÃO
-           acumulam — o teto continua sendo o dobro em cada golpe */
-        var metalMul=1;
-        if(f.metalBodyT>0)metalMul=MARCELO_METAL_MULTIPLIER;
-        else if(f.action==="punch"&&f.metalArmsT>0)metalMul=MARCELO_METAL_MULTIPLIER;
-        applyDamage(f,opp,(f.action==="punch"?f.char.punchDmg:f.char.kickDmg)*metalMul,
-          {melee:true,strike:f.action,knock:f.action==="kick"?.4:.22,heavy:f.action==="kick"||metalMul>1,
-           stun:f.action==="kick"?.42:.3,
-           color:ELEMENT_COLORS[f.char.element]||0xffd98a});
-      }
+      var reach=(f.action==="punch"?f.char.reach:def.range);
+      /* Arena: o golpe pega todo alvo válido no alcance (aliado sem fogo
+         amigo fica de fora); X1: só o rival, como sempre. */
+      var meleeTargets=arena.active?arenaEnemiesOf(f):[opp];
+      var metalMul=1;
+      if(f.metalBodyT>0)metalMul=MARCELO_METAL_MULTIPLIER;
+      else if(f.action==="punch"&&f.metalArmsT>0)metalMul=MARCELO_METAL_MULTIPLIER;
+      meleeTargets.forEach(function(target){
+        var dist=Math.abs(target.x-f.x);
+        var heightOk=Math.abs(target.y-f.y)<1.05;
+        if(dist<=reach&&heightOk&&Math.sign(target.x-f.x)===f.facing){
+          /* metal do Marcelo: dobro de dano; poder + especial juntos NÃO
+             acumulam — o teto continua sendo o dobro em cada golpe */
+          applyDamage(f,target,(f.action==="punch"?f.char.punchDmg:f.char.kickDmg)*metalMul,
+            {melee:true,strike:f.action,knock:f.action==="kick"?.4:.22,heavy:f.action==="kick"||metalMul>1,
+             stun:f.action==="kick"?.42:.3,
+             color:ELEMENT_COLORS[f.char.element]||0xffd98a});
+        }
+      });
     }else if(f.action==="power"){
       if(f.skin.id==="lucas-basico"){
         /* tira o óculos e dispara; com o visor, o dobro do dano e bem maior */
@@ -5105,7 +5669,7 @@ function updateAction(f,dt){
     }else if(f.action==="phoenixCast"){
       /* a fênix segura nas mãos e teletransporta para cima do adversário */
       burst(f.x,f.y+f.char.cfg.height*.7,.3,44,0xff7a1a,3.0,.65,1.2,-.5);
-      f.x=clamp(opp.x,-ARENA_HALF_WIDTH,ARENA_HALF_WIDTH);
+      f.x=clamp(opp.x,-arenaBoundsHalf(),arenaBoundsHalf());
       f.y=opp.y+opp.char.cfg.height+.55;
       f.vx=0;f.vy=0;f.doubleJumpUsed=true;
       f.phoenixT=3;f.phoenixFallArmed=true;f.phoenixContactArmed=true;
@@ -5113,7 +5677,23 @@ function updateAction(f,dt){
       dmgNumber(f.x,f.y+f.char.cfg.height+.25,"PEGANDO FOGO!","#ffb03a");
     }else if(f.action==="teleportCast"){
       burst(f.x,f.y+f.char.cfg.height*.55,.3,40,0xff4f9a,2.8,.6,.8,1);
-      f.x=f.x<0?ARENA_TELEPORT_X:-ARENA_TELEPORT_X;f.y=0;f.vx=0;f.vy=0;
+      if(arena.active){
+        /* Arena: reaparece do outro lado no mesmo nível; se a arena já
+           está encolhendo, vai direto para o terreno de cima */
+        var tpSide=f.x<0?1:-1;
+        if(arena.shrink>0){
+          f.x=tpSide*(ARENA_MODE_TOP_HALF-2.2);
+          f.y=ARENA_MODE_LEVEL_H*2;f.groundY=f.y;
+        }else{
+          var tpLevel=Math.round(fighterGroundY(f)/ARENA_MODE_LEVEL_H);
+          var tpHalf=arenaPlatforms()[clamp(tpLevel,0,2)].half;
+          f.x=tpSide*Math.max(2,tpHalf-2.2);
+          f.y=fighterGroundY(f);
+        }
+        f.vx=0;f.vy=0;
+      }else{
+        f.x=f.x<0?ARENA_TELEPORT_X:-ARENA_TELEPORT_X;f.y=0;f.groundY=0;f.vx=0;f.vy=0;
+      }
       f.facing=opp.x>=f.x?1:-1;f.doubleJumpUsed=false;
       f.kimonoT=6;
       burst(f.x,f.y+f.char.cfg.height*.55,.3,44,0xffd0e4,2.8,.6,.8,1);
@@ -5121,15 +5701,15 @@ function updateAction(f,dt){
     }else if(f.action==="rootsCast"){
       var target=opp;
       if(opp.reflectT>0)target=f;
-      spawnEntity(f,"roots","special",{x:target.x,y:0,dir:1,vx:0,life:.85,
+      spawnEntity(f,"roots","special",{x:target.x,y:fighterGroundY(target),dir:1,vx:0,life:.85,
         radius:0,damage:0,isSpecial:true,throwable:false,reflectable:false,hitDone:true});
       if(target===opp&&opp.electricT>0){
         shockDamage(opp,f,false);
         dmgNumber(f.x,f.y+f.char.cfg.height+.25,"CHOQUE!","#ffff8a");
-      }else if(target.y<=0.01&&!target.ko){
+      }else if(isGrounded(target)&&!target.ko){
         target.rootedT=4;target.action=null;target.stun=0;target.blocking=false;target.vx=0;
         SFX.roots();
-        burst(target.x,.25,.3,36,0x58d68a,2.6,.6,.9,4);
+        burst(target.x,target.y+.25,.3,36,0x58d68a,2.6,.6,.9,4);
         dmgNumber(target.x,target.y+target.char.cfg.height+.25,
           target===f?"REFLETIDO — PRESO!":"PRESO NAS RAÍZES!","#c8f7d4");
       }else{
@@ -5367,33 +5947,34 @@ function aiIntent(f,opp,dt){
   var it={move:0,jump:false,block:false,punch:false,kick:false,power:false,special:false};
   if(gameState!=="fight"||f.ko||f.frozenT>0||f.paralyzedT>0||f.rootedT>0||f.waterSuspendT>0)return it;
   var dist=Math.abs(opp.x-f.x),dir=Math.sign(opp.x-f.x)||1;
-  var react=[.55,.34,.2][difficulty],aggr=[.45,.68,.88][difficulty];
+  var diff=(arena.active&&typeof f.botLevel==="number")?f.botLevel:difficulty;
+  var react=[.55,.34,.2][diff],aggr=[.45,.68,.88][diff];
   f.aiT-=dt;
   if(f.phoenixT>0){it.move=dir;return it;}
   /* sendo atingida pelo laser: avançar contra o feixe, pular e bater */
   if(opp.laserT>0&&opp.laserHit){
     f.aiBlock=0;it.move=dir;
-    if(f.y>0.01){
-      if(!f.doubleJumpUsed&&f.vy<1.4&&Math.random()<dt*([2.5,4.5,7][difficulty]))it.jump=true;
-    }else if(dist<=1.02&&Math.random()<dt*([.8,1.4,2.2][difficulty])){
+    if(isAirborne(f)){
+      if(!f.doubleJumpUsed&&f.vy<1.4&&Math.random()<dt*([2.5,4.5,7][diff]))it.jump=true;
+    }else if(dist<=1.02&&Math.random()<dt*([.8,1.4,2.2][diff])){
       it.punch=true;it.move=0;
-    }else if(Math.random()<dt*([1.5,3,5][difficulty])){
-      it.jump=true;f.aiDoubleJump=Math.random()<[.3,.5,.65][difficulty];
+    }else if(Math.random()<dt*([1.5,3,5][diff])){
+      it.jump=true;f.aiDoubleJump=Math.random()<[.3,.5,.65][diff];
     }
     return it;
   }
   if(f.aiBlock>0){f.aiBlock-=dt;it.block=true;return it;}
   if(f.laserT>0||f.laserWarnT>0){
     it.move=dist>2.4?dir:(dist<1.35?-dir:0);
-    if(f.y>0.01){
+    if(isAirborne(f)){
       if(f.aiDoubleJump&&!f.doubleJumpUsed&&f.vy<1.4){f.aiDoubleJump=false;it.jump=true;}
     }else if(f.aiT<=0){
       f.aiT=react*rand(.8,1.4);
-      if(Math.random()<.22){it.jump=true;f.aiDoubleJump=Math.random()<[.25,.4,.55][difficulty];}
+      if(Math.random()<.22){it.jump=true;f.aiDoubleJump=Math.random()<[.25,.4,.55][diff];}
     }
     return it;
   }
-  if(f.y>0.01){
+  if(isAirborne(f)){
     if(f.aiDoubleJump&&!f.doubleJumpUsed&&f.vy<1.4){
       f.aiDoubleJump=false;f.aiMove=dir;it.move=dir;it.jump=true;return it;
     }
@@ -5401,46 +5982,46 @@ function aiIntent(f,opp,dt){
   /* bola de água da Noivana vindo: a CPU tenta defender com mais urgência,
      porque sem defesa ela fica presa e suspensa na corrente */
   var waterThreat=projectiles.some(function(pr){
-    if(pr.owner!==opp||pr.visual!=="water"||pr.kind!=="common"||pr.hitDone)return false;
+    if(!arenaCanDamage(pr.owner,f)||pr.owner===f||pr.visual!=="water"||pr.kind!=="common"||pr.hitDone)return false;
     var pdx=f.x-pr.group.position.x;
-    return Math.abs(pdx)<[1.7,2.3,2.9][difficulty]&&
+    return Math.abs(pdx)<[1.7,2.3,2.9][diff]&&
       (Math.abs(pdx)<.3||Math.sign(pr.vx)===Math.sign(pdx))&&
       pr.group.position.y>f.y+.05&&pr.group.position.y<f.y+f.char.cfg.height;
   });
   if(waterThreat&&!f.action&&f.stun<=0&&
-     Math.random()<dt*([2.2,4.5,8][difficulty])){
+     Math.random()<dt*([2.2,4.5,8][diff])){
     if(f.skin.id==="ludmilla-lud"&&canUsePower(f)&&Math.random()<.7){it.power=true;return it;}
     f.aiBlock=rand(.38,.62);it.block=true;return it;
   }
   /* reagir a projétil/entidade e a ataque próximo: defender ou pular por cima */
   var threat=projectiles.some(function(pr){
-    return pr.owner===opp&&!pr.hitDone&&Math.abs(pr.group.position.x-f.x)<2.3&&
+    return pr.owner!==f&&arenaCanDamage(pr.owner,f)&&!pr.hitDone&&Math.abs(pr.group.position.x-f.x)<2.3&&
       Math.sign(pr.vx)===Math.sign(f.x-opp.x);});
   var bigThreat=projectiles.some(function(pr){
-    return pr.owner===opp&&(pr.visual==="car"||pr.visual==="wave")&&
+    return pr.owner!==f&&arenaCanDamage(pr.owner,f)&&(pr.visual==="car"||pr.visual==="wave")&&
       Math.abs(pr.group.position.x-f.x)<3.2&&Math.sign(pr.vx)===Math.sign(f.x-opp.x);});
-  if(bigThreat&&f.y<=0.01&&Math.random()<dt*([2,4,6][difficulty])){
-    it.jump=true;it.move=dir;f.aiDoubleJump=Math.random()<[.35,.55,.7][difficulty];return it;
+  if(bigThreat&&isGrounded(f)&&Math.random()<dt*([2,4,6][diff])){
+    it.jump=true;it.move=dir;f.aiDoubleJump=Math.random()<[.35,.55,.7][diff];return it;
   }
   if((threat||(opp.action&&(opp.action==="punch"||opp.action==="kick")&&dist<1.5))&&
-     Math.random()<dt*([1.2,2.6,4.5][difficulty])){
+     Math.random()<dt*([1.2,2.6,4.5][diff])){
     /* Lud prefere o escudo; os outros defendem */
     if(f.skin.id==="ludmilla-lud"&&canUsePower(f)&&Math.random()<.7){it.power=true;return it;}
     f.aiBlock=rand(.3,.55);it.block=true;return it;
   }
   if(opp.laserWarnT>0){
     it.move=dir;
-    if(f.y>0.01){
-      if(!f.doubleJumpUsed&&f.vy<1.4&&Math.random()<dt*([2.5,4.5,7][difficulty]))it.jump=true;
-    }else if(opp.laserWarnT<=.58&&Math.random()<dt*([2.5,4.5,7][difficulty])){
-      it.jump=true;f.aiDoubleJump=Math.random()<[.3,.5,.65][difficulty];
+    if(isAirborne(f)){
+      if(!f.doubleJumpUsed&&f.vy<1.4&&Math.random()<dt*([2.5,4.5,7][diff]))it.jump=true;
+    }else if(opp.laserWarnT<=.58&&Math.random()<dt*([2.5,4.5,7][diff])){
+      it.jump=true;f.aiDoubleJump=Math.random()<[.3,.5,.65][diff];
     }
     return it;
   }
   /* não bater em escudo refletor nem encostar no Paulo eletrocutado */
   if(opp.reflectT>0){
     it.move=dist<2.2?-dir:0;
-    if(f.y<=0.01&&Math.random()<dt*1.2)it.jump=true;
+    if(isGrounded(f)&&Math.random()<dt*1.2)it.jump=true;
     return it;
   }
   if(opp.electricT>0&&dist<1.7){
@@ -5456,7 +6037,7 @@ function aiIntent(f,opp,dt){
     if(id==="victor-rhema"||id==="ana-bride"||id==="gabriel-obreiro"||id==="isabela-isa-luz")specialOk=dist>1.15;
     else if(id==="luis-luisao")specialOk=dist>1.5;
     else if(id==="paulo-choquelinho"||id==="marcelo-marcelao")specialOk=dist<2.6;
-    else if(id==="giovanna-funcional")specialOk=opp.y<=0.01;
+    else if(id==="giovanna-funcional")specialOk=isGrounded(opp);
     else if(id==="ludmilla-lud")specialOk=dist<3.2||threat;
     if(specialOk){it.special=true;return it;}
   }
@@ -5474,11 +6055,11 @@ function aiIntent(f,opp,dt){
     if(dist>2.6){
       f.aiMove=dir;
       if(r<aggr*.55&&canUsePower(f)&&ranged)it.power=true;
-      else if(r<aggr*.65){it.jump=true;f.aiDoubleJump=Math.random()<[.16,.30,.42][difficulty];}
+      else if(r<aggr*.65){it.jump=true;f.aiDoubleJump=Math.random()<[.16,.30,.42][diff];}
     }else if(dist>1.35){
       f.aiMove=r<.82?dir:-dir;
       if(r<aggr*.4&&canUsePower(f)&&ranged)it.power=true;
-      else if(r<aggr*.4+.07){it.jump=true;f.aiMove=dir;f.aiDoubleJump=Math.random()<[.28,.42,.55][difficulty];}
+      else if(r<aggr*.4+.07){it.jump=true;f.aiMove=dir;f.aiDoubleJump=Math.random()<[.28,.42,.55][diff];}
     }else{
       f.aiMove=r<.25?-dir:0;
       if(opp.shieldT>0&&f.meter<100){
@@ -5489,7 +6070,7 @@ function aiIntent(f,opp,dt){
       else if(r<aggr*.62)it.punch=true;
       else if(r<aggr*.62+.28)it.kick=true;
       else if(r<.93)f.aiBlock=rand(.25,.5);
-      else{it.jump=true;f.aiDoubleJump=Math.random()<[.28,.42,.55][difficulty];
+      else{it.jump=true;f.aiDoubleJump=Math.random()<[.28,.42,.55][diff];
         if(f.aiDoubleJump)f.aiMove=dir;}
     }
   }
@@ -5499,6 +6080,59 @@ function aiIntent(f,opp,dt){
 }
 
 /* ================= MOVIMENTO ================= */
+/* --- física das plataformas do Arena (sólidas) ---
+   Só sobe pela lateral de fora com pulo duplo: por baixo bate a cabeça,
+   pela lateral abaixo do topo é barrado, e para descer tem que sair
+   pela beirada e cair. No X1 nada disso roda (chão único em y=0). */
+function arenaRefreshGround(f){
+  if(!arena.active){f.groundY=0;return;}
+  if(f.vy>0)return;               /* subindo: o chão de referência não muda */
+  var support=arenaSupportY(f.x,f.y+.06);
+  if(support===-Infinity){f.groundY=-10;return;}
+  f.groundY=support;
+  if(f.y<support)f.y=support;
+}
+function arenaPlatformSideCollision(f,prevX){
+  if(!arena.active)return;
+  var plats=arenaPlatforms(),r=.30;
+  for(var i=1;i<plats.length;i++){
+    var half=arenaPlatformHalf(i);
+    if(half<=0)continue;
+    var platY=plats[i].y;
+    if(Math.abs(f.x)>=half+r)continue;
+    if(f.y>=platY-.04)continue;                    /* pés acima do topo: pode entrar */
+    if(f.y+f.char.cfg.height<=platY-ARENA_MODE_PLAT_THICK+.02)continue; /* embaixo, sem encostar */
+    var wasOutside=Math.abs(prevX)>=half+r-.02;
+    var feetInSlab=f.y>platY-ARENA_MODE_PLAT_THICK-.12;
+    if(!wasOutside&&!feetInSlab)continue;          /* pulando por baixo: quem barra é o teto */
+    var side=(Math.abs(prevX)>=half?Math.sign(prevX):Math.sign(f.x))||1;
+    f.x=side*(half+r);
+    if(Math.sign(f.vx)===-side)f.vx=0;
+  }
+}
+function arenaPlatformHeadCollision(f,prevY){
+  if(!arena.active||f.vy<=0)return;
+  var plats=arenaPlatforms(),h=f.char.cfg.height;
+  for(var i=1;i<plats.length;i++){
+    var half=arenaPlatformHalf(i);
+    if(half<=0||Math.abs(f.x)>half+.25)continue;
+    var bottom=plats[i].y-ARENA_MODE_PLAT_THICK;
+    if(prevY+h<=bottom+.03&&f.y+h>=bottom){
+      f.y=bottom-h;f.vy=0;                        /* bateu embaixo: não atravessa */
+    }
+  }
+}
+function arenaLandingY(f,prevY){
+  if(!arena.active)return f.y<=0?0:null;
+  var plats=arenaPlatforms(),best=null;
+  for(var i=0;i<plats.length;i++){
+    var half=arenaPlatformHalf(i);
+    if(half<=0||Math.abs(f.x)>half+.18)continue;
+    if(plats[i].y<=prevY+.06&&plats[i].y>=f.y-.001)
+      if(best===null||plats[i].y>best)best=plats[i].y;
+  }
+  return best;
+}
 function updateFighter(f,opp,intent,dt){
   var slowF=f.slowT>0?.6:1;               /* 40% mais lento */
   var speedMul=(f.kimonoT>0?2:1)*slowF;   /* kimono: movimento dobrado */
@@ -5509,20 +6143,27 @@ function updateFighter(f,opp,intent,dt){
   tickStatuses(f,dt);
   updateLaser(f,opp,dt);
   if(f.doubleJumpT>0)f.doubleJumpT-=dt;
-  if(f.ko){f.koT+=dt;return;}
+  if(f.ko){
+    f.koT+=dt;
+    if(arena.active&&f.fallDeath&&f.y>-7){f.vy-=GRAVITY*dt;f.y+=f.vy*dt;}
+    return;
+  }
+  arenaRefreshGround(f);
   if(f.waterSuspendT>0){
     /* preso na corrente de água: altura travada, sem andar/pular/atacar/
        defender; o relógio é exato e o resto do frame já cai com gravidade */
     f.moving=0;f.blocking=false;f.vx=0;f.vy=0;f.action=null;f.stun=0;
-    f.y=f.waterSuspendY||Math.max(f.y,WATER_SUSPEND_HEIGHT);
+    f.y=f.waterSuspendY||Math.max(f.y,fighterGroundY(f)+WATER_SUSPEND_HEIGHT);
     if(dt<f.waterSuspendT-1e-9){f.waterSuspendT-=dt;return;}
     var suspendExcess=Math.max(0,dt-f.waterSuspendT);
     f.waterSuspendT=0;f.waterSuspendY=0;
     burst(f.x,f.y+f.char.cfg.height*.54,.28,26,0x37c8e8,2.4,.55,.5,4);
     SFX.water();
     if(suspendExcess>0){
+      var sPrevY=f.y;
       f.vy-=GRAVITY*suspendExcess;f.y+=f.vy*suspendExcess;
-      if(f.y<=0){f.y=0;f.vx=0;f.vy=0;f.doubleJumpUsed=false;f.aiDoubleJump=false;}
+      var sLand=arenaLandingY(f,sPrevY);
+      if(sLand!==null){f.y=sLand;f.groundY=sLand;f.vx=0;f.vy=0;f.doubleJumpUsed=false;f.aiDoubleJump=false;}
     }
     return;
   }
@@ -5530,10 +6171,12 @@ function updateFighter(f,opp,intent,dt){
   if(f.paralyzedT>0||f.rootedT>0){
     /* paralisado/preso nas raízes: não age nem defende, gravidade vale */
     f.moving=0;f.blocking=false;f.vx=0;
-    if(f.y>0||f.vy>0){
+    if(isAirborne(f)||f.vy>0){
+      var pPrevY=f.y;
       f.vy-=GRAVITY*dt;f.y+=f.vy*dt;
-      if(f.y<=0){f.y=0;f.vy=0;f.doubleJumpUsed=false;
-        burst(f.x,.06,.25,7,f.rootedT>0?0x58d68a:0x37c8e8,1.1,.35,.5,3);}
+      var pLand=arenaLandingY(f,pPrevY);
+      if(pLand!==null){f.y=pLand;f.groundY=pLand;f.vy=0;f.doubleJumpUsed=false;
+        burst(f.x,f.y+.06,.25,7,f.rootedT>0?0x58d68a:0x37c8e8,1.1,.35,.5,3);}
     }
     return;
   }
@@ -5549,13 +6192,14 @@ function updateFighter(f,opp,intent,dt){
     else if(intent.special)tryAction(f,"special");
   }
   updateAction(f,fdt);
+  arenaRefreshGround(f);
   f.moving=0;
   /* Velocidade horizontal própria (f.vx): no chão ela segue o comando; no ar ela é
      o impulso do pulo e continua valendo durante soco/chute/poder — o golpe não
      zera o avanço nem faz o personagem descer reto. Pulo parado = vx 0, sem avanço
      artificial. Fora de golpe ainda dá para corrigir a trajetória no ar, com
      aceleração gradual em vez de troca instantânea de direção. */
-  var airborne=f.y>0;
+  var airborne=isAirborne(f);
   /* durante o laser o Victor anda e pula na velocidade normal (soco, chute
      e outro poder continuam bloqueados pelo busy acima) */
   var canMove=gameState==="fight"&&(!f.action||f.action==="laser"||f.action==="carCast")&&f.stun<=0&&!f.blocking;
@@ -5570,7 +6214,7 @@ function updateFighter(f,opp,intent,dt){
     spawnDoubleJumpEffect(f);
     SFX.doubleJump(f.char.element==="fire"||f.char.element==="explosion");
   }else if(canMove&&intent.jump&&!airborne&&f.phoenixT<=0){
-    f.vy=JUMP_VELOCITY;f.y=0.02;airborne=true;f.doubleJumpUsed=false;
+    f.vy=JUMP_VELOCITY;f.y=fighterGroundY(f)+0.02;airborne=true;f.doubleJumpUsed=false;
     SFX.jump();
     f.vx=intent.move*f.char.speed*MOVE_SPEED_FACTOR*speedMul*.82;
   }else if(canMove&&!airborne){
@@ -5587,31 +6231,46 @@ function updateFighter(f,opp,intent,dt){
     f.vx=0;   /* no chão, golpe/defesa/atordoamento param o personagem */
   }
   /* o avanço horizontal integra sempre — inclusive golpeando ou atordoado no ar */
+  var prevX=f.x;
   if(f.vx!==0){
-    f.x=clamp(f.x+f.vx*dt,-ARENA_HALF_WIDTH,ARENA_HALF_WIDTH);
+    var bound=ARENA_HALF_WIDTH;
+    if(arena.active){
+      /* chão tem parede na extremidade; do topo dá para sair pela beirada
+         (descer/cair) e, depois do encolhimento, cair do topo é morte */
+      bound=(arena.shrink>=1||f.y>=ARENA_MODE_LEVEL_H*2-.1)?
+        ARENA_MODE_HALF+1.2:ARENA_MODE_HALF;
+    }
+    f.x=clamp(f.x+f.vx*dt,-bound,bound);
     if(airborne)f.moving=f.vx>0?1:-1;
   }
-  if(f.y>0||f.vy>0){
+  arenaPlatformSideCollision(f,prevX);
+  arenaRefreshGround(f);
+  airborne=isAirborne(f);
+  if(airborne||f.vy>0){
     var fallVy=f.vy,prevY=f.y;
     f.vy-=GRAVITY*dt;f.y+=f.vy*dt;
+    arenaPlatformHeadCollision(f,prevY);
+    arenaPlatformSideCollision(f,prevX);
     /* fênix caindo sobre o adversário: impacto ao cruzar a altura da cabeça,
        antes de a separação de corpos empurrá-la para o lado */
-    if(f.phoenixT>0&&f.phoenixFallArmed&&gameState==="fight"&&f.vy<0&&
-       prevY>opp.y+1.02&&f.y<=opp.y+1.28&&Math.abs(opp.x-f.x)<.95&&opp.hp>0){
+    if(f.phoenixT>0&&f.phoenixFallArmed&&gameState==="fight"&&f.vy<0&&opp&&opp!==f&&
+       prevY>opp.y+1.02&&f.y<=opp.y+1.28&&Math.abs(opp.x-f.x)<.95&&opp.hp>0&&
+       arenaCanDamage(f,opp)){
       f.phoenixFallArmed=false;
       applyDamage(f,opp,f.char.kickDmg*2,{isSpecial:true,knock:.35,heavy:true,
         color:0xff7a1a,colorCss:"#ffb03a",stun:.45});
       dmgNumber(opp.x,opp.y+opp.char.cfg.height+.25,"IMPACTO DA FÊNIX!","#ffb03a");
       f.vy=Math.max(f.vy,1.1);
     }
-    if(f.y<=0){
-      f.y=0;f.vx=0;f.vy=0;
+    var landY=(f.vy<=0)?arenaLandingY(f,prevY):null;
+    if(landY!==null){
+      f.y=landY;f.groundY=landY;f.vx=0;f.vy=0;
       f.doubleJumpUsed=false;f.aiDoubleJump=false;   /* pousou: pulo duplo recarrega */
       if(fallVy<-2.2&&gameState==="fight")SFX.land();
-      burst(f.x,.06,.25,7,0x9aa4c8,1.1,.35,.5,3);
+      burst(f.x,f.y+.06,.25,7,0x9aa4c8,1.1,.35,.5,3);
       /* Milena caindo em cima do adversário: impacto de 2 chutes */
-      if(f.phoenixT>0&&f.phoenixFallArmed&&gameState==="fight"&&
-         Math.abs(opp.x-f.x)<.95&&opp.y<.4&&fallVy<-1.2){
+      if(f.phoenixT>0&&f.phoenixFallArmed&&gameState==="fight"&&opp&&opp!==f&&
+         Math.abs(opp.x-f.x)<.95&&opp.y<landY+.4&&fallVy<-1.2&&arenaCanDamage(f,opp)){
         f.phoenixFallArmed=false;
         applyDamage(f,opp,f.char.kickDmg*2,{isSpecial:true,knock:.35,heavy:true,
           color:0xff7a1a,colorCss:"#ffb03a",stun:.45});
@@ -5621,11 +6280,12 @@ function updateFighter(f,opp,intent,dt){
   }
   /* encarar o oponente: no ar mantém a direção do salto (cross-up);
      ao pousar do outro lado, vira para encarar o rival */
-  if(gameState!=="roundEnd"&&gameState!=="matchEnd"&&f.y<=0.01)
+  if(gameState!=="roundEnd"&&gameState!=="matchEnd"&&isGrounded(f)&&opp&&opp!==f)
     f.facing=opp.x>=f.x?1:-1;   /* inclusive com laser: cruzou/aterrou do outro lado, o feixe vira junto */
 }
-function separate(){
-  var a=F[0],b=F[1],d=b.x-a.x,min=.64;
+
+function separatePair(a,b){
+  var d=b.x-a.x,min=.64;
   /* sem colisão quando os pés de um já passaram da cabeça do outro:
      é isso que libera a travessia do pulo duplo por cima do rival */
   if(a.y>=b.y+b.char.cfg.height-.02||b.y>=a.y+a.char.cfg.height-.02)return;
@@ -5633,21 +6293,38 @@ function separate(){
     /* quem está no ar absorve quase todo o empurrão: o rival no chão
        não é arrastado enquanto o outro sobe para passar por cima */
     if(a.waterSuspendT>0&&b.waterSuspendT>0)return;
-    var aAir=a.y>0.01,bAir=b.y>0.01;
+    var aAir=isAirborne(a),bAir=isAirborne(b);
     var aShare=a.waterSuspendT>0?0:(b.waterSuspendT>0?1:((aAir&&!bAir)?.85:((!aAir&&bAir)?.15:.5)));
     var push=(min-Math.abs(d))*(d>=0?1:-1);
-    a.x=clamp(a.x-push*aShare,-ARENA_HALF_WIDTH,ARENA_HALF_WIDTH);
-    b.x=clamp(b.x+push*(1-aShare),-ARENA_HALF_WIDTH,ARENA_HALF_WIDTH);
+    var bound=arena.active?ARENA_MODE_HALF+1.2:ARENA_HALF_WIDTH;
+    a.x=clamp(a.x-push*aShare,-bound,bound);
+    b.x=clamp(b.x+push*(1-aShare),-bound,bound);
+    if(arena.active){arenaPlatformSideCollision(a,a.x);arenaPlatformSideCollision(b,b.x);}
   }
+}
+function separate(){
+  if(arena.active){
+    var list=arenaFighters();
+    for(var i=0;i<list.length;i++)for(var j=i+1;j<list.length;j++)
+      if(!list[i].ko&&!list[j].ko)separatePair(list[i],list[j]);
+    return;
+  }
+  separatePair(F[0],F[1]);
 }
 
 /* Contato contínuo: choque do Paulo e fogo da fênix cobram por evento de
    contato, com rearme ao separar (nunca a cada frame). */
 function updateContactEffects(dt){
   if(gameState!=="fight")return;
-  [[F[0],F[1]],[F[1],F[0]]].forEach(function(pair){
+  var pairs=[];
+  if(arena.active){
+    var list=arenaFighters();
+    list.forEach(function(f){list.forEach(function(o){if(o!==f)pairs.push([f,o]);});});
+  }else pairs=[[F[0],F[1]],[F[1],F[0]]];
+  pairs.forEach(function(pair){
     var f=pair[0],opp=pair[1];
     if(f.ko||opp.ko)return;
+    if(arena.active&&!arenaCanDamage(f,opp))return;
     var overlapX=Math.abs(f.x-opp.x)<.72;
     var overlapY=f.y<opp.y+opp.char.cfg.height&&opp.y<f.y+f.char.cfg.height;
     var touching=overlapX&&overlapY;
@@ -5716,7 +6393,7 @@ function targetPose(f){
     p.hipLz=.28;p.kneeLz=-.42;p.hipRz=-.10;p.kneeRz=-.30;
     return p;
   }
-  if(f.y>0.01){
+  if(isAirborne(f)){
     p.hipLz=.75;p.kneeLz=-1.25;p.hipRz=-.35;p.kneeRz=-.7;
     p.shLz=1.5;p.elLz=1.2;p.shRz=.9;p.elRz=1.7;p.torsoZ=-.16;
     if(f.doubleJumpT>0){   /* encolhe as pernas no segundo impulso */
@@ -5727,16 +6404,16 @@ function targetPose(f){
     /* fênix segurando nas duas mãos levantadas */
     p.shLz=2.85;p.shLx=-.35;p.elLz=.25;p.shRz=2.75;p.shRx=.35;p.elRz=.3;
     p.torsoZ=-.08;p.headZ=-.18;
-    if(f.y<=0.01){p.hipLz=.4;p.kneeLz=-.5;p.hipRz=-.35;p.kneeRz=-.4;p.hipsDy=-.04;}
+    if(isGrounded(f)){p.hipLz=.4;p.kneeLz=-.5;p.hipRz=-.35;p.kneeRz=-.4;p.hipsDy=-.04;}
     return p;
   }
-  if((f.shieldT>0||f.reflectT>0)&&!f.action&&f.y<=0.01&&f.moving===0){
+  if((f.shieldT>0||f.reflectT>0)&&!f.action&&isGrounded(f)&&f.moving===0){
     p.hipsDy=-.06;p.torsoZ=-.14;p.headZ=.10;
     p.shLz=1.25;p.shLx=-.65;p.elLz=2.35;p.shRz=1.10;p.shRx=.65;p.elRz=2.4;
     p.hipLz=.45;p.kneeLz=-.55;p.hipRz=-.4;p.kneeRz=-.42;
     return p;
   }
-  if(f.electricT>0&&!f.action&&f.y<=0.01&&f.moving===0){
+  if(f.electricT>0&&!f.action&&isGrounded(f)&&f.moving===0){
     var ez=Math.sin(t*30+(f.side==="L"?0:2))*.06;
     p.shLz=.35+ez;p.shLx=-1.25;p.elLz=.45;p.shRz=.3-ez;p.shRx=1.25;p.elRz=.5;
     p.torsoZ=-.12+ez;p.headZ=.08;p.hipsDy=-.05;
@@ -5804,7 +6481,7 @@ function targetPose(f){
       p.shLz=lerp(.95,1.57,e);p.shLx=lerp(-.18,0,e);p.elLz=lerp(2.0,.05,e);
       p.shRz=lerp(.55,.30,e);p.shRx=lerp(.30,.42,e);p.elRz=lerp(2.15,2.32,e);
       p.torsoY=lerp(-.22,.26,e);p.torsoZ=lerp(-.10,-.16,e);p.headZ=lerp(.05,.10,e);
-      if(f.y<=0.01){
+      if(isGrounded(f)){
         p.hipsDy=-.025*e;
         p.hipLz=lerp(.34,.52,e);p.kneeLz=lerp(-.38,-.46,e);
         p.hipRz=lerp(-.30,-.44,e);p.kneeRz=lerp(-.22,-.16,e);
@@ -5819,7 +6496,7 @@ function targetPose(f){
       else if(ph<.62)p.kneeLz=lerp(-1.7,-.04,easeInOut(clamp((ph-.28)/.18,0,1)));
       else p.kneeLz=lerp(-.04,-.9,easeInOut((ph-.62)/.38));
       p.hipRz=lerp(-.30,-.06,e2);p.kneeRz=lerp(-.22,-.10,e2);
-      p.hipsDy=f.y<=0.01?.035*e2:0;
+      p.hipsDy=isGrounded(f)?.035*e2:0;
       p.torsoZ=lerp(-.10,.22,e2);p.torsoY=lerp(-.22,.30,e2);p.headZ=lerp(.05,.12,e2);
       p.shLz=lerp(.95,.15,e2);p.shLx=lerp(-.18,-.9,e2);p.elLz=lerp(2.0,.6,e2);
       p.shRz=lerp(.55,1.15,e2);p.shRx=lerp(.30,.18,e2);p.elRz=lerp(2.15,1.1,e2);
@@ -5860,7 +6537,7 @@ function targetPose(f){
       p.torsoZ=lerp(-.10,-.24,warnP)+tremor;p.torsoY=-.05;p.headZ=lerp(.08,.20,warnP);
       p.shLz=lerp(.75,.28,warnP);p.shLx=lerp(-.45,-1.05,warnP);p.elLz=lerp(1.5,.5,warnP);
       p.shRz=lerp(.45,.22,warnP);p.shRx=lerp(.5,1.05,warnP);p.elRz=lerp(1.6,.55,warnP);
-      if(f.y>0.01){
+      if(isAirborne(f)){
         /* pernas do pulo/pulo duplo já estão em p (bloco do ar acima) */
         p.hipsDy=0;
       }else if(f.moving!==0){
@@ -5929,7 +6606,7 @@ function targetPose(f){
       p.torsoZ=lerp(-.10,.20,ig);p.headZ=lerp(.05,-.34,ig);p.torsoY=lerp(-.22,0,ig);
       p.hipsDy=-.06*ig;p.hipLz=.45;p.kneeLz=-.6;p.hipRz=-.45;p.kneeRz=-.45;
     }
-    if(f.y>0.01&&f.action!=="kick"&&f.action!=="laser"&&f.action!=="carCast"&&f.action!=="rootsCast"){
+    if(isAirborne(f)&&f.action!=="kick"&&f.action!=="laser"&&f.action!=="carCast"&&f.action!=="rootsCast"){
       /* poder/especial lançado no ar: tronco e braços fazem o cast, mas as
          pernas continuam na pose do pulo (nada de postura plantada no ar) */
       p.hipLz=.75;p.kneeLz=-1.25;p.hipRz=-.35;p.kneeRz=-.7;p.hipsDy=0;
@@ -5998,6 +6675,7 @@ function updateStatusVisuals(f,dt){
     m.laserLight.position.set(.16+len*.75,eyeY,.2);
     m.laserLight.intensity=18+Math.sin(elapsed*30)*5;
   }else m.laserLight.intensity=0;
+  if(arena.active)m.laserLight.visible=laserOn;
   var suspended=f.waterSuspendT>0;
   m.waterSuspendChains.visible=suspended;
   if(suspended){
@@ -6058,6 +6736,7 @@ function updateStatusVisuals(f,dt){
       (hands?7+Math.sin(elapsed*24)*2:
         (f.reflectT>0?9:(f.shieldT>0?6:(f.electricT>0?10:(f.phoenixT>0?12:
           (f.kimonoT>0?6:(f.metalBodyT>0||f.metalArmsT>0?5:(f.visorT>0?6:0))))))))));
+  if(arena.active)m.aura.visible=m.aura.intensity>0;
 }
 function applyPose(f,dt){
   var m=f.model;
@@ -6113,14 +6792,14 @@ function applyPose(f,dt){
   if(m.skirt){
     var sway=f.moving!==0?Math.sin(f.walkPhase)*.07:Math.sin(elapsed*2.1)*.018;
     m.skirt.rotation.z=sway+clamp(-f.vx*.035,-.14,.14);
-    m.skirt.rotation.x=Math.sin(elapsed*1.7+(f.side==="L"?0:1.4))*.025+(f.y>0.01?.06:0);
+    m.skirt.rotation.x=Math.sin(elapsed*1.7+(f.side==="L"?0:1.4))*.025+(isAirborne(f)?.06:0);
     var kickOpen=(f.action==="kick")?.38:0;
     m.skirt.rotation.y=lerp(m.skirt.rotation.y,kickOpen,1-Math.exp(-14*dt));
-    var flare=f.y>0.01?1.10:1;
+    var flare=isAirborne(f)?1.10:1;
     m.skirt.scale.set(.80*flare,1,flare);
   }
   if(m.veil){
-    m.veil.rotation.z=.05*Math.sin(elapsed*2.3)+clamp(-f.vx*.045,-.18,.18)+(f.y>0.01?.10:0);
+    m.veil.rotation.z=.05*Math.sin(elapsed*2.3)+clamp(-f.vx*.045,-.18,.18)+(isAirborne(f)?.10:0);
     m.veil.rotation.x=.04*Math.sin(elapsed*1.9);
   }
   /* partículas de concentração do poder nas mãos */
@@ -6197,9 +6876,631 @@ function updateHUD(dt){
   if(chipT<=0){chipT=.12;$("chipsL").innerHTML=chipsHTML(F[0],F[1]);$("chipsR").innerHTML=chipsHTML(F[1],F[0]);}
 }
 
+
+/* ================= MODO ARENA: fluxo, HUD, bots e encolhimento ================= */
+function arenaFormatLabel(){
+  return arena.format==="2x2"?"EQUIPES 2×2":(arena.format==="4x4"?"EQUIPES 4×4":"TODOS CONTRA TODOS");
+}
+function arenaConfigSummaryText(){
+  var total=arenaTotal(),bots=total-arena.humans;
+  var txt=arenaFormatLabel()+" · "+total+" lutadores ("+
+    (arena.humans===1?"1 humano":"2 humanos")+" + "+bots+" bot"+(bots===1?"":"s")+
+    " "+arenaBotLabel(arena.botLevel).toLowerCase()+") · melhor de "+arena.bestOf+
+    " · fogo amigo "+(arena.friendlyFire?"LIGADO":"desligado")+
+    " · mapa: "+mapById(arena.mapChoice).name;
+  if(arenaIsTeams()&&arena.humans===2)
+    txt+=" · Jogador 2 na "+(arena.human2Team==="same"?"mesma equipe":"equipe adversária");
+  txt+=". Partida de 2:00 — aos 1:00 a arena encolhe até sobrar só o terreno de cima (60%).";
+  return txt;
+}
+function renderArenaConfig(){
+  document.querySelectorAll("[data-arena-format]").forEach(function(b){
+    var on=b.getAttribute("data-arena-format")===arena.format;
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  document.querySelectorAll("[data-arena-total]").forEach(function(b){
+    var on=parseInt(b.getAttribute("data-arena-total"),10)===arenaTotal();
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+    b.disabled=arenaIsTeams();
+  });
+  $("arenaTotalField").style.opacity=arenaIsTeams()?".45":"1";
+  document.querySelectorAll("[data-arena-humans]").forEach(function(b){
+    var on=parseInt(b.getAttribute("data-arena-humans"),10)===arena.humans;
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  var h2Enabled=arenaIsTeams()&&arena.humans===2;
+  document.querySelectorAll("[data-arena-h2team]").forEach(function(b){
+    var on=b.getAttribute("data-arena-h2team")===arena.human2Team;
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+    b.disabled=!h2Enabled;
+  });
+  $("arenaHuman2TeamField").style.opacity=h2Enabled?"1":".45";
+  document.querySelectorAll("[data-arena-bot]").forEach(function(b){
+    var on=parseInt(b.getAttribute("data-arena-bot"),10)===arena.botLevel;
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  document.querySelectorAll("[data-arena-rounds]").forEach(function(b){
+    var on=parseInt(b.getAttribute("data-arena-rounds"),10)===arena.bestOf;
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  document.querySelectorAll("[data-arena-ff]").forEach(function(b){
+    var on=(b.getAttribute("data-arena-ff")==="1")===arena.friendlyFire;
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+  });
+  var grid=$("arenaMapGrid");grid.innerHTML="";
+  MAPS.forEach(function(m){
+    var b=document.createElement("button");
+    b.type="button";b.className=m.id===arena.mapChoice?"on":"";
+    b.setAttribute("aria-pressed",m.id===arena.mapChoice?"true":"false");
+    b.setAttribute("aria-label","Mapa "+m.name+": "+m.desc);
+    b.innerHTML='<span class="map-preview">'+mapPreviewSVG(m.id)+'</span>'+
+      '<span class="map-name">'+m.name.toUpperCase()+'</span>';
+    b.addEventListener("click",function(){
+      audio();arena.mapChoice=m.id;
+      if(m.id!=="random")setMap(m.id);
+      renderArenaConfig();
+    });
+    grid.appendChild(b);
+  });
+  $("arenaConfigSummary").textContent=arenaConfigSummaryText();
+}
+function openModeSelect(){
+  arenaCleanup();
+  mode="cpu";humanSide=0;
+  showOnly("modeSelectScreen");
+  $("modeSelectScreen").scrollTop=0;
+  updateMusic();
+}
+function openArenaConfig(){
+  arenaCleanup();
+  mode="arena";
+  renderArenaConfig();
+  showOnly("arenaConfigScreen");
+  $("arenaConfigScreen").scrollTop=0;
+  updateMusic();
+}
+function arenaTakenSkinIds(){
+  return arena.picks.filter(function(id){return !!id;});
+}
+function arenaStartSelection(){
+  arena.picks=[null,null];
+  skinFlow={type:"arena",step:0,charKey:"victor",p1CharKey:"victor"};
+  mode="arena";humanSide=0;
+  selectingFighter=false;
+  openRoster();
+}
+function arenaBuildParticipants(){
+  var total=arenaTotal(),teams=arenaIsTeams();
+  var slots=[];
+  var h1Team=0;
+  var h2Team=arena.human2Team==="same"?0:1;
+  slots.push({human:1,team:teams?h1Team:0,skinId:arena.picks[0]});
+  if(arena.humans===2)slots.push({human:2,team:teams?h2Team:1,skinId:arena.picks[1]});
+  /* bots completam equilibrando as equipes */
+  while(slots.length<total){
+    var team=slots.length;
+    if(teams){
+      var c0=slots.filter(function(x){return x.team===0;}).length;
+      var c1=slots.filter(function(x){return x.team===1;}).length;
+      team=c0<=c1?0:1;
+    }
+    slots.push({human:0,team:team,skinId:null});
+  }
+  /* skins únicas: humanos já escolheram; bots sorteiam das restantes */
+  var taken=arenaTakenSkinIds(),pool=[];
+  CHAR_ORDER.forEach(function(k){SKINS[k].forEach(function(sk){
+    if(taken.indexOf(sk.id)<0)pool.push(sk.id);
+  });});
+  for(var i=pool.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1)),tmp=pool[i];pool[i]=pool[j];pool[j]=tmp;
+  }
+  var poolIdx=0;
+  slots.forEach(function(slot){
+    if(!slot.skinId)slot.skinId=pool[poolIdx++];
+    slot.botLevel=arena.botLevel;
+  });
+  /* ordem dos cards: equipe laranja, depois azul; FFA na ordem de entrada */
+  if(teams)slots.sort(function(a,b){
+    return a.team-b.team||((b.human?1:0)-(a.human?1:0))||a.human-b.human;});
+  arena.participants=slots;
+  arena.resolvedMap=arena.mapChoice==="random"?randomMapId():arena.mapChoice;
+  return slots;
+}
+function arenaParticipantLabel(slot){
+  if(slot.human===1)return "JOGADOR 1";
+  if(slot.human===2)return "JOGADOR 2";
+  return "BOT "+arenaBotLabel(slot.botLevel);
+}
+function arenaRenderLobby(){
+  arenaBuildParticipants();
+  $("arenaLobbySubtitle").textContent=arenaFormatLabel()+" · PARTICIPANTES";
+  var grid=$("arenaLobbyGrid");grid.innerHTML="";
+  arena.participants.forEach(function(slot){
+    var skin=skinById(slot.skinId);
+    var card=document.createElement("div");
+    card.className="arena-lobby-card"+(arenaIsTeams()?" team"+slot.team:"");
+    card.innerHTML='<img src="'+skin.full+'" alt="'+CHARS[skin.charKey].name+' — skin '+skin.skinName+'">'+
+      '<div class="alb-body"><h3>'+CHARS[skin.charKey].name+'</h3>'+
+      '<p>'+skin.skinName+' · Poder: '+skin.powerLabel+'<br>'+arenaParticipantLabel(slot)+'</p>'+
+      (arenaIsTeams()?'<span class="arena-team-tag">'+arenaTeamName(slot.team)+'</span>':"")+
+      '</div>';
+    grid.appendChild(card);
+  });
+  $("arenaLobbySummary").textContent=arenaConfigSummaryText()+
+    (arena.mapChoice==="random"?" Mapa sorteado: "+mapById(arena.resolvedMap).name+".":"");
+  showOnly("arenaLobbyScreen");
+  $("arenaLobbyScreen").scrollTop=0;
+  updateMusic();
+}
+function arenaEnsureFighters(){
+  while(AF.length<arena.participants.length){
+    var nf=makeFighter("victor");
+    nf.model.root.visible=false;
+    AF.push(nf);
+  }
+  AF.forEach(function(f,i){
+    var slot=arena.participants[i];
+    if(!slot){f.model.root.visible=false;f.ko=true;f.hp=0;return;}
+    setFighterSkin(f,slot.skinId);
+    f.arenaIndex=i;f.team=slot.team;f.human=slot.human;f.botLevel=slot.botLevel;
+    f.side=i%2===0?"L":"R";
+    f.model.root.visible=true;
+    if(f.model.sideRing){
+      f.model.sideRing.visible=true;
+      f.model.sideRingMat.color.set(arenaIsTeams()?arenaTeamColor(slot.team):
+        (slot.human===1?0xffd23a:(slot.human===2?0xffffff:0x9aa4c8)));
+    }
+  });
+  F.forEach(function(f){f.model.root.visible=false;});
+}
+function arenaSpawnPositions(){
+  var n=arena.participants.length;
+  var levelPattern=[0,1,2,0,0,2,1,0];
+  var slots=[];
+  for(var i=0;i<n;i++){
+    var x=n===1?0:-24+48*(i/(n-1));
+    slots.push({x:x,level:levelPattern[i%levelPattern.length]});
+  }
+  if(arenaIsTeams()){
+    /* equipes começam em metades opostas, níveis espelhados */
+    var left=slots.filter(function(s2){return s2.x<0;});
+    var right=slots.filter(function(s2){return s2.x>0;});
+    var t0=arenaFighters().filter(function(f){return f.team===0;});
+    var t1=arenaFighters().filter(function(f){return f.team===1;});
+    t0.forEach(function(f,idx){var sl=left[idx%left.length];f.x=sl.x;f.groundY=sl.level*ARENA_MODE_LEVEL_H;});
+    t1.forEach(function(f,idx){var sl=right[idx%right.length];f.x=sl.x;f.groundY=sl.level*ARENA_MODE_LEVEL_H;});
+  }else{
+    AF.forEach(function(f,idx){
+      if(idx>=n)return;
+      f.x=slots[idx].x;f.groundY=slots[idx].level*ARENA_MODE_LEVEL_H;
+    });
+  }
+  AF.forEach(function(f,idx){
+    if(idx>=n)return;
+    f.y=f.groundY;
+    f.facing=f.x<=0?1:-1;
+    f.model.root.position.set(f.x,f.y,0);
+  });
+}
+function arenaShortName(name){
+  var n=name.replace(/^OBR\.\s*/,"");
+  return n.split(" ")[0];
+}
+function arenaBuildCards(){
+  var wrap=$("arenaCards");wrap.innerHTML="";
+  wrap.style.setProperty("--arena-cols",arena.participants.length);
+  arena.cardEls=AF.slice(0,arena.participants.length).map(function(f){
+    var slot=arena.participants[f.arenaIndex];
+    var el=document.createElement("div");
+    el.className="arena-card"+(arenaIsTeams()?" team"+f.team:"");
+    el.innerHTML='<div class="ac-head"><div class="ac-photo"><img src="'+f.skin.face+'" alt="">'+
+      '<span class="ac-ko">K.O.</span></div>'+
+      '<div class="ac-names"><div class="ac-name">'+arenaShortName(f.char.name)+'</div>'+
+      '<div class="ac-sub">'+arenaParticipantLabel(slot)+'</div></div>'+
+      '<div class="ac-wins" title="Rounds vencidos">★0</div></div>'+
+      '<div class="ac-bars"><div class="ac-bar"><div class="ac-hp"></div>'+
+      '<div class="ac-hpnum">125 HP</div></div>'+
+      '<div class="ac-meter"><div class="ac-meterfill"></div></div>'+
+      '<div class="ac-power"><span class="ac-power-prefix">PODER: </span>'+
+      f.skin.powerLabel.toUpperCase()+'</div></div>';
+    wrap.appendChild(el);
+    return {root:el,hp:el.querySelector(".ac-hp"),hpNum:el.querySelector(".ac-hpnum"),
+      meter:el.querySelector(".ac-meter"),meterFill:el.querySelector(".ac-meterfill"),
+      wins:el.querySelector(".ac-wins"),power:el.querySelector(".ac-power")};
+  });
+}
+function arenaFmtTimer(sec){
+  sec=Math.max(0,Math.ceil(sec));
+  return Math.floor(sec/60)+":"+("0"+(sec%60)).slice(-2);
+}
+function arenaUpdateHUD(){
+  if(!arena.active)return;
+  var timer=$("arenaTimer");
+  timer.firstChild.nodeValue=arenaFmtTimer(roundTimer);
+  timer.classList.toggle("urgent",roundTimer<=10&&gameState==="fight");
+  if(arenaIsTeams()){
+    $("arenaScoreL").textContent=arenaTeamName(0)+"  "+arena.scores[0];
+    $("arenaScoreR").textContent=arena.scores[1]+"  "+arenaTeamName(1);
+  }else{
+    $("arenaScoreL").textContent="TODOS CONTRA TODOS";
+    $("arenaScoreR").textContent="ROUND "+round+" · MELHOR DE "+arena.bestOf;
+  }
+  var warn=$("arenaWarning"),warnText="";
+  if(gameState==="fight"&&roundTimer<=ARENA_MODE_SHRINK_AT+5&&roundTimer>ARENA_MODE_SHRINK_AT)
+    warnText="⚠ A ARENA VAI ENCOLHER — SUBA PARA O TERRENO DE CIMA!";
+  else if(gameState==="fight"&&arena.shrink>0&&arena.shrink<1)
+    warnText="⚠ A ARENA ESTÁ ENCOLHENDO — FIQUE NO TERRENO DE CIMA!";
+  else if(gameState==="fight"&&arena.shrink>=1)
+    warnText="SÓ O TERRENO DE CIMA — NÃO CAIA!";
+  warn.textContent=warnText;
+  warn.classList.toggle("show",!!warnText);
+  if(!arena.cardEls)return;
+  AF.slice(0,arena.participants.length).forEach(function(f,i){
+    var c=arena.cardEls[i];if(!c)return;
+    c.hp.style.width=clamp(f.hp/MAX_HP*100,0,100)+"%";
+    c.hp.classList.toggle("low",f.hp<=MAX_HP*.25&&f.hp>0);
+    c.hpNum.textContent=Math.ceil(Math.max(0,f.hp))+" HP";
+    c.meterFill.style.width=clamp(f.meter,0,100)+"%";
+    c.meter.classList.toggle("full",f.meter>=100);
+    if(f.meter>=100)c.power.textContent="★ ESPECIAL PRONTO! ★";
+    else c.power.innerHTML='<span class="ac-power-prefix">PODER: </span>'+
+      f.skin.powerLabel.toUpperCase();
+    c.wins.textContent="★"+(arenaIsTeams()?arena.scores[f.team]:f.wins);
+    c.root.classList.toggle("ko",!!f.ko);
+  });
+}
+function arenaResetRound(){
+  arena.shrink=0;arena.safeHalf=ARENA_MODE_HALF;
+  arena.shrinkWarned=false;arena.shrinkAnnounced=false;arena.shrinkDone=false;
+  arena.roundEndPending=false;
+  roundTimer=ARENA_MODE_TIME;
+  AF.forEach(function(f,i){
+    if(i>=arena.participants.length)return;
+    var meter=f.meter;
+    resetFighterState(f);
+    f.meter=meter;
+    f.model.root.visible=true;
+  });
+  arenaSpawnPositions();
+  clearProjectiles();
+  arenaUpdatePlatformVisuals();
+  arenaBuildCards();
+  arenaUpdateHUD();
+}
+function arenaBeginIntro(){
+  gameState="intro";stateT=0;introPhase=0;roundTimer=ARENA_MODE_TIME;
+  announce("ROUND "+round,round%2===0,1050);
+  SFX.bell();
+  updateMusic();
+}
+function arenaStartMatch(keepResolvedMap){
+  audio();
+  if(!arena.participants.length)arenaBuildParticipants();
+  /* vindo do lobby, vale o mapa sorteado mostrado lá; revanche sorteia outro */
+  if(arena.mapChoice==="random"&&!keepResolvedMap)arena.resolvedMap=randomMapId();
+  arena.active=true;mode="arena";humanSide=0;
+  setMap(arena.resolvedMap);
+  arenaApplySceneScale(true);
+  arenaEnsureFighters();
+  arena.scores=[0,0];
+  AF.forEach(function(f){f.wins=0;f.meter=0;});
+  round=1;
+  ["homeMenu","controlsScreen","onlineScreen","menu","skinScreen","mapScreen",
+   "endScreen","pauseScreen","modeSelectScreen","arenaConfigScreen","arenaLobbyScreen"]
+   .forEach(function(id){$(id).classList.add("hidden");});
+  $("hud").style.display="none";
+  $("arenaHud").style.display="block";
+  document.body.classList.add("arena-playing");
+  refreshNowPlayingPosition();
+  $("topbtns").style.display="flex";
+  $("touch").classList.add("playing");
+  paused=false;timeScale=1;slowmoT=0;hitstop=0;shake=0;
+  camX=0;
+  arenaResetRound();
+  if(viewportW<viewportH)
+    showRotateHint("Dica: deite o celular para enxergar a arena inteira do Modo Arena.");
+  updateMusic();
+  arenaBeginIntro();
+}
+function arenaCleanup(){
+  if(!arena.active&&!arenaGroup.visible){
+    $("arenaHud").style.display="none";
+    return;
+  }
+  arena.active=false;
+  document.body.classList.remove("arena-playing");
+  AF.forEach(function(f){f.model.root.visible=false;});
+  F.forEach(function(f){f.model.root.visible=true;});
+  $("arenaHud").style.display="none";
+  clearProjectiles();
+  arenaApplySceneScale(false);
+  setMap(currentMapId);
+}
+function arenaAliveGroups(){
+  var groups={};
+  arenaAliveFighters().forEach(function(f){
+    var key=arenaIsTeams()?("team"+f.team):("p"+f.arenaIndex);
+    if(!groups[key])groups[key]={key:key,team:f.team,fighter:f,hp:0,count:0};
+    groups[key].hp+=Math.max(0,f.hp);groups[key].count++;
+  });
+  return Object.keys(groups).map(function(k){return groups[k];});
+}
+function arenaEliminate(f,attacker,reason){
+  if(!arena.active||f.ko||gameState!=="fight")return false;
+  f.hp=0;f.ko=true;f.koT=0;f.eliminated=true;
+  f.fallDeath=(reason==="fall"||reason==="shrink");
+  f.action=null;f.blocking=false;f.moving=0;
+  f.laserWarnT=0;f.laserT=0;f.laserHit=false;f.laserLen=0;f.chainPendingT=0;
+  f.shieldT=0;f.reflectT=0;f.electricT=0;f.phoenixT=0;f.phoenixFallArmed=false;
+  f.waterSuspendT=0;f.waterSuspendY=0;f.frozenT=0;f.paralyzedT=0;f.rootedT=0;
+  f.handsT=0;f.kimonoT=0;f.metalArmsT=0;f.metalBodyT=0;f.visorT=0;f.invertT=0;
+  f.model.iceShell.visible=false;
+  SFX.ko();
+  shake=Math.min(.3,shake+.14);
+  burst(f.x,Math.max(f.y,0)+1.1,.3,40,
+    ELEMENT_COLORS[f.char.element]||0xffd98a,3.4,.8,1.2,4);
+  dmgNumber(f.x,Math.max(f.y,0)+f.char.cfg.height+.35,
+    reason==="fall"?"CAIU! K.O.!":(reason==="shrink"?"FORA DA ARENA! K.O.!":"K.O.!"),"#ff5348");
+  arenaUpdateHUD();
+  if(arenaAliveGroups().length<=1)arena.roundEndPending=true;
+  return true;
+}
+function arenaEndRound(winnerGroup,timeout){
+  if(gameState!=="fight")return;
+  gameState="roundEnd";stateT=0;arena.roundEndPending=false;
+  AF.forEach(function(f){
+    f.laserWarnT=0;f.laserT=0;f.laserHit=false;f.laserLen=0;f.chainPendingT=0;
+  });
+  if(winnerGroup){
+    if(arenaIsTeams()){
+      arena.scores[winnerGroup.team]++;
+      arena.winnerTeam=winnerGroup.team;
+      arena.lastRoundLabel=arenaTeamName(winnerGroup.team)+" VENCE O ROUND!";
+    }else{
+      winnerGroup.fighter.wins++;
+      arena.winnerTeam=-1;
+      arena.lastRoundLabel=winnerGroup.fighter.char.name+" VENCE O ROUND!";
+    }
+    announce(arena.lastRoundLabel,false,2100);
+    SFX.roundEnd();
+    slowmoT=.55;timeScale=.4;
+  }else{
+    arena.winnerTeam=-1;
+    arena.lastRoundLabel="ROUND EMPATADO!";
+    announce(timeout?"TEMPO ESGOTADO — EMPATE!":"EMPATE!",false,2100);
+    SFX.roundEnd();
+  }
+  arenaUpdateHUD();
+}
+function arenaCheckRoundEnd(timeout){
+  if(!arena.active||gameState!=="fight")return false;
+  var groups=arenaAliveGroups();
+  if(!timeout&&groups.length>1&&!arena.roundEndPending)return false;
+  if(groups.length===0){arenaEndRound(null,timeout);return true;}
+  if(groups.length===1){arenaEndRound(groups[0],timeout);return true;}
+  /* tempo esgotado com vários vivos: maior HP (equipe: soma dos vivos) */
+  var sorted=groups.slice().sort(function(a,b){return b.hp-a.hp;});
+  if(sorted.length>1&&Math.abs(sorted[0].hp-sorted[1].hp)<.001){
+    arenaEndRound(null,true);return true;
+  }
+  arenaEndRound(sorted[0],true);
+  return true;
+}
+function arenaMatchWinner(){
+  var target=arenaTargetWins();
+  if(arenaIsTeams()){
+    if(arena.scores[0]>=target)return {team:0,label:arenaTeamName(0)+" VENCE!"};
+    if(arena.scores[1]>=target)return {team:1,label:arenaTeamName(1)+" VENCE!"};
+    return null;
+  }
+  for(var i=0;i<AF.length;i++)
+    if(i<arena.participants.length&&AF[i].wins>=target)
+      return {team:-1,fighter:AF[i],label:AF[i].char.name+" VENCE!"};
+  return null;
+}
+function arenaFinishRoundEnd(){
+  var w=arenaMatchWinner();
+  if(w){
+    gameState="matchEnd";stateT=0;
+    $("winner-name").textContent=w.label;
+    $("winner-name").style.color=arenaIsTeams()?
+      (w.team===0?"#ffb03a":"#5fd4ff"):
+      "#"+(ELEMENT_COLORS[w.fighter.char.element]||0xffd98a).toString(16).padStart(6,"0");
+    var scoreTxt=arenaIsTeams()?
+      arenaTeamName(0)+" "+arena.scores[0]+" × "+arena.scores[1]+" "+arenaTeamName(1):
+      AF.slice(0,arena.participants.length).map(function(f){
+        return f.char.name+" ★"+f.wins;}).join(" · ");
+    $("winner-sub").textContent="MODO ARENA · "+arenaFormatLabel()+" · "+scoreTxt;
+    refreshEndButtons();
+    setTimeout(function(){if(gameState==="matchEnd")$("endScreen").classList.remove("hidden");},900);
+    $("touch").classList.remove("playing");
+    announce(w.label,false,1700);
+    SFX.victory();
+    updateMusic();
+  }else{
+    round++;
+    arenaResetRound();
+    arenaBeginIntro();
+  }
+}
+function arenaUpdateShrink(dt){
+  var prevShrink=arena.shrink;
+  if(roundTimer<=ARENA_MODE_SHRINK_AT)
+    arena.shrink=clamp((ARENA_MODE_SHRINK_AT-roundTimer)/
+      (ARENA_MODE_SHRINK_AT-ARENA_MODE_SHRINK_END),0,1);
+  else arena.shrink=0;
+  arena.safeHalf=lerp(ARENA_MODE_HALF,ARENA_MODE_TOP_HALF,arena.shrink);
+  if(gameState==="fight"&&roundTimer<=ARENA_MODE_SHRINK_AT+5&&
+     roundTimer>ARENA_MODE_SHRINK_AT&&!arena.shrinkWarned){
+    arena.shrinkWarned=true;
+    announce("A ARENA VAI ENCOLHER!",false,1600);
+    SFX.bell();
+  }
+  if(gameState==="fight"&&prevShrink<=0&&arena.shrink>0&&!arena.shrinkAnnounced){
+    arena.shrinkAnnounced=true;
+    announce("SUBAM PARA O TOPO!",false,1600);
+    SFX.fight();
+  }
+  arenaUpdatePlatformVisuals();
+  if(gameState!=="fight")return;
+  var topY=ARENA_MODE_LEVEL_H*2;
+  if(arena.shrink>=1&&!arena.shrinkDone){
+    arena.shrinkDone=true;
+    announce("SÓ O TERRENO DE CIMA!",false,1500);
+    /* quem não estiver no terreno de cima ao fim do encolhimento morre */
+    AF.slice(0,arena.participants.length).forEach(function(f){
+      if(f.ko)return;
+      var onTop=f.y>=topY-.05&&Math.abs(f.x)<=ARENA_MODE_TOP_HALF+.25;
+      if(!onTop)arenaEliminate(f,null,"shrink");
+    });
+  }
+  AF.slice(0,arena.participants.length).forEach(function(f){
+    if(f.ko)return;
+    if(f.y<-1.1)arenaEliminate(f,null,"fall");
+    else if(arena.shrinkDone&&f.y<topY-.75)arenaEliminate(f,null,"fall");
+  });
+}
+/* --- IA dos bots do Arena: navegação entre níveis + combate do X1 --- */
+function arenaFighterLevel(f){
+  if(isGrounded(f))return clamp(Math.round(fighterGroundY(f)/ARENA_MODE_LEVEL_H),0,2);
+  return clamp(Math.round(f.y/ARENA_MODE_LEVEL_H),0,2);
+}
+function arenaBotTarget(f,dt){
+  f.aiRetargetT-=dt;
+  var enemies=arenaEnemiesOf(f);
+  if(!enemies.length)return null;
+  if(f.aiTarget&&enemies.indexOf(f.aiTarget)>=0&&f.aiRetargetT>0)return f.aiTarget;
+  f.aiRetargetT=[1.5,.95,.6][f.botLevel]*rand(.8,1.25);
+  var best=null,bestScore=Infinity;
+  enemies.forEach(function(o){
+    var score=Math.abs(o.x-f.x)+Math.abs(o.y-f.y)*2.2;
+    if(f.botLevel>=2)score+=o.hp*.045;        /* difícil mira em quem está fraco */
+    else if(f.botLevel===0)score+=rand(0,7);  /* fácil se distrai */
+    if(score<bestScore){bestScore=score;best=o;}
+  });
+  f.aiTarget=best;
+  return best;
+}
+function arenaBotIntent(f,dt){
+  var it={move:0,jump:false,block:false,punch:false,kick:false,power:false,special:false};
+  if(gameState!=="fight"||f.ko||f.frozenT>0||f.paralyzedT>0||f.rootedT>0||f.waterSuspendT>0)
+    return it;
+  var target=arenaBotTarget(f,dt);
+  if(!target)return it;
+  var level=arenaFighterLevel(f);
+  var targetLevel=arenaFighterLevel(target);
+  var shrinkSoon=roundTimer<=[64,68,72][f.botLevel]||arena.shrink>0;
+  var desired=shrinkSoon?2:targetLevel;
+  if(f.navJumpCD>0)f.navJumpCD-=dt;
+  var plats=arenaPlatforms();
+  if(desired>level){
+    /* subir: ir para fora da plataforma de cima, pular e pulo duplo para dentro */
+    var nextLevel=level+1;
+    var platHalf=plats[nextLevel].half,platY=plats[nextLevel].y;
+    var side=f.navSide||1;
+    if(isGrounded(f)){
+      if(Math.abs(f.x)<platHalf+.35){
+        /* embaixo da plataforma: sair para a lateral mais perto */
+        side=f.x>=0?1:-1;
+        if(f.botLevel===0&&Math.random()<dt*.25)side=-side;
+        f.navSide=side;
+        it.move=side;
+        return it;
+      }
+      side=Math.sign(f.x)||1;f.navSide=side;
+      var staging=side*(platHalf+1.05);
+      if(Math.abs(f.x-staging)>.38){
+        it.move=Math.sign(staging-f.x);
+        return it;
+      }
+      /* no ponto de subida: pular para dentro já mirando o pulo duplo */
+      it.move=-side;
+      if(f.navJumpCD<=0){
+        it.jump=true;f.aiDoubleJump=true;
+        f.navJumpCD=[.85,.5,.3][f.botLevel];
+      }
+      return it;
+    }
+    /* no ar subindo: avançar para dentro e dar o pulo duplo na hora certa */
+    it.move=-side;
+    if(!f.doubleJumpUsed&&f.y<platY-.12){
+      var jumpAt=[1.1,1.7,2.3][f.botLevel];
+      if(f.vy<jumpAt&&Math.abs(f.x)>platHalf-.55)it.jump=true;
+    }
+    if(f.y>=platY-.05&&Math.abs(f.x)<platHalf)it.move=-side;
+    return it;
+  }
+  if(desired<level&&isGrounded(f)&&level>0){
+    /* descer: sair pela beirada mais perto e cair (sem pulo duplo) */
+    var curHalf=plats[level].half;
+    var edgeSide=Math.abs(f.x-(curHalf))<Math.abs(f.x+curHalf)?1:-1;
+    if(target.x!==f.x&&Math.abs(target.x)<curHalf)edgeSide=target.x>=f.x?1:-1;
+    it.move=edgeSide;
+    f.aiDoubleJump=false;
+    return it;
+  }
+  /* mesmo nível (ou caindo para ele): combate com a IA do X1 */
+  it=aiIntent(f,target,dt);
+  if(isGrounded(f)&&level>0){
+    /* não sair da plataforma sem querer; no topo durante o encolhimento,
+       ficar longe da beirada (difícil fica mais no centro) */
+    var half=plats[level].half;
+    var margin=arena.shrink>0&&level===2?[.45,.75,1.15][f.botLevel]:.32;
+    if(f.x>half-margin&&it.move>0&&target.x<f.x)it.move=0;
+    if(f.x<-(half-margin)&&it.move<0&&target.x>f.x)it.move=0;
+    if(arena.shrink>0&&level===2&&Math.abs(f.x)>half-margin&&
+       Math.abs(target.x-f.x)>2.2)it.move=-Math.sign(f.x);
+  }
+  return it;
+}
+function arenaStep(dt){
+  var intents=AF.map(function(f,i){
+    if(i>=arena.participants.length||gameState!=="fight")return {move:0};
+    if(f.human===1)return humanIntent(1);
+    if(f.human===2)return humanIntent(2);
+    return arenaBotIntent(f,dt);
+  });
+  AF.forEach(function(f,i){
+    if(i>=arena.participants.length)return;
+    updateFighter(f,opponentOf(f),intents[i],dt);
+  });
+  separate();
+  updateContactEffects(dt);
+  updateProjectiles(dt);
+  arenaUpdateShrink(dt);
+  arenaCheckRoundEnd(false);
+  arenaUpdateHUD();
+}
+function arenaCamera(rawDt){
+  var ease=arena.shrink*arena.shrink*(3-2*arena.shrink);
+  var halfW=lerp(ARENA_MODE_HALF+1.3,ARENA_MODE_TOP_HALF+1.3,ease);
+  var topY=ARENA_MODE_LEVEL_H*2;
+  var aspect=viewportW/viewportH;
+  var vTan=Math.tan(camera.fov*Math.PI/360);
+  var targetZ=(halfW/(vTan*aspect))*1.03+2.2;
+  var visH=2*targetZ*vTan;
+  /* chão a ~72% da altura no início; no fim, terreno de cima a ~60%.
+     Os cards ficam no topo, acima do alcance de qualquer pulo. */
+  var groundFrac=aspect<1?0.68:0.72;
+  var lookStart=(groundFrac-0.5)*visH;
+  var lookEnd=topY+0.10*visH;
+  var lookY=lerp(lookStart,lookEnd,ease);
+  camX=lerp(camX,0,1-Math.exp(-4.5*rawDt));
+  camZ=lerp(camZ,targetZ,1-Math.exp(-2.6*rawDt));
+  if(typeof arena.camY!=="number")arena.camY=lookY+2.4;
+  arena.camY=lerp(arena.camY,lookY+2.4,1-Math.exp(-2.6*rawDt));
+  if(typeof arena.lookY!=="number")arena.lookY=lookY;
+  arena.lookY=lerp(arena.lookY,lookY,1-Math.exp(-2.6*rawDt));
+  shake=Math.max(0,shake-rawDt*.9);
+  var shX=(Math.random()-.5)*shake,shY=(Math.random()-.5)*shake;
+  camera.position.set(camX+shX,arena.camY+shY,camZ);
+  camera.lookAt(camX*.92+shX,arena.lookY+shY,0);
+}
+
 /* ================= FLUXO DA PARTIDA ================= */
 var introPhase=0,slowmoT=0;
 function startMatch(){
+  if(arena.active)arenaCleanup();
   if(mode==="online-guest"){
     /* convidado nunca inicia por conta própria nem troca o mapa:
        a revanche vem do anfitrião na mensagem "start" */
@@ -6234,6 +7535,10 @@ function startMatch(){
   $("mapScreen").classList.add("hidden");
   $("endScreen").classList.add("hidden");
   $("pauseScreen").classList.add("hidden");
+  $("modeSelectScreen").classList.add("hidden");
+  $("arenaConfigScreen").classList.add("hidden");
+  $("arenaLobbyScreen").classList.add("hidden");
+  $("arenaHud").style.display="none";
   $("hud").style.display="block";
   refreshNowPlayingPosition(); /* aviso da música abaixo do HUD na luta */
   $("topbtns").style.display="flex";
@@ -6294,18 +7599,21 @@ function finishRoundEnd(){
   }
 }
 function showOnly(id){
-  ["homeMenu","menu","skinScreen","controlsScreen","onlineScreen","mapScreen"].forEach(function(s){
+  ["homeMenu","menu","skinScreen","controlsScreen","onlineScreen","mapScreen",
+   "modeSelectScreen","arenaConfigScreen","arenaLobbyScreen"].forEach(function(s){
     $(s).classList.toggle("hidden",s!==id);
   });
 }
 function backToMenu(){
   if(mode==="online-host"||mode==="online-guest")onlineLeave(true);
+  arenaCleanup();
   mode="cpu";
   gameState="menu";paused=false;
   if(typeof clearFighterSelection==="function")clearFighterSelection();
   F.forEach(function(f){f.wins=0;f.meter=0;});
   resetPositions();F[0].x=-ARENA_MENU_X;F[1].x=ARENA_MENU_X;
   $("hud").style.display="none";
+  $("arenaHud").style.display="none";
   refreshNowPlayingPosition(); /* aviso da música abaixo do HUD na luta */
   $("topbtns").style.display="none";
   $("touch").classList.remove("playing");
@@ -6522,9 +7830,12 @@ function openMapSelection(context){
   mapFlow.restoreMapId=(mode==="online-host"&&isMapId(online.mapId))?online.mapId:currentMapId;
   mapFlow.randomPreviewId=randomMapId();
   renderMapCards();
-  if(mapFlow.context==="pause"){
+  if(mapFlow.context==="pause"||mapFlow.context==="arenaPause"){
     $("mapSubtitle").textContent="PAUSA · TROCAR DE MAPA";
     $("mapHint").textContent="Clique em um mapa para continuar a luta nele — a partida não reinicia";
+  }else if(mapFlow.context==="arenaEnd"){
+    $("mapSubtitle").textContent="MODO ARENA · REVANCHE EM OUTRO MAPA";
+    $("mapHint").textContent="Clique em um mapa para começar a revanche do Arena nele";
   }else if(mapFlow.context==="end"){
     $("mapSubtitle").textContent="REVANCHE EM OUTRO MAPA";
     $("mapHint").textContent="Clique em um mapa para começar a revanche nele";
@@ -6552,14 +7863,20 @@ function chooseMap(id){
     online.mapId=resolved;online.hostMapId=resolved;
     online.mapSeq++;online.mapSeqApplied=online.mapSeq;
   }
-  if(mapFlow.context==="pause"){
+  if(mapFlow.context==="pause"||mapFlow.context==="arenaPause"){
     $("mapScreen").classList.add("hidden");
     if(mode==="online-host"){
       onlineSend({type:"map",mapId:resolved,mapSeq:online.mapSeq,code:online.code});
       onlineSend({type:"paused",paused:true,mapId:resolved,mapSeq:online.mapSeq,code:online.code});
     }
+    if(arena.active){arena.resolvedMap=resolved;arena.mapChoice=resolved;arenaApplySceneScale(true);}
     setPaused(true);
     announce("MAPA: "+mapById(resolved).name.toUpperCase(),false,1300);
+    return;
+  }
+  if(mapFlow.context==="arenaEnd"){
+    arena.mapChoice=resolved;arena.resolvedMap=resolved;
+    arenaStartMatch();
     return;
   }
   /* local ou revanche: começa a luta no mapa escolhido */
@@ -6580,8 +7897,9 @@ function mapSelectionBack(){
     onlineSend({type:"map",mapId:online.mapId,mapSeq:online.mapSeq,code:online.code});
   }
   $("mapScreen").classList.add("hidden");
-  if(mapFlow.context==="pause"){setPaused(true);return;}
-  if(mapFlow.context==="end"){$("endScreen").classList.remove("hidden");return;}
+  if(arena.active)arenaApplySceneScale(true);
+  if(mapFlow.context==="pause"||mapFlow.context==="arenaPause"){setPaused(true);return;}
+  if(mapFlow.context==="end"||mapFlow.context==="arenaEnd"){$("endScreen").classList.remove("hidden");return;}
   openSkinSelection();
 }
 function selectOnlineMap(id){
@@ -6625,8 +7943,10 @@ function requestMapChange(context){
   }
   openMapSelection(context);
 }
-$("pauseMapBtn").addEventListener("click",function(){requestMapChange("pause");});
-$("endMapBtn").addEventListener("click",function(){requestMapChange("end");});
+$("pauseMapBtn").addEventListener("click",function(){
+  requestMapChange(arena.active?"arenaPause":"pause");});
+$("endMapBtn").addEventListener("click",function(){
+  requestMapChange(arena.active?"arenaEnd":"end");});
 var selectingFighter=false;
 /* fluxo local: personagem -> skin -> luta.
    CPU: o jogador escolhe e a CPU sorteia outro personagem/skin.
@@ -6640,7 +7960,15 @@ function clearFighterSelection(){
 }
 function updateRosterHint(){
   var hint=$("rosterHint");if(!hint)return;
-  if(skinFlow.type==="2p")
+  var footer=$("rosterFooter");
+  if(footer)footer.style.display=skinFlow.type==="arena"?"none":"";
+  if(skinFlow.type==="arena"){
+    var who=skinFlow.step===0?"JOGADOR 1":"JOGADOR 2";
+    var teamTxt=arenaIsTeams()?
+      " · "+arenaTeamName(skinFlow.step===0?0:(arena.human2Team==="same"?0:1)):"";
+    hint.textContent="MODO ARENA · "+who+teamTxt+
+      ": escolha o lutador e a skin (personagem + skin não pode repetir)";
+  }else if(skinFlow.type==="2p")
     hint.textContent=skinFlow.step===0?
       "2 JOGADORES · Jogador 1: clique em um lutador e escolha a skin":
       "2 JOGADORES · Jogador 2: clique em um lutador e escolha a skin (pode repetir)";
@@ -6663,28 +7991,32 @@ function selectFighter(charKey,card){
     c.classList.toggle("selected",on);
     c.setAttribute("aria-pressed",on?"true":"false");
   });
-  if(skinFlow.type!=="2p"){mode="cpu";humanSide=0;skinFlow.step=0;}
+  if(skinFlow.type==="arena"){mode="arena";humanSide=0;}
+  else if(skinFlow.type!=="2p"){mode="cpu";humanSide=0;skinFlow.step=0;}
   skinFlow.charKey=charKey;
   openSkinSelection();
 }
 function openSkinSelection(){
   var charKey=skinFlow.charKey;
-  var who=skinFlow.type==="2p"
+  var who=(skinFlow.type==="2p"||skinFlow.type==="arena")
     ?(skinFlow.step===0?"JOGADOR 1":"JOGADOR 2")+" · "+CHARS[charKey].name
     :CHARS[charKey].name;
   $("skinTitle").textContent="ESCOLHA A SKIN";
   $("skinSubtitle").textContent=who;
   var wrap=$("skinCards");wrap.innerHTML="";
   SKINS[charKey].forEach(function(skin){
+    var taken=skinFlow.type==="arena"&&arenaTakenSkinIds().indexOf(skin.id)>=0;
     var card=document.createElement("div");
-    card.className="card "+skin.element;
+    card.className="card "+skin.element+(taken?" taken":"");
     card.setAttribute("role","button");card.setAttribute("tabindex","0");
     card.setAttribute("aria-pressed","false");
     card.setAttribute("aria-label","Lutar com "+CHARS[charKey].name+", skin "+skin.skinName+", poder "+skin.powerLabel);
     card.innerHTML='<div class="art"><img src="'+skin.full+'" alt="'+CHARS[charKey].name+
-      ' — skin '+skin.skinName+'"></div><div class="body"><h2>'+skin.skinName.toUpperCase()+
+      ' — skin '+skin.skinName+'">'+(taken?'<span class="taken-tag">JÁ ESCOLHIDO</span>':"")+
+      '</div><div class="body"><h2>'+skin.skinName.toUpperCase()+
       '</h2><div class="stats">'+CHARS[charKey].name+' · Poder: '+skin.powerLabel+'</div></div>';
-    function choose(){chooseSkin(skin,card);}
+    if(taken)card.setAttribute("aria-disabled","true");
+    function choose(){if(!taken)chooseSkin(skin,card);}
     card.addEventListener("click",choose);
     card.addEventListener("keydown",function(e){
       if(e.key==="Enter"||e.key===" "||e.key==="Spacebar"){e.preventDefault();choose();}
@@ -6702,6 +8034,18 @@ function chooseSkin(skin,card){
     c.setAttribute("aria-pressed",on?"true":"false");
   });
   rememberSkin(skin);
+  if(skinFlow.type==="arena"){
+    mode="arena";humanSide=0;
+    arena.picks[skinFlow.step]=skin.id;
+    selectingFighter=true;
+    setTimeout(function(){
+      selectingFighter=false;
+      if(arena.humans===2&&skinFlow.step===0){
+        skinFlow.step=1;openRoster();
+      }else arenaRenderLobby();
+    },320);
+    return;
+  }
   if(skinFlow.type==="2p"){
     mode="2p";humanSide=0;
     setFighterSkin(F[skinFlow.step],skin.id);
@@ -6739,14 +8083,51 @@ $("play2p").addEventListener("click",function(){
   openRoster();
 });
 $("homeLocal").addEventListener("click",function(){
-  audio();mode="cpu";humanSide=0;
+  audio();openModeSelect();
+});
+$("modeX1").addEventListener("click",function(){
+  audio();arenaCleanup();mode="cpu";humanSide=0;
   skinFlow={type:"cpu",step:0,charKey:"victor",p1CharKey:"victor"};
   openRoster();
+});
+$("modeArena").addEventListener("click",function(){audio();openArenaConfig();});
+$("modeSelectBack").addEventListener("click",function(){audio();showOnly("homeMenu");});
+$("arenaConfigBack").addEventListener("click",function(){audio();openModeSelect();});
+$("arenaConfigNext").addEventListener("click",function(){audio();arenaStartSelection();});
+$("arenaLobbyBack").addEventListener("click",function(){audio();openArenaConfig();});
+$("arenaLobbyChars").addEventListener("click",function(){audio();arenaStartSelection();});
+$("arenaStartBtn").addEventListener("click",function(){audio();arenaStartMatch(true);});
+document.querySelectorAll("[data-arena-format]").forEach(function(b){
+  b.addEventListener("click",function(){audio();arena.format=b.getAttribute("data-arena-format");renderArenaConfig();});
+});
+document.querySelectorAll("[data-arena-total]").forEach(function(b){
+  b.addEventListener("click",function(){audio();arena.total=parseInt(b.getAttribute("data-arena-total"),10);renderArenaConfig();});
+});
+document.querySelectorAll("[data-arena-humans]").forEach(function(b){
+  b.addEventListener("click",function(){audio();arena.humans=parseInt(b.getAttribute("data-arena-humans"),10);renderArenaConfig();});
+});
+document.querySelectorAll("[data-arena-h2team]").forEach(function(b){
+  b.addEventListener("click",function(){audio();arena.human2Team=b.getAttribute("data-arena-h2team");renderArenaConfig();});
+});
+document.querySelectorAll("[data-arena-bot]").forEach(function(b){
+  b.addEventListener("click",function(){audio();arena.botLevel=parseInt(b.getAttribute("data-arena-bot"),10);renderArenaConfig();});
+});
+document.querySelectorAll("[data-arena-rounds]").forEach(function(b){
+  b.addEventListener("click",function(){audio();arena.bestOf=parseInt(b.getAttribute("data-arena-rounds"),10);renderArenaConfig();});
+});
+document.querySelectorAll("[data-arena-ff]").forEach(function(b){
+  b.addEventListener("click",function(){audio();arena.friendlyFire=b.getAttribute("data-arena-ff")==="1";renderArenaConfig();});
 });
 $("homeControls").addEventListener("click",function(){audio();showOnly("controlsScreen");});
 $("controlsBack").addEventListener("click",function(){showOnly("homeMenu");});
 $("selectBack").addEventListener("click",function(){
   audio();
+  if(skinFlow.type==="arena"){
+    if(skinFlow.step===1){
+      arena.picks[1]=null;skinFlow.step=0;openRoster();return;
+    }
+    arena.picks=[null,null];openArenaConfig();return;
+  }
   if(skinFlow.type==="2p"&&skinFlow.step===1){
     skinFlow.step=0;skinFlow.charKey=skinFlow.p1CharKey;
     openSkinSelection();return;
@@ -6756,6 +8137,7 @@ $("selectBack").addEventListener("click",function(){
 });
 $("homeOnline").addEventListener("click",function(){audio();onlineOpen();});
 $("rematchBtn").addEventListener("click",function(){
+  if(arena.active){audio();arenaStartMatch();return;}
   if(mode==="online-guest"){
     onlineSend({type:"rematch",code:online.code,matchId:online.matchId});
     $("winner-sub").textContent="PEDIDO DE REVANCHE ENVIADO…";
@@ -6771,6 +8153,20 @@ $("rematchBtn").addEventListener("click",function(){
    cliques simultâneos e mensagens antigas — a conexão e o código se mantêm. */
 function changeCharacterFromEnd(){
   audio();
+  if(arena.active){
+    if(gameState!=="matchEnd")return false;
+    paused=false;gameState="menu";stateT=0;timeScale=1;slowmoT=0;hitstop=0;shake=0;
+    $("arenaHud").style.display="none";
+    $("topbtns").style.display="none";
+    $("touch").classList.remove("playing");
+    $("endScreen").classList.add("hidden");
+    $("pauseScreen").classList.add("hidden");
+    arenaCleanup();
+    mode="arena";
+    arenaStartSelection();
+    updateMusic();
+    return true;
+  }
   if(mode==="online-host"||mode==="online-guest")return requestOnlineLobby();
   if(gameState!=="matchEnd")return false;
   var type=(mode==="2p")?"2p":"cpu";
@@ -7000,6 +8396,7 @@ function onlineSetStatus(text,isErr){
 }
 function onlineOpen(){
   onlineLeave(false);
+  arenaCleanup();
   mode="cpu";
   online.myReady=false;online.rivalReady=false;online.connected=false;online.counting=false;
   online.rivalKnown=false;online.inLobby=false;
@@ -7949,16 +9346,19 @@ function frame(){
       roundTimer-=dt;
       if(roundTimer<=0){
         roundTimer=0;
-        if(F[0].hp===F[1].hp)endRound(null,null,true);
+        if(arena.active)arenaCheckRoundEnd(true);
+        else if(F[0].hp===F[1].hp)endRound(null,null,true);
         else endRound(F[0].hp>F[1].hp?F[0]:F[1],F[0].hp>F[1].hp?F[1]:F[0],true);
       }
     }else if(mode!=="online-guest"&&gameState==="roundEnd"){
-      if(stateT>2.5)finishRoundEnd();
+      if(stateT>2.5){if(arena.active)arenaFinishRoundEnd();else finishRoundEnd();}
     }
 
     if(mode==="online-guest"){
       /* convidado não simula: renderiza os snapshots do anfitrião */
       if(gameState!=="menu")applyGuestSnapshot(dt);
+    }else if(arena.active&&(gameState==="fight"||gameState==="roundEnd"||gameState==="intro")){
+      arenaStep(dt);
     }else if(gameState==="fight"||gameState==="roundEnd"||gameState==="intro"){
       var intents=[null,null];
       if(mode==="2p"){intents[0]=humanIntent(1);intents[1]=humanIntent(2);}
@@ -7981,12 +9381,22 @@ function frame(){
       online.snapTimer-=rawDt;
       if(online.snapTimer<=0){online.snapTimer=1/30;sendSnapshot();}
     }
-    F.forEach(function(f){applyPose(f,dt);});
+    if(arena.active){
+      AF.forEach(function(f,i){if(i<arena.participants.length)applyPose(f,dt);});
+      arenaUpdatePlatformVisuals();
+    }else F.forEach(function(f){applyPose(f,dt);});
     updateParticles(dt);
     updateJumpRings(dt);
     ambient(dt);
-    if(gameState!=="menu")updateHUD(dt);
+    if(gameState!=="menu"){if(arena.active)arenaUpdateHUD();else updateHUD(dt);}
 
+    if(arena.active){
+      arenaCamera(rawDt);
+      pressed={};
+      for(var ak in touchState)if(ak.indexOf("_pressed")>0)touchState[ak]=false;
+      renderer.render(scene,camera);
+      return;
+    }
     /* câmera dinâmica lateral */
     var mid=(F[0].x+F[1].x)/2,dist=Math.abs(F[1].x-F[0].x);
     var jumpLift=Math.max(F[0].y,F[1].y);   /* acompanha o pulo duplo sem cortar a cabeça */
@@ -8078,6 +9488,22 @@ window.RHEMA_FIGHT_DEBUG={
   plazaAnim:plazaAnim,churchAnim:churchAnim,antarcticaAnim:antarcticaAnim,
   amazonAnim:amazonAnim,goiasAnim:goiasAnim,ambient:ambient,
   updateStatusVisuals:updateStatusVisuals,
+  arena:arena,AF:AF,
+  arenaStartMatch:arenaStartMatch,arenaBuildParticipants:arenaBuildParticipants,
+  arenaRenderLobby:arenaRenderLobby,arenaStartSelection:arenaStartSelection,
+  arenaEliminate:arenaEliminate,arenaCheckRoundEnd:arenaCheckRoundEnd,
+  arenaFinishRoundEnd:arenaFinishRoundEnd,arenaBotIntent:arenaBotIntent,
+  arenaPlatforms:arenaPlatforms,arenaPlatformHalf:arenaPlatformHalf,
+  arenaCleanup:arenaCleanup,openArenaConfig:openArenaConfig,
+  arenaConfig:function(cfg){Object.assign(arena,cfg||{});return arena;},
+  arenaState:function(){return {active:arena.active,format:arena.format,
+    total:arenaTotal(),humans:arena.humans,botLevel:arena.botLevel,
+    bestOf:arena.bestOf,friendlyFire:arena.friendlyFire,scores:arena.scores.slice(),
+    shrink:arena.shrink,safeHalf:arena.safeHalf,round:round,roundTimer:roundTimer,
+    gameState:gameState,participants:arena.participants.map(function(x){
+      return {human:x.human,team:x.team,skinId:x.skinId};})};},
+  stepArena:function(dt){arenaStep(dt);},
+  setRoundTimer:function(v){roundTimer=v;},
   step:function(dt,intents){
     intents=intents||[{move:0},{move:0}];
     updateFighter(F[0],F[1],intents[0],dt);
@@ -8125,7 +9551,7 @@ else setTimeout(initGame,20);
   "use strict";
   var movers=[].slice.call(document.querySelectorAll(".hand-move"));
   if(!movers.length)return;
-  var screens=["homeMenu","menu","skinScreen","mapScreen"].map(function(id){
+  var screens=["homeMenu","menu","skinScreen","mapScreen","modeSelectScreen","arenaConfigScreen","arenaLobbyScreen"].map(function(id){
     return document.getElementById(id);
   }).filter(function(el){return !!el;});
   var mq=window.matchMedia("(prefers-reduced-motion: reduce)");
