@@ -310,21 +310,25 @@
   #winner-box .logo-small{width:min(46vw,176px);margin-bottom:0}
   /* Fundo do menu principal e dos menus de seleção (personagens, skins
      e mapa): preto sólido, sem o cenário do jogo atrás, só a logo da mão
-     do discipulado RHEMA centralizada, em opacidade total (arte branca
-     sólida, sem transparência), atrás da logo RHEMA FIGHT, dos cards e
-     dos botões. Glitch leve e rapidão de tempos em tempos: burst de
-     ~0,25s a cada 5s (fatias deslocadas + cópias vermelha/ciano + linhas
-     de interferência) e volta ao normal. A logo fica fixa no centro da
-     tela (não rola junto) para o fundo ser o mesmo ao rolar a seleção. */
+     do discipulado RHEMA centralizada, 20% apagada (opacidade 0,8 sobre
+     o preto), atrás da logo RHEMA FIGHT, dos cards e dos botões. A logo
+     deriva lentamente entre a esquerda e a direita da tela (±4vw, ida e
+     volta suave em ciclo completo de 13s) e, por cima desse movimento,
+     dá um glitch leve e rápido: burst de tremida de ~0,24s a cada 2,6s,
+     com fatias deslocadas e cópias vermelha/ciano alternando a cada
+     ~31ms, e volta ao normal. O fundo fica fixo na tela (não rola junto)
+     para ser o mesmo ao rolar a seleção. */
   #homeMenu,#menu,#skinScreen,#mapScreen{background:#000}
   #homeMenu{overflow:hidden}
-  .hand-bg{position:fixed;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+  .hand-bg{position:fixed;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;
+    animation:handDrift 6.5s ease-in-out infinite alternate;will-change:transform}
+  @keyframes handDrift{from{transform:translateX(-4vw)}to{transform:translateX(4vw)}}
   #homeMenu>*:not(.hand-bg):not(.audio-corner),
   #menu>*:not(.hand-bg):not(.roster-back),
   #skinScreen>*:not(.hand-bg),
   #mapScreen>*:not(.hand-bg){position:relative;z-index:1}
-  .hand-img{position:absolute;width:min(106vmin,784px);height:auto;opacity:1;-webkit-user-drag:none}
-  /* Legibilidade sobre a arte branca sólida da logo: cards e botões
+  .hand-img{position:absolute;width:min(106vmin,784px);height:auto;opacity:.8;-webkit-user-drag:none}
+  /* Legibilidade sobre a arte branca da logo: cards e botões
      quase opacos, halo escuro na logo RHEMA FIGHT e faixa escura atrás
      dos textos soltos (dicas, títulos e o seletor de dificuldade). */
   #homeMenu .logo-img,#menu .logo-img,#mapScreen .logo-img{
@@ -341,39 +345,51 @@
     background:rgba(0,0,0,.66);border-radius:999px;padding:4px 16px}
   #menu .diff{padding:6px 12px}
   #menu .roster-back{background:linear-gradient(180deg,transparent,rgba(0,0,0,.95) 38%)}
-  .hand-base{animation:handGlitch 5s linear infinite}
-  .hand-r{opacity:0;filter:invert(48%) sepia(90%) saturate(600%) hue-rotate(-50deg) brightness(1.15);animation:handGlitchR 5s linear infinite}
-  .hand-c{opacity:0;filter:invert(72%) sepia(55%) saturate(520%) hue-rotate(150deg) brightness(1.1);animation:handGlitchC 5s linear infinite}
+  .hand-base{animation:handGlitch 2.6s linear infinite}
+  .hand-r{opacity:0;filter:invert(48%) sepia(90%) saturate(600%) hue-rotate(-50deg) brightness(1.15);animation:handGlitchR 2.6s linear infinite}
+  .hand-c{opacity:0;filter:invert(72%) sepia(55%) saturate(520%) hue-rotate(150deg) brightness(1.1);animation:handGlitchC 2.6s linear infinite}
   .hand-bg::after{content:"";position:absolute;inset:0;opacity:0;
     background:repeating-linear-gradient(180deg,transparent 0 3px,rgba(255,255,255,.13) 3px 4px);
-    animation:handScan 5s linear infinite}
+    animation:handScan 2.6s linear infinite}
   @keyframes handGlitch{
-    0%,88.9%,95%,100%{transform:none;clip-path:none}
-    89%{transform:translate(-4px,1px) skewX(-2deg);clip-path:inset(8% 0 4% 0)}
-    90.5%{transform:translate(5px,-1px);clip-path:inset(0 0 12% 0)}
-    92%{transform:translate(-3px,0) skewX(1.5deg);clip-path:inset(14% 0 0 0)}
-    93.5%{transform:translate(2px,1px);clip-path:none}
+    0%,87.9%,97.2%,100%{transform:none;clip-path:none}
+    88%{transform:translate(-4px,1px) skewX(-2deg);clip-path:inset(8% 0 4% 0)}
+    89.2%{transform:translate(5px,-1px);clip-path:inset(0 0 12% 0)}
+    90.4%{transform:translate(-5px,0) skewX(1.5deg);clip-path:inset(14% 0 0 0)}
+    91.6%{transform:translate(4px,1px);clip-path:inset(4% 0 8% 0)}
+    92.8%{transform:translate(-3px,-1px) skewX(-1.5deg);clip-path:inset(0 0 16% 0)}
+    94%{transform:translate(5px,0);clip-path:inset(10% 0 2% 0)}
+    95.2%{transform:translate(-2px,1px);clip-path:none}
+    96.4%{transform:translate(2px,0);clip-path:inset(6% 0 6% 0)}
   }
   @keyframes handGlitchR{
-    0%,88.9%,95%,100%{opacity:0;transform:none;clip-path:none}
-    89%{opacity:.55;transform:translate(7px,0);clip-path:inset(12% 0 60% 0)}
-    90.5%{opacity:.55;transform:translate(-8px,0);clip-path:inset(46% 0 28% 0)}
-    92%{opacity:.42;transform:translate(5px,0);clip-path:inset(70% 0 8% 0)}
-    93.5%{opacity:.3;transform:translate(-4px,0);clip-path:inset(28% 0 52% 0)}
+    0%,87.9%,97.2%,100%{opacity:0;transform:none;clip-path:none}
+    88%{opacity:.44;transform:translate(7px,0);clip-path:inset(12% 0 60% 0)}
+    89.2%{opacity:.44;transform:translate(-8px,0);clip-path:inset(46% 0 28% 0)}
+    90.4%{opacity:.34;transform:translate(6px,0);clip-path:inset(70% 0 8% 0)}
+    91.6%{opacity:.44;transform:translate(-7px,0);clip-path:inset(28% 0 52% 0)}
+    92.8%{opacity:.34;transform:translate(8px,0);clip-path:inset(58% 0 18% 0)}
+    94%{opacity:.44;transform:translate(-6px,0);clip-path:inset(16% 0 64% 0)}
+    95.2%{opacity:.24;transform:translate(4px,0);clip-path:inset(40% 0 40% 0)}
+    96.4%{opacity:.24;transform:translate(-4px,0);clip-path:inset(74% 0 6% 0)}
   }
   @keyframes handGlitchC{
-    0%,88.9%,95%,100%{opacity:0;transform:none;clip-path:none}
-    89%{opacity:.55;transform:translate(-7px,0);clip-path:inset(56% 0 16% 0)}
-    90.5%{opacity:.55;transform:translate(8px,0);clip-path:inset(4% 0 76% 0)}
-    92%{opacity:.42;transform:translate(-5px,0);clip-path:inset(34% 0 44% 0)}
-    93.5%{opacity:.3;transform:translate(4px,0);clip-path:inset(78% 0 4% 0)}
+    0%,87.9%,97.2%,100%{opacity:0;transform:none;clip-path:none}
+    88%{opacity:.44;transform:translate(-7px,0);clip-path:inset(56% 0 16% 0)}
+    89.2%{opacity:.44;transform:translate(8px,0);clip-path:inset(4% 0 76% 0)}
+    90.4%{opacity:.34;transform:translate(-6px,0);clip-path:inset(34% 0 44% 0)}
+    91.6%{opacity:.44;transform:translate(7px,0);clip-path:inset(78% 0 4% 0)}
+    92.8%{opacity:.34;transform:translate(-8px,0);clip-path:inset(22% 0 58% 0)}
+    94%{opacity:.44;transform:translate(6px,0);clip-path:inset(64% 0 12% 0)}
+    95.2%{opacity:.24;transform:translate(-4px,0);clip-path:inset(8% 0 72% 0)}
+    96.4%{opacity:.24;transform:translate(4px,0);clip-path:inset(48% 0 32% 0)}
   }
   @keyframes handScan{
-    0%,88.9%,95%,100%{opacity:0}
-    89%,93.5%{opacity:1}
+    0%,87.9%,97.2%,100%{opacity:0}
+    88%,96.4%{opacity:1}
   }
   @media (prefers-reduced-motion:reduce){
-    .hand-base,.hand-r,.hand-c,.hand-bg::after{animation:none}
+    .hand-bg,.hand-base,.hand-r,.hand-c,.hand-bg::after{animation:none}
     .hand-r,.hand-c{display:none}
   }
   #homeMenu .main-menu{margin-top:28px}
