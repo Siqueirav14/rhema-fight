@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>RHEMA FIGHT – Jogo de Luta 3D</title>
 <link rel="preload" as="image" href="assets/rhema-fight-logo.svg">
+<link rel="preload" as="image" href="assets/rhema-hand-logo.png">
 <style>
   :root{ color-scheme:dark; --fire:#ff7a1a; --fire2:#ffb03a; --ice:#5fd4ff; --ice2:#bdefff; --ink:#f4f1ea; }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -307,14 +308,39 @@
   .logo-small{width:min(44vw,168px);margin-bottom:2px}
   #menu .logo-small{width:min(42vw,170px)}
   #winner-box .logo-small{width:min(46vw,176px);margin-bottom:0}
-  /* Logo da mão RHEMA bem grande de fundo no menu principal, atrás da
-     logo e dos botões, com glitch leve e rapidão de tempos em tempos:
-     burst de ~0,25s a cada 5s (fatias deslocadas + cópias vermelha/ciano
-     + linhas de interferência) e volta ao normal. */
+  /* Fundo do menu principal e dos menus de seleção (personagens, skins
+     e mapa): preto sólido, sem o cenário do jogo atrás, só a logo da mão
+     do discipulado RHEMA centralizada, em opacidade total (arte branca
+     sólida, sem transparência), atrás da logo RHEMA FIGHT, dos cards e
+     dos botões. Glitch leve e rapidão de tempos em tempos: burst de
+     ~0,25s a cada 5s (fatias deslocadas + cópias vermelha/ciano + linhas
+     de interferência) e volta ao normal. A logo fica fixa no centro da
+     tela (não rola junto) para o fundo ser o mesmo ao rolar a seleção. */
+  #homeMenu,#menu,#skinScreen,#mapScreen{background:#000}
   #homeMenu{overflow:hidden}
-  .hand-bg{position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
-  #homeMenu>*:not(.hand-bg):not(.audio-corner){position:relative;z-index:1}
-  .hand-img{position:absolute;width:min(132vmin,980px);height:auto;opacity:.18;-webkit-user-drag:none}
+  .hand-bg{position:fixed;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
+  #homeMenu>*:not(.hand-bg):not(.audio-corner),
+  #menu>*:not(.hand-bg):not(.roster-back),
+  #skinScreen>*:not(.hand-bg),
+  #mapScreen>*:not(.hand-bg){position:relative;z-index:1}
+  .hand-img{position:absolute;width:min(106vmin,784px);height:auto;opacity:1;-webkit-user-drag:none}
+  /* Legibilidade sobre a arte branca sólida da logo: cards e botões
+     quase opacos, halo escuro na logo RHEMA FIGHT e faixa escura atrás
+     dos textos soltos (dicas, títulos e o seletor de dificuldade). */
+  #homeMenu .logo-img,#menu .logo-img,#mapScreen .logo-img{
+    filter:drop-shadow(0 6px 18px rgba(0,0,0,.9)) drop-shadow(0 0 7px rgba(0,0,0,.85))}
+  #menu .card,#skinScreen .card{background:#0a0c1a}
+  #mapScreen .map-card{background:#0a0c1a}
+  #homeMenu .btn-ghost,#menu .btn-ghost,#skinScreen .btn-ghost,#mapScreen .btn-ghost{background:#101224}
+  #homeMenu .audio-icon{background:rgba(10,12,26,.85)}
+  #menu .diff button{background:#0a0c1a}
+  #menu .diff button.on{background:#fff;color:#14162c}
+  #menu .pick-hint,#menu .diff,
+  #skinScreen .screen-title,#skinScreen .subtitle,#skinScreen .pick-hint,
+  #mapScreen .screen-title,#mapScreen .subtitle,#mapScreen .pick-hint,#mapScreen .map-current{
+    background:rgba(0,0,0,.66);border-radius:999px;padding:4px 16px}
+  #menu .diff{padding:6px 12px}
+  #menu .roster-back{background:linear-gradient(180deg,transparent,rgba(0,0,0,.95) 38%)}
   .hand-base{animation:handGlitch 5s linear infinite}
   .hand-r{opacity:0;filter:invert(48%) sepia(90%) saturate(600%) hue-rotate(-50deg) brightness(1.15);animation:handGlitchR 5s linear infinite}
   .hand-c{opacity:0;filter:invert(72%) sepia(55%) saturate(520%) hue-rotate(150deg) brightness(1.1);animation:handGlitchC 5s linear infinite}
@@ -599,6 +625,12 @@
     .online-map-grid button span.map-name{font-size:9.5px}
   }
   @media (prefers-reduced-motion:reduce){.map-card{transition:none}.map-card:hover{transform:none}}
+  /* Nas telas de fundo preto, a faixa do botão voltar fixo em paisagem
+     também é preta (não o azul-marinho das outras telas). */
+  @media (orientation:landscape) and (max-height:560px){
+    #menu .back-row,#skinScreen .back-row,#mapScreen .back-row{
+      background:linear-gradient(180deg,transparent,rgba(0,0,0,.95) 38%)}
+  }
 </style>
 </head>
 <body>
@@ -770,6 +802,11 @@
   </div>
 </div>
 <div id="menu" class="overlay hidden">
+  <div class="hand-bg" aria-hidden="true">
+    <img class="hand-img hand-base" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-r" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-c" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+  </div>
   <h1 class="logo"><img class="logo-img logo-small" src="assets/rhema-fight-logo.svg" alt="RHEMA FIGHT" width="1964" height="1099"></h1>
   <div class="pick-hint" id="rosterHint">Clique em um lutador e escolha a skin — a CPU escolhe outro lutador</div>
   <div class="roster-footer">
@@ -787,6 +824,11 @@
   </div>
 </div>
 <div id="skinScreen" class="overlay hidden">
+  <div class="hand-bg" aria-hidden="true">
+    <img class="hand-img hand-base" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-r" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-c" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+  </div>
   <div class="screen-title" id="skinTitle">ESCOLHA A SKIN</div>
   <div class="subtitle" id="skinSubtitle">VICTOR</div>
   <div class="pick-hint">Cada skin tem poder e especial próprios — clique para lutar com ela</div>
@@ -796,6 +838,11 @@
   </div>
 </div>
 <div id="mapScreen" class="overlay hidden">
+  <div class="hand-bg" aria-hidden="true">
+    <img class="hand-img hand-base" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-r" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-c" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+  </div>
   <img class="logo-img logo-small" src="assets/rhema-fight-logo.svg" alt="RHEMA FIGHT" width="1964" height="1099">
   <div class="screen-title">ESCOLHA O MAPA</div>
   <div class="subtitle" id="mapSubtitle">ONDE A LUTA VAI ACONTECER?</div>
