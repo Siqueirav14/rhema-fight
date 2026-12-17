@@ -756,6 +756,19 @@
     font-size:clamp(12px,2.6vw,17px);color:#fff;background:rgba(120,12,8,.88);border:2px solid #ff5348;
     border-radius:999px;padding:5px 16px;text-shadow:0 1px 3px #000}
   #arenaWarning.show{display:block;animation:arenaWarn .55s infinite alternate}
+  /* indicadores de adversário fora da câmera (a câmera do Arena acompanha
+     o jogador de perto): seta + nome grudados na borda da tela */
+  #arenaIndicators{position:fixed;inset:0;z-index:20;display:none;pointer-events:none;overflow:hidden}
+  .arena-ind{position:absolute;left:0;top:0;display:none;align-items:center;gap:5px;
+    transform:translate(-50%,-50%);background:rgba(8,10,22,.88);border:2px solid rgba(255,255,255,.55);
+    border-radius:999px;padding:3px 9px 3px 6px;font-size:11px;font-weight:900;letter-spacing:.04em;
+    color:#fff;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+  .arena-ind.team0{border-color:#ff8a1a}.arena-ind.team1{border-color:#3fb9f0}
+  .arena-ind .ai-arrow{display:inline-block;font-size:13px;line-height:1;color:#ffd23a;
+    text-shadow:0 1px 3px #000}
+  .arena-ind .ai-hp{width:26px;height:5px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden}
+  .arena-ind .ai-hp i{display:block;height:100%;background:#ffb03a}
+  .arena-ind.team1 .ai-hp i{background:#5fd4ff}
   @keyframes arenaWarn{from{filter:brightness(.82)}to{filter:brightness(1.25)}}
   @media (prefers-reduced-motion:reduce){#arenaWarning.show{animation:none}.mode-card{transition:none}.mode-card:hover{transform:none}}
   @media (max-width:760px){
@@ -850,6 +863,7 @@
   <div class="arena-cards" id="arenaCards"></div>
   <div id="arenaWarning" role="status" aria-live="polite"></div>
 </div>
+<div id="arenaIndicators" aria-hidden="true"></div>
 <div id="modeSelectScreen" class="overlay hidden">
   <div class="hand-bg" aria-hidden="true"><div class="hand-move">
     <img class="hand-img hand-base" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
@@ -866,7 +880,7 @@
     </button>
     <button type="button" class="mode-card arena" id="modeArena">
       <h2>MODO ARENA</h2>
-      <p>3 a 8 lutadores numa arena 4× maior, com duas plataformas flutuantes. Todos contra todos ou equipes 2×2 / 4×4, com bots. Aos 1:00 a arena encolhe até sobrar só o terreno de cima!</p>
+      <p>3 a 8 lutadores numa arena 3× maior, com dois andares bem altos: suba pelos trampolins das laterais com um super pulo! Todos contra todos ou equipes 2×2 / 4×4, com bots. Aos 1:00 a arena encolhe até sobrar só o terreno de cima!</p>
     </button>
   </div>
   <div class="back-row"><button class="btn btn-ghost" id="modeSelectBack">← VOLTAR</button></div>
@@ -1024,6 +1038,7 @@
       <div class="ctl-row"><span class="keys"><kbd>↻ DEITAR</kbd></span><span><b>Deite o celular</b> para jogar em paisagem: a tela gira e os botões se adaptam sozinhos ao novo formato</span></div>
     </div>
   </div>
+  <div class="ctl-note">★ <b>Modo Arena:</b> os andares de cima ficam a <b>6 pulos</b> de altura — pulo e pulo duplo não alcançam. Para subir, passe por cima de um <b>trampolim</b> luminoso nas laterais e aperte <b>pular</b>: o <b>super pulo</b> leva você ao andar de cima (dá para se mover no ar e ainda usar o pulo duplo). No Arena o personagem <b>vira para o lado que anda</b> e ataca/taca poder para esse lado. A câmera acompanha você de perto; adversário fora da tela aparece como <b>setinha na borda</b>.</div>
   <div class="ctl-note">★ O <b>especial</b> só funciona com a <b>barra de especial cheia</b> — ela enche ao acertar golpes e ao apanhar. Com a barra cheia, aparece “ESPECIAL PRONTO!” na tela. Cada <b>personagem e skin</b> tem poder e especial próprios. <b>Poder, especial e defesa funcionam também pulando</b>, sem interromper o avanço do pulo. Fique de olho nos avisos acima das barras: escudos, visor, metal, kimono, raízes, eletrocussão e <b>controles invertidos</b> mostram o tempo restante. O laser do Discipulador avisa antes: os <b>olhos do Victor pegam fogo por 1 segundo</b> e só então o raio indefensável sai por 4 segundos, sem empurrar nem travar quem é atingido.</div>
   <div class="back-row">
     <button class="btn btn-ghost" id="controlsBack">← VOLTAR</button>
@@ -1242,16 +1257,20 @@ var ARENA_BEAM_EDGE=7.625;       /* 6,10 × 1,25: até onde o feixe visual alcan
 var ARENA_PROJECTILE_LIMIT=9.25; /* 7,40 × 1,25 */
 var ARENA_CAR_X=8.1875;          /* 6,55 × 1,25: carro nasce no limite do mapa */
 var ARENA_TELEPORT_X=6.5;        /* 5,20 × 1,25: Nycolle reaparece do outro lado */
-/* ===== Modo Arena (local): arena 4× a largura útil do X1, com duas
-   plataformas flutuantes sólidas centradas (70% e 60% da largura).
-   Níveis a 2,1 m um do outro: o pulo duplo (pés a ~2,46 m) alcança o
-   nível de cima entrando pela lateral de fora, e a cabeça de quem está
-   embaixo (até 1,86 m) não encosta na parte de baixo da plataforma. */
-var ARENA_MODE_HALF=ARENA_HALF_WIDTH*4;          /* 28,5 · largura 57 */
-var ARENA_MODE_MID_HALF=ARENA_MODE_HALF*.70;     /* 19,95 */
-var ARENA_MODE_TOP_HALF=ARENA_MODE_HALF*.60;     /* 17,1 */
-var ARENA_MODE_LEVEL_H=2.1;
+/* ===== Modo Arena (local): arena 3× a largura útil do X1 (25% menor
+   que a primeira versão, de 4×), com duas plataformas flutuantes
+   sólidas centradas (70% e 60% da largura). Cada andar fica 6 pulos
+   acima do de baixo (1 pulo ≈ 1,08 m → ~6,5 m entre andares): pulo e
+   pulo duplo normais NÃO alcançam o andar seguinte. O acesso é pelos
+   trampolins nas laterais: passar por cima do trampolim e apertar
+   pular dá um SUPER PULO (ápice ~7,9 m) que alcança e pousa na
+   plataforma de cima, com o pulo duplo ainda disponível no ar. */
+var ARENA_MODE_HALF=ARENA_HALF_WIDTH*3;          /* 21,375 · largura 42,75 */
+var ARENA_MODE_MID_HALF=ARENA_MODE_HALF*.70;     /* 14,9625 */
+var ARENA_MODE_TOP_HALF=ARENA_MODE_HALF*.60;     /* 12,825 */
+var ARENA_MODE_LEVEL_H=6.5;                     /* 6 pulos entre andares */
 var ARENA_MODE_PLAT_THICK=.26;
+var ARENA_MODE_SUPER_JUMP_V=14.6;               /* ápice v²/2g ≈ 7,9 m */
 var ARENA_MODE_TIME=120;                        /* partida de 2:00 */
 var ARENA_MODE_SHRINK_AT=60;                    /* encolhe a partir de 1:00 */
 var ARENA_MODE_SHRINK_END=30;                   /* só o topo aos 0:30 */
@@ -1621,6 +1640,7 @@ var SFX={
   roots:function(){noiseBurst(.52,300,.18,"lowpass");tone(80,160,.5,"triangle",.1);},
   metal:function(){tone(700,1400,.27,"square",.045);noiseBurst(.26,2800,.09,"bandpass");},
   doubleJump:function(fire){if(!sfxGate("djump",90))return;tone(420,980,.19,"sine",.1);noiseBurst(.2,fire?700:3200,.09,fire?"lowpass":"highpass");},
+  superJump:function(){if(!sfxGate("sjump",120))return;tone(160,1150,.42,"sine",.14);tone(320,1700,.36,"triangle",.07,.03);noiseBurst(.34,900,.1,"bandpass");},
   ko:function(){tone(300,40,.85,"sawtooth",.19);noiseBurst(.65,250,.25,"lowpass");tone(98,49,.7,"sine",.2,.05);},
   roundEnd:function(){tone(659,659,.22,"triangle",.12);tone(494,494,.34,"triangle",.11,.2);},
   victory:function(){
@@ -1988,6 +2008,35 @@ function opponentOf(f){
   return f===F[0]?F[1]:F[0];
 }
 function arenaBoundsHalf(){return arena.active?ARENA_MODE_HALF:ARENA_HALF_WIDTH;}
+/* trampolins do Arena: um de cada lado no chão (fora da projeção da
+   plataforma do meio) e um de cada lado sobre a plataforma do meio
+   (fora da projeção da de cima). Passar por cima e apertar pular dá o
+   super pulo para o andar de cima; sem apertar, não faz nada. */
+function arenaTrampolins(){
+  var groundX=ARENA_MODE_MID_HALF+1.75;   /* 16,71 · fora do meio (14,96) */
+  var midX=(ARENA_MODE_TOP_HALF+ARENA_MODE_MID_HALF)/2;  /* 13,89 */
+  return [
+    {x:-groundX,y:0,level:0,r:1.2},
+    {x:groundX,y:0,level:0,r:1.2},
+    {x:-midX,y:ARENA_MODE_LEVEL_H,level:1,r:.95},
+    {x:midX,y:ARENA_MODE_LEVEL_H,level:1,r:.95}
+  ];
+}
+/* trampolim sob os pés do lutador (só vale no chão daquele andar e
+   enquanto a plataforma dele ainda não encolheu para dentro do pad) */
+function arenaTrampolinAt(f){
+  if(!arena.active||isAirborne(f))return null;
+  var pads=arenaTrampolins();
+  for(var i=0;i<pads.length;i++){
+    var p=pads[i];
+    if(Math.abs(fighterGroundY(f)-p.y)>.1)continue;
+    if(Math.abs(f.x-p.x)>p.r)continue;
+    if(arenaPlatformHalf(p.level)<Math.abs(p.x)-p.r*.2)continue;
+    p.index=i;
+    return p;
+  }
+  return null;
+}
 
 /* --- cenário do Arena: chão largo + plataformas flutuantes sólidas --- */
 var arenaGroup=new THREE.Group();arenaGroup.visible=false;scene.add(arenaGroup);
@@ -2046,9 +2095,51 @@ var ARENA_PLAT_LOOK={
   [-1,1].forEach(function(sd){
     var m=new THREE.MeshBasicMaterial({color:0xff3324,transparent:true,opacity:0,
       side:THREE.DoubleSide,depthWrite:false});
-    var wall=new THREE.Mesh(new THREE.PlaneGeometry(4.6,8.6),m);
-    wall.rotation.y=Math.PI/2;wall.position.set(sd*ARENA_MODE_HALF,3.4,0);
+    var wall=new THREE.Mesh(new THREE.PlaneGeometry(4.6,17),m);
+    wall.rotation.y=Math.PI/2;wall.position.set(sd*ARENA_MODE_HALF,7.6,0);
     arenaGroup.add(wall);arenaDangerWalls.push(wall);arenaDangerMats.push(m);
+  });
+})();
+/* --- trampolins: pad luminoso + setas subindo + feixe até o andar de cima --- */
+var arenaPadMeshes=[];
+(function buildArenaTrampolins(){
+  arenaTrampolins().forEach(function(pad,i){
+    var g=new THREE.Group();
+    g.position.set(pad.x,pad.y,0);
+    arenaGroup.add(g);
+    var inner=new THREE.Group();g.add(inner);
+    var baseMat=new THREE.MeshStandardMaterial({color:0x232842,roughness:.5,metalness:.25,transparent:true});
+    var topMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xffb03a,emissiveIntensity:1.9,roughness:.35,transparent:true});
+    var ringMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xff7a1a,emissiveIntensity:2.2,roughness:.35,transparent:true});
+    var base=new THREE.Mesh(new THREE.CylinderGeometry(pad.r,pad.r*1.1,.2,28),baseMat);
+    base.position.y=.1;base.receiveShadow=true;inner.add(base);
+    var top=new THREE.Mesh(new THREE.CylinderGeometry(pad.r*.84,pad.r*.84,.09,28),topMat);
+    top.position.y=.22;inner.add(top);
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(pad.r*.96,.05,10,40),ringMat);
+    ring.rotation.x=Math.PI/2;ring.position.y=.2;inner.add(ring);
+    /* setas flutuando para cima: "pule aqui para subir" */
+    var chevrons=[];
+    for(var c=0;c<3;c++){
+      var chevMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xff7a1a,
+        emissiveIntensity:2.0,roughness:.35,transparent:true,opacity:.95-c*.22});
+      var chev=new THREE.Mesh(new THREE.ConeGeometry(.36,.46,4),chevMat);
+      chev.rotation.y=Math.PI/4;chev.scale.z=.42;
+      chev.position.y=.85+c*.66;
+      chev.userData.baseY=chev.position.y;
+      chev.userData.mat=chevMat;chev.userData.baseOpacity=.95-c*.22;
+      g.add(chev);chevrons.push(chev);
+    }
+    /* feixe de luz suave marcando o caminho do super pulo */
+    var beamMat=new THREE.MeshBasicMaterial({color:0xffb03a,transparent:true,opacity:.06,
+      blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
+    var beam=new THREE.Mesh(
+      new THREE.CylinderGeometry(pad.r*.58,pad.r*.85,ARENA_MODE_LEVEL_H-.4,20,1,true),beamMat);
+    beam.position.y=ARENA_MODE_LEVEL_H/2;g.add(beam);
+    g.userData={def:pad,index:i,inner:inner,chevrons:chevrons,ring:ring,
+      topMat:topMat,ringMat:ringMat,beamMat:beamMat,
+      mats:[{m:baseMat,o:1},{m:topMat,o:1},{m:ringMat,o:1}],
+      squashAt:-9,phase:i*1.7};
+    arenaPadMeshes.push(g);
   });
 })();
 function arenaApplyPlatLook(){
@@ -2061,23 +2152,30 @@ function arenaApplyPlatLook(){
     g.userData.edgeMat.emissive.set(look.edge);
     g.userData.coreMat.emissive.set(look.core);
   });
+  arenaPadMeshes.forEach(function(g){
+    g.userData.topMat.emissive.set(look.edge);
+    g.userData.ringMat.emissive.set(look.core);
+    g.userData.beamMat.color.set(look.edge);
+    g.userData.chevrons.forEach(function(chev){chev.userData.mat.emissive.set(look.core);});
+  });
 }
-/* alarga o cenário do mapa para a arena 4× (e restaura para o X1) */
+/* alarga/levanta o cenário do mapa para a arena 3× com andares altos
+   (e restaura para o X1) */
 function arenaApplySceneScale(on){
   MAP_IDS.forEach(function(id){
     var g=mapGroups[id];
-    g.scale.set(on?2.7:1,on?1.18:1,1);
-    g.position.z=on?-5:0;
+    g.scale.set(on?2.05:1,on?1.65:1,1);
+    g.position.z=on?-6:0;
     g.position.y=on?-0.55:0;
   });
   var look=MAP_LOOK[currentMapId];
-  scene.fog.near=look.fogNear*(on?4.2:1);
-  scene.fog.far=look.fogFar*(on?4.2:1);
-  fireLight.position.x=look.leftPos[0]*(on?3:1);
-  iceLight.position.x=look.rightPos[0]*(on?3:1);
-  moonLight.shadow.camera.left=on?-32:-11.25;
-  moonLight.shadow.camera.right=on?32:11.25;
-  moonLight.shadow.camera.top=on?14:9;
+  scene.fog.near=look.fogNear*(on?3.2:1);
+  scene.fog.far=look.fogFar*(on?3.2:1);
+  fireLight.position.x=look.leftPos[0]*(on?2.3:1);
+  iceLight.position.x=look.rightPos[0]*(on?2.3:1);
+  moonLight.shadow.camera.left=on?-25:-11.25;
+  moonLight.shadow.camera.right=on?25:11.25;
+  moonLight.shadow.camera.top=on?21:9;
   moonLight.shadow.camera.far=on?60:32;
   moonLight.shadow.camera.updateProjectionMatrix();
   hemiLight.intensity=on?1.4:1.05;
@@ -2099,6 +2197,27 @@ function arenaUpdatePlatformVisuals(){
       g.userData.core.rotation.y=elapsed*1.6+i;
       g.userData.core.position.y=plats[i].y-ARENA_MODE_PLAT_THICK-.62+Math.sin(elapsed*2+i*2)*.05;
     }
+  });
+  /* trampolins: pulsam, somem junto com o andar no encolhimento e
+     amassam com mola quando alguém usa o super pulo */
+  arenaPadMeshes.forEach(function(g){
+    var pad=g.userData.def;
+    var fade=clamp(1-Math.max(0,arena.shrink-.82)/.18,0,1);
+    var supported=arenaPlatformHalf(pad.level)>=Math.abs(pad.x)-pad.r*.2;
+    g.visible=fade>0&&supported;
+    if(!g.visible)return;
+    g.userData.mats.forEach(function(e){e.m.opacity=e.o*fade;});
+    g.userData.beamMat.opacity=(.05+Math.abs(Math.sin(elapsed*2.2+g.userData.phase))*.03)*fade;
+    g.userData.chevrons.forEach(function(chev,c){
+      chev.position.y=chev.userData.baseY+
+        Math.sin(elapsed*3.4+g.userData.phase+c*.95)*.1;
+      chev.userData.mat.opacity=chev.userData.baseOpacity*fade;
+    });
+    var ringPulse=1+Math.sin(elapsed*3.4+g.userData.phase)*.045;
+    g.userData.ring.scale.set(ringPulse,ringPulse,1);
+    var sq=elapsed-g.userData.squashAt;
+    g.userData.inner.scale.y=sq<.6?
+      1-.5*Math.exp(-sq*7)*Math.cos(sq*24):1;
   });
   var danger=arena.shrink>0&&arena.shrink<1;
   arenaDangerWalls.forEach(function(wall,i){
@@ -4459,11 +4578,11 @@ function makeFighter(charKey){
     visorT:0,glassesOffT:0,shieldT:0,shieldCD:0,reflectT:0,invertT:0,
     electricT:0,electricContactArmed:true,phoenixT:0,phoenixContactArmed:true,phoenixFallArmed:false,
     kimonoT:0,rootedT:0,metalArmsT:0,metalArmsCD:0,metalBodyT:0,
-    doubleJumpUsed:false,doubleJumpT:0,
+    doubleJumpUsed:false,doubleJumpT:0,superJumpT:0,
     aiT:0,aiMove:0,aiBlock:0,aiDoubleJump:false,flashT:0,side:"L",pose:null,mats:null,
     /* Modo Arena: chão atual (plataforma), equipe, humano/bot e alvo da IA */
     groundY:0,team:0,human:0,botLevel:1,eliminated:false,fallDeath:false,
-    aiTarget:null,aiRetargetT:0,navSide:1,navJumpCD:0,arenaIndex:0};
+    aiTarget:null,aiRetargetT:0,navSide:1,navJumpCD:0,navSuperT:0,navTargetLevel:1,arenaIndex:0};
 }
 /* Troca personagem/skin de um lutador: reconstrói o modelo 3D com a roupa da
    skin. Vale para qualquer personagem, inclusive espelho dos dois lados. */
@@ -4560,8 +4679,8 @@ function resetFighterState(f){
   f.visorT=0;f.glassesOffT=0;f.shieldT=0;f.shieldCD=0;f.reflectT=0;f.invertT=0;
   f.electricT=0;f.electricContactArmed=true;f.phoenixT=0;f.phoenixContactArmed=true;f.phoenixFallArmed=false;
   f.kimonoT=0;f.rootedT=0;f.metalArmsT=0;f.metalArmsCD=0;f.metalBodyT=0;
-  f.doubleJumpUsed=false;f.doubleJumpT=0;f.aiDoubleJump=false;f.flashT=0;
-  f.aiT=0;f.aiMove=0;f.aiBlock=0;f.aiTarget=null;f.aiRetargetT=0;f.navJumpCD=0;
+  f.doubleJumpUsed=false;f.doubleJumpT=0;f.superJumpT=0;f.aiDoubleJump=false;f.flashT=0;
+  f.aiT=0;f.aiMove=0;f.aiBlock=0;f.aiTarget=null;f.aiRetargetT=0;f.navJumpCD=0;f.navSuperT=0;
   f.model.iceShell.visible=false;f.model.aura.intensity=0;
   f.model.waterChains.visible=false;f.model.waterSuspendChains.visible=false;f.model.laser.visible=false;
   f.model.shieldGroup.visible=false;f.model.electricGroup.visible=false;
@@ -5694,7 +5813,10 @@ function updateAction(f,dt){
       }else{
         f.x=f.x<0?ARENA_TELEPORT_X:-ARENA_TELEPORT_X;f.y=0;f.groundY=0;f.vx=0;f.vy=0;
       }
-      f.facing=opp.x>=f.x?1:-1;f.doubleJumpUsed=false;
+      /* Arena: reaparece virada para o centro (a direção é do movimento,
+         não do adversário); X1: encara o rival, como sempre */
+      f.facing=arena.active?(f.x<=0?1:-1):(opp.x>=f.x?1:-1);
+      f.doubleJumpUsed=false;
       f.kimonoT=6;
       burst(f.x,f.y+f.char.cfg.height*.55,.3,44,0xffd0e4,2.8,.6,.8,1);
       dmgNumber(f.x,f.y+f.char.cfg.height+.25,"VELOCIDADE ×2!","#ffd0e4");
@@ -6092,7 +6214,7 @@ function arenaRefreshGround(f){
   f.groundY=support;
   if(f.y<support)f.y=support;
 }
-function arenaPlatformSideCollision(f,prevX){
+function arenaPlatformSideCollision(f,prevX,prevY){
   if(!arena.active)return;
   var plats=arenaPlatforms(),r=.30;
   for(var i=1;i<plats.length;i++){
@@ -6101,6 +6223,9 @@ function arenaPlatformSideCollision(f,prevX){
     var platY=plats[i].y;
     if(Math.abs(f.x)>=half+r)continue;
     if(f.y>=platY-.04)continue;                    /* pés acima do topo: pode entrar */
+    /* vinha de cima caindo sobre a plataforma: é pouso, não entrada
+       pela lateral (sem isto, queda rápida teleportava p/ a beirada) */
+    if(prevY!==undefined&&prevY>=platY-.04)continue;
     if(f.y+f.char.cfg.height<=platY-ARENA_MODE_PLAT_THICK+.02)continue; /* embaixo, sem encostar */
     var wasOutside=Math.abs(prevX)>=half+r-.02;
     var feetInSlab=f.y>platY-ARENA_MODE_PLAT_THICK-.12;
@@ -6112,6 +6237,10 @@ function arenaPlatformSideCollision(f,prevX){
 }
 function arenaPlatformHeadCollision(f,prevY){
   if(!arena.active||f.vy<=0)return;
+  /* subindo no super pulo do trampolim: a cabeça não bate na parte de
+     baixo da plataforma de cima — quem barra é a lateral, e o lutador
+     desliza pela beirada até os pés passarem do topo e pousar nela */
+  if(f.superJumpT>0)return;
   var plats=arenaPlatforms(),h=f.char.cfg.height;
   for(var i=1;i<plats.length;i++){
     var half=arenaPlatformHalf(i);
@@ -6143,6 +6272,7 @@ function updateFighter(f,opp,intent,dt){
   tickStatuses(f,dt);
   updateLaser(f,opp,dt);
   if(f.doubleJumpT>0)f.doubleJumpT-=dt;
+  if(f.superJumpT>0)f.superJumpT-=dt;
   if(f.ko){
     f.koT+=dt;
     if(arena.active&&f.fallDeath&&f.y>-7){f.vy-=GRAVITY*dt;f.y+=f.vy*dt;}
@@ -6185,6 +6315,21 @@ function updateFighter(f,opp,intent,dt){
   /* defesa pode ser ativada/mantida no ar: não zera vx nem para a gravidade
      (a integração abaixo roda igual) e, ao pousar segurando, segue no chão */
   f.blocking=!!intent.block&&!busy&&f.phoenixT<=0;
+  /* Arena: a direção é a do movimento — andou para um lado, o corpo
+     vira para esse lado e soco/chute/poder/especial saem para lá, sem
+     virar sozinho para o adversário. Bot segue a mesma regra andando,
+     mas ao atacar vira para o lado do alvo. (X1 mantém o de sempre:
+     encarar o oponente ao pousar, no fim desta função.) */
+  if(arena.active&&gameState==="fight"&&f.phoenixT<=0&&!busy){
+    var wantsAttack=intent.punch||intent.kick||intent.power||intent.special;
+    if(!f.human&&wantsAttack&&opp&&opp!==f&&Math.abs(opp.x-f.x)>.05)
+      f.facing=opp.x>f.x?1:-1;
+    else if(intent.move!==0&&!f.blocking)
+      f.facing=intent.move>0?1:-1;
+  }else if(arena.active&&gameState==="fight"&&intent.move!==0&&
+      (f.action==="laser"||f.action==="carCast")&&f.stun<=0){
+    f.facing=intent.move>0?1:-1;   /* andando com o laser, o feixe vira junto */
+  }
   if(!busy&&gameState==="fight"&&f.phoenixT<=0){
     if(intent.punch)tryAction(f,"punch");
     else if(intent.kick)tryAction(f,"kick");
@@ -6214,9 +6359,24 @@ function updateFighter(f,opp,intent,dt){
     spawnDoubleJumpEffect(f);
     SFX.doubleJump(f.char.element==="fire"||f.char.element==="explosion");
   }else if(canMove&&intent.jump&&!airborne&&f.phoenixT<=0){
-    f.vy=JUMP_VELOCITY;f.y=fighterGroundY(f)+0.02;airborne=true;f.doubleJumpUsed=false;
-    SFX.jump();
-    f.vx=intent.move*f.char.speed*MOVE_SPEED_FACTOR*speedMul*.82;
+    var pad=arenaTrampolinAt(f);
+    if(pad){
+      /* SUPER PULO do trampolim: altura para alcançar e pousar no andar
+         de cima (6,5 m), combinável com o movimento lateral e com o
+         pulo duplo no ar. Passar pelo pad sem apertar pular não faz nada. */
+      f.vy=ARENA_MODE_SUPER_JUMP_V;f.y=fighterGroundY(f)+0.02;airborne=true;f.doubleJumpUsed=false;
+      f.superJumpT=1.4;
+      f.vx=intent.move*f.char.speed*MOVE_SPEED_FACTOR*speedMul*1.05;
+      var padMesh=arenaPadMeshes[pad.index];
+      if(padMesh)padMesh.userData.squashAt=elapsed;
+      burst(f.x,f.y+.15,.25,26,0xffd23a,2.4,.55,.9,2);
+      spawnDoubleJumpEffect(f);
+      SFX.superJump();
+    }else{
+      f.vy=JUMP_VELOCITY;f.y=fighterGroundY(f)+0.02;airborne=true;f.doubleJumpUsed=false;
+      SFX.jump();
+      f.vx=intent.move*f.char.speed*MOVE_SPEED_FACTOR*speedMul*.82;
+    }
   }else if(canMove&&!airborne){
     if(intent.move!==0){
       f.vx=intent.move*f.char.speed*MOVE_SPEED_FACTOR*speedMul;
@@ -6243,14 +6403,14 @@ function updateFighter(f,opp,intent,dt){
     f.x=clamp(f.x+f.vx*dt,-bound,bound);
     if(airborne)f.moving=f.vx>0?1:-1;
   }
-  arenaPlatformSideCollision(f,prevX);
+  arenaPlatformSideCollision(f,prevX,f.y);
   arenaRefreshGround(f);
   airborne=isAirborne(f);
   if(airborne||f.vy>0){
     var fallVy=f.vy,prevY=f.y;
     f.vy-=GRAVITY*dt;f.y+=f.vy*dt;
     arenaPlatformHeadCollision(f,prevY);
-    arenaPlatformSideCollision(f,prevX);
+    arenaPlatformSideCollision(f,prevX,prevY);
     /* fênix caindo sobre o adversário: impacto ao cruzar a altura da cabeça,
        antes de a separação de corpos empurrá-la para o lado */
     if(f.phoenixT>0&&f.phoenixFallArmed&&gameState==="fight"&&f.vy<0&&opp&&opp!==f&&
@@ -6278,9 +6438,10 @@ function updateFighter(f,opp,intent,dt){
       }else if(f.phoenixT>0)f.phoenixFallArmed=false;
     }
   }
-  /* encarar o oponente: no ar mantém a direção do salto (cross-up);
-     ao pousar do outro lado, vira para encarar o rival */
-  if(gameState!=="roundEnd"&&gameState!=="matchEnd"&&isGrounded(f)&&opp&&opp!==f)
+  /* X1: encarar o oponente — no ar mantém a direção do salto (cross-up);
+     ao pousar do outro lado, vira para encarar o rival. No Arena NÃO:
+     a direção é a do último movimento (ver acima). */
+  if(!arena.active&&gameState!=="roundEnd"&&gameState!=="matchEnd"&&isGrounded(f)&&opp&&opp!==f)
     f.facing=opp.x>=f.x?1:-1;   /* inclusive com laser: cruzou/aterrou do outro lado, o feixe vira junto */
 }
 
@@ -7055,11 +7216,17 @@ function arenaEnsureFighters(){
 }
 function arenaSpawnPositions(){
   var n=arena.participants.length;
-  var levelPattern=[0,1,2,0,0,2,1,0];
+  /* 8 pontos de nascimento espalhados pelos 3 andares (dentro de cada
+     plataforma); com menos lutadores, escolhe pontos bem distribuídos */
+  var base=[
+    {x:-18,level:0},{x:-10.5,level:1},{x:-6,level:2},{x:-2.5,level:0},
+    {x:2.5,level:0},{x:6,level:2},{x:10.5,level:1},{x:18,level:0}
+  ];
   var slots=[];
-  for(var i=0;i<n;i++){
-    var x=n===1?0:-24+48*(i/(n-1));
-    slots.push({x:x,level:levelPattern[i%levelPattern.length]});
+  if(n===3)slots=[base[1],base[4],base[6]];
+  else for(var i=0;i<n;i++){
+    var idx=n===1?3:Math.round(i*(base.length-1)/(n-1));
+    slots.push(base[idx]);
   }
   if(arenaIsTeams()){
     /* equipes começam em metades opostas, níveis espelhados */
@@ -7127,7 +7294,7 @@ function arenaUpdateHUD(){
   }
   var warn=$("arenaWarning"),warnText="";
   if(gameState==="fight"&&roundTimer<=ARENA_MODE_SHRINK_AT+5&&roundTimer>ARENA_MODE_SHRINK_AT)
-    warnText="⚠ A ARENA VAI ENCOLHER — SUBA PARA O TERRENO DE CIMA!";
+    warnText="⚠ A ARENA VAI ENCOLHER — SUBA PELOS TRAMPOLINS PARA O TERRENO DE CIMA!";
   else if(gameState==="fight"&&arena.shrink>0&&arena.shrink<1)
     warnText="⚠ A ARENA ESTÁ ENCOLHENDO — FIQUE NO TERRENO DE CIMA!";
   else if(gameState==="fight"&&arena.shrink>=1)
@@ -7150,7 +7317,7 @@ function arenaUpdateHUD(){
   });
 }
 function arenaResetRound(){
-  arena.shrink=0;arena.safeHalf=ARENA_MODE_HALF;
+  arena.shrink=0;arena.safeHalf=ARENA_MODE_HALF;arena.camSnap=true;
   arena.shrinkWarned=false;arena.shrinkAnnounced=false;arena.shrinkDone=false;
   arena.roundEndPending=false;
   roundTimer=ARENA_MODE_TIME;
@@ -7198,13 +7365,14 @@ function arenaStartMatch(keepResolvedMap){
   camX=0;
   arenaResetRound();
   if(viewportW<viewportH)
-    showRotateHint("Dica: deite o celular para enxergar a arena inteira do Modo Arena.");
+    showRotateHint("Dica: deite o celular para enxergar melhor o Modo Arena.");
   updateMusic();
   arenaBeginIntro();
 }
 function arenaCleanup(){
   if(!arena.active&&!arenaGroup.visible){
     $("arenaHud").style.display="none";
+    $("arenaIndicators").style.display="none";
     return;
   }
   arena.active=false;
@@ -7212,6 +7380,7 @@ function arenaCleanup(){
   AF.forEach(function(f){f.model.root.visible=false;});
   F.forEach(function(f){f.model.root.visible=true;});
   $("arenaHud").style.display="none";
+  $("arenaIndicators").style.display="none";
   clearProjectiles();
   arenaApplySceneScale(false);
   setMap(currentMapId);
@@ -7393,41 +7562,50 @@ function arenaBotIntent(f,dt){
   var desired=shrinkSoon?2:targetLevel;
   if(f.navJumpCD>0)f.navJumpCD-=dt;
   var plats=arenaPlatforms();
+  /* voo do super pulo: avançar para dentro até pousar no andar de cima;
+     se for cair fora da beirada, o pulo duplo salva */
+  if(f.navSuperT>0){
+    f.navSuperT-=dt;
+    if(isAirborne(f)){
+      var tp=plats[clamp(f.navTargetLevel||1,1,2)];
+      it.move=-(f.navSide||1);
+      if(!f.doubleJumpUsed&&f.vy<-.5&&f.y<tp.y-.25&&Math.abs(f.x)>tp.half-.2)
+        it.jump=true;
+      return it;
+    }
+    f.navSuperT=0;   /* pousou */
+  }
   if(desired>level){
-    /* subir: ir para fora da plataforma de cima, pular e pulo duplo para dentro */
+    /* subir: ir até o trampolim mais perto deste andar e apertar pular
+       andando para dentro — o super pulo pousa na plataforma de cima */
     var nextLevel=level+1;
     var platHalf=plats[nextLevel].half,platY=plats[nextLevel].y;
-    var side=f.navSide||1;
     if(isGrounded(f)){
-      if(Math.abs(f.x)<platHalf+.35){
-        /* embaixo da plataforma: sair para a lateral mais perto */
-        side=f.x>=0?1:-1;
-        if(f.botLevel===0&&Math.random()<dt*.25)side=-side;
-        f.navSide=side;
-        it.move=side;
+      var pads=arenaTrampolins().filter(function(p){return p.level===level;});
+      var pad=pads[0];
+      pads.forEach(function(p){
+        if(Math.abs(p.x-f.x)<Math.abs(pad.x-f.x))pad=p;
+      });
+      if(f.botLevel===0&&Math.random()<dt*.12)
+        pad=pads[Math.random()<.5?0:1];   /* fácil às vezes vai no longe */
+      var side=Math.sign(pad.x)||1;
+      f.navSide=side;
+      if(Math.abs(f.x-pad.x)>.32){
+        it.move=Math.sign(pad.x-f.x);
         return it;
       }
-      side=Math.sign(f.x)||1;f.navSide=side;
-      var staging=side*(platHalf+1.05);
-      if(Math.abs(f.x-staging)>.38){
-        it.move=Math.sign(staging-f.x);
-        return it;
-      }
-      /* no ponto de subida: pular para dentro já mirando o pulo duplo */
+      /* sobre o trampolim: super pulo para dentro */
       it.move=-side;
       if(f.navJumpCD<=0){
-        it.jump=true;f.aiDoubleJump=true;
+        it.jump=true;f.aiDoubleJump=false;
+        f.navSuperT=1.8;f.navTargetLevel=nextLevel;
         f.navJumpCD=[.85,.5,.3][f.botLevel];
       }
       return it;
     }
-    /* no ar subindo: avançar para dentro e dar o pulo duplo na hora certa */
-    it.move=-side;
-    if(!f.doubleJumpUsed&&f.y<platY-.12){
-      var jumpAt=[1.1,1.7,2.3][f.botLevel];
-      if(f.vy<jumpAt&&Math.abs(f.x)>platHalf-.55)it.jump=true;
-    }
-    if(f.y>=platY-.05&&Math.abs(f.x)<platHalf)it.move=-side;
+    /* no ar sem super pulo (pulo de combate/empurrão): se já está na
+       altura do andar de cima, entra; senão cai para fora e tenta de novo */
+    it.move=f.y>platY-.5?-(Math.sign(f.x)||1):(Math.sign(f.x)||f.navSide||1);
     return it;
   }
   if(desired<level&&isGrounded(f)&&level>0){
@@ -7471,30 +7649,116 @@ function arenaStep(dt){
   arenaCheckRoundEnd(false);
   arenaUpdateHUD();
 }
+/* foco da câmera do Arena: o(s) humano(s) vivo(s); se caírem, quem
+   restou lutando. Com 2 humanos, o enquadramento abre para os dois. */
+function arenaCameraFocus(){
+  var fighters=arenaFighters();
+  var humans=fighters.filter(function(f){return f.human&&!f.ko&&f.hp>0;});
+  var pts=humans.length?humans:arenaAliveFighters();
+  if(!pts.length)pts=fighters.slice(0,1);
+  var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  pts.forEach(function(f){
+    /* antecipa a subida do super pulo para não cortar o lutador no topo */
+    var cy=f.y+f.char.cfg.height*.55+clamp((f.vy||0)*.1,-.5,1.25);
+    if(f.x<minX)minX=f.x;if(f.x>maxX)maxX=f.x;
+    if(cy<minY)minY=cy;if(cy>maxY)maxY=cy;
+  });
+  return {cx:(minX+maxX)/2,cy:(minY+maxY)/2,
+    spanX:maxX-minX,spanY:maxY-minY};
+}
 function arenaCamera(rawDt){
-  var ease=arena.shrink*arena.shrink*(3-2*arena.shrink);
-  var halfW=lerp(ARENA_MODE_HALF+1.3,ARENA_MODE_TOP_HALF+1.3,ease);
-  var topY=ARENA_MODE_LEVEL_H*2;
   var aspect=viewportW/viewportH;
   var vTan=Math.tan(camera.fov*Math.PI/360);
-  var targetZ=(halfW/(vTan*aspect))*1.03+2.2;
-  var visH=2*targetZ*vTan;
-  /* chão a ~72% da altura no início; no fim, terreno de cima a ~60%.
-     Os cards ficam no topo, acima do alcance de qualquer pulo. */
-  var groundFrac=aspect<1?0.68:0.72;
-  var lookStart=(groundFrac-0.5)*visH;
-  var lookEnd=topY+0.10*visH;
-  var lookY=lerp(lookStart,lookEnd,ease);
-  camX=lerp(camX,0,1-Math.exp(-4.5*rawDt));
-  camZ=lerp(camZ,targetZ,1-Math.exp(-2.6*rawDt));
-  if(typeof arena.camY!=="number")arena.camY=lookY+2.4;
-  arena.camY=lerp(arena.camY,lookY+2.4,1-Math.exp(-2.6*rawDt));
-  if(typeof arena.lookY!=="number")arena.lookY=lookY;
-  arena.lookY=lerp(arena.lookY,lookY,1-Math.exp(-2.6*rawDt));
+  var focus=arenaCameraFocus();
+  /* zoom bem mais próximo que o da arena inteira: ~15 m de largura
+     visível seguindo o jogador entre os andares (abre só o necessário
+     para enquadrar o 2º humano, quando houver) */
+  var halfW=Math.max(7.6,focus.spanX/2+3.4);
+  var visH=Math.max(8.6,focus.spanY+5.6);
+  var targetZ=Math.max(halfW/(vTan*aspect),visH/(2*vTan));
+  targetZ=Math.min(targetZ,(8.6/(2*vTan))*2.6);
+  var maxCamX=Math.max(0,ARENA_MODE_HALF+1-halfW*.75);
+  var targetX=clamp(focus.cx,-maxCamX,maxCamX);
+  var targetLookY=Math.max(1.35,focus.cy+.35);
+  /* encolhimento: a câmera abandona o acompanhamento e termina com
+     zoom só no terreno de cima, como antes */
+  var blendT=clamp((arena.shrink-.15)/.85,0,1);
+  var blend=blendT*blendT*(3-2*blendT);
+  if(blend>0){
+    var topHalfW=ARENA_MODE_TOP_HALF+1.3;
+    var topZ=(topHalfW/(vTan*aspect))*1.03+2.2;
+    var topLookY=ARENA_MODE_LEVEL_H*2+0.10*(2*topZ*vTan);
+    targetX=lerp(targetX,0,blend);
+    targetLookY=lerp(targetLookY,topLookY,blend);
+    targetZ=lerp(targetZ,topZ,blend);
+  }
+  if(arena.camSnap||typeof arena.camY!=="number"||typeof arena.lookY!=="number"){
+    camX=targetX;camZ=targetZ;
+    arena.lookY=targetLookY;arena.camY=targetLookY+2.2;
+    arena.camSnap=false;
+  }else{
+    camX=lerp(camX,targetX,1-Math.exp(-4.5*rawDt));
+    camZ=lerp(camZ,targetZ,1-Math.exp(-2.8*rawDt));
+    var yRate=targetLookY>arena.lookY?5.2:3.4;   /* sobe rápido no super pulo */
+    arena.lookY=lerp(arena.lookY,targetLookY,1-Math.exp(-yRate*rawDt));
+    arena.camY=lerp(arena.camY,targetLookY+2.2,1-Math.exp(-yRate*rawDt));
+  }
   shake=Math.max(0,shake-rawDt*.9);
   var shX=(Math.random()-.5)*shake,shY=(Math.random()-.5)*shake;
   camera.position.set(camX+shX,arena.camY+shY,camZ);
-  camera.lookAt(camX*.92+shX,arena.lookY+shY,0);
+  camera.lookAt(camX*.97+shX,arena.lookY+shY,0);
+  arenaUpdateIndicators();
+}
+/* indicadores nas bordas: adversário vivo fora da câmera vira uma
+   setinha com nome e HP apontando para onde ele está */
+var arenaIndEls=null,arenaProjV=null;
+function arenaEnsureIndicators(){
+  if(arenaIndEls)return arenaIndEls;
+  var wrap=$("arenaIndicators");wrap.innerHTML="";
+  arenaIndEls=[];
+  for(var i=0;i<8;i++){
+    var el=document.createElement("div");el.className="arena-ind";
+    el.innerHTML='<span class="ai-arrow">➤</span><span class="ai-name"></span>'+
+      '<span class="ai-hp"><i></i></span>';
+    wrap.appendChild(el);
+    arenaIndEls.push({root:el,arrow:el.querySelector(".ai-arrow"),
+      name:el.querySelector(".ai-name"),hp:el.querySelector(".ai-hp i")});
+  }
+  return arenaIndEls;
+}
+function arenaUpdateIndicators(){
+  var wrap=$("arenaIndicators");
+  if(!arena.active){wrap.style.display="none";return;}
+  wrap.style.display="block";
+  var els=arenaEnsureIndicators();
+  var fighters=arenaFighters();
+  var humans=fighters.filter(function(f){return f.human&&!f.ko&&f.hp>0;});
+  var ref=humans[0]||null;
+  camera.updateMatrixWorld();
+  if(!arenaProjV)arenaProjV=new THREE.Vector3();
+  var hudBottom=$("arenaHud").getBoundingClientRect().bottom;
+  var topMin=hudBottom+26,bottomMax=viewportH-64;
+  var leftMin=56,rightMax=viewportW-56;
+  fighters.forEach(function(f,i){
+    var el=els[i];if(!el)return;
+    var show=!f.ko&&f.hp>0&&(!ref||(f!==ref&&arenaCanDamage(ref,f)));
+    if(!show){el.root.style.display="none";return;}
+    arenaProjV.set(f.x,f.y+f.char.cfg.height*.75,0).project(camera);
+    var sx=(arenaProjV.x*.5+.5)*viewportW;
+    var sy=(-arenaProjV.y*.5+.5)*viewportH;
+    var onScreen=arenaProjV.z<1&&sx>leftMin-34&&sx<rightMax+34&&
+      sy>topMin-16&&sy<bottomMax+34;
+    if(onScreen){el.root.style.display="none";return;}
+    var ang=Math.atan2(sy-viewportH/2,sx-viewportW/2);
+    el.root.style.display="flex";
+    el.root.style.left=clamp(sx,leftMin,rightMax)+"px";
+    el.root.style.top=clamp(sy,topMin,bottomMax)+"px";
+    el.root.className="arena-ind"+(arenaIsTeams()?" team"+f.team:"");
+    el.arrow.style.transform="rotate("+ang+"rad)";
+    el.name.textContent=arenaShortName(f.char.name);
+    el.hp.style.width=clamp(f.hp/MAX_HP*100,0,100)+"%";
+  });
+  for(var j=fighters.length;j<els.length;j++)els[j].root.style.display="none";
 }
 
 /* ================= FLUXO DA PARTIDA ================= */
@@ -9494,6 +9758,11 @@ window.RHEMA_FIGHT_DEBUG={
   arenaEliminate:arenaEliminate,arenaCheckRoundEnd:arenaCheckRoundEnd,
   arenaFinishRoundEnd:arenaFinishRoundEnd,arenaBotIntent:arenaBotIntent,
   arenaPlatforms:arenaPlatforms,arenaPlatformHalf:arenaPlatformHalf,
+  arenaTrampolins:arenaTrampolins,arenaTrampolinAt:arenaTrampolinAt,
+  ARENA_MODE_HALF:ARENA_MODE_HALF,ARENA_MODE_MID_HALF:ARENA_MODE_MID_HALF,
+  ARENA_MODE_TOP_HALF:ARENA_MODE_TOP_HALF,ARENA_MODE_LEVEL_H:ARENA_MODE_LEVEL_H,
+  ARENA_MODE_SUPER_JUMP_V:ARENA_MODE_SUPER_JUMP_V,
+  arenaCamera:arenaCamera,arenaUpdateIndicators:arenaUpdateIndicators,
   arenaCleanup:arenaCleanup,openArenaConfig:openArenaConfig,
   arenaConfig:function(cfg){Object.assign(arena,cfg||{});return arena;},
   arenaState:function(){return {active:arena.active,format:arena.format,
