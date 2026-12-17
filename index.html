@@ -677,14 +677,13 @@
   .ao-lobby-pick h3{font-size:12px;letter-spacing:.16em;font-weight:900;opacity:.92;margin:14px 0 8px;text-align:left}
   @media (orientation:landscape) and (max-height:560px){.arena-lobby-card .ao-bot-face{height:min(17vh,76px);font-size:24px}.ao-nick-input{min-height:46px;font-size:17px;padding:9px}}
   .mode-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(760px,96vw);margin-top:18px}
-  .mode-card{cursor:pointer;font-family:inherit;color:#fff;text-align:left;background:#0a0c1a;border:2px solid rgba(255,255,255,.35);
-    border-radius:16px;padding:22px 20px;box-shadow:0 18px 44px rgba(0,0,0,.6);transition:transform .14s,filter .14s,box-shadow .14s}
+  .mode-card{cursor:pointer;font-family:inherit;color:#fff;text-align:center;background:#0a0c1a;border:2px solid rgba(255,255,255,.35);
+    border-radius:16px;padding:34px 20px;box-shadow:0 18px 44px rgba(0,0,0,.6);transition:transform .14s,filter .14s,box-shadow .14s}
   .mode-card:hover,.mode-card:focus-visible{transform:translateY(-4px);filter:brightness(1.12);outline:none}
   .mode-card:focus-visible{outline:3px solid #fff;outline-offset:3px}
   .mode-card.x1{border-color:rgba(255,122,26,.9)} .mode-card.arena{border-color:rgba(95,212,255,.9)}
   .mode-card h2{font-size:clamp(26px,5vw,38px);font-weight:900;font-style:italic;letter-spacing:.06em;line-height:1}
   .mode-card.x1 h2{color:var(--fire2)} .mode-card.arena h2{color:var(--ice2)}
-  .mode-card p{margin-top:10px;font-size:14px;font-weight:700;line-height:1.55;opacity:.94}
   .arena-panel{width:min(980px,97vw);background:rgba(10,12,26,.94);border:1.5px solid rgba(255,255,255,.3);
     border-radius:16px;padding:18px;box-shadow:0 18px 44px rgba(0,0,0,.55);margin-top:14px}
   .arena-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
@@ -764,7 +763,7 @@
      mesma fileira do pause/som (celular: abaixo dos cards; computador:
      canto inferior direito), longe dos botões de luta. Lupa com "+" =
      aproximar no personagem; lupa com "−" e botão claro = zoom ativo,
-     tocar volta para o mapa inteiro. */
+     tocar cicla pelas 4 opções (começa no ZOOM 2x). */
   #arenaZoomBtn{display:none;width:auto;height:42px;border-radius:999px;padding:0 13px;
     align-items:center;gap:6px;font-size:11px;font-weight:900;letter-spacing:.12em;
     touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -836,7 +835,7 @@
     .arena-lobby-card .alb-body{padding:5px 6px 7px}
     .arena-lobby-card h3{font-size:12.5px}.arena-lobby-card p{font-size:9.5px}
     .mode-choice{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
-    .mode-card{padding:14px 16px}.mode-card p{font-size:12.5px;margin-top:7px}
+    .mode-card{padding:20px 16px}
     .arena-cards{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:4px}
     .arena-card .ac-head{padding:3px 5px 2px}.arena-card .ac-photo{width:27px;height:27px}
     .arena-card .ac-bars{padding:0 5px 5px}.arena-card .ac-bar{height:10px}
@@ -902,11 +901,9 @@
   <div class="mode-choice">
     <button type="button" class="mode-card x1" id="modeX1">
       <h2>MODO X1</h2>
-      <p id="modeX1Desc">O duelo clássico: você contra a CPU ou 2 jogadores no mesmo teclado, melhor de 3 rounds na arena de sempre.</p>
     </button>
     <button type="button" class="mode-card arena" id="modeArena">
       <h2>MODO ARENA</h2>
-      <p id="modeArenaDesc">3 a 8 lutadores numa arena 3× maior, com dois andares bem altos: suba pelos trampolins das laterais com um super pulo! Todos contra todos ou equipes 2×2 / 4×4, com bots. Aos 1:00 a arena encolhe até sobrar só o terreno de cima!</p>
     </button>
   </div>
   <div class="back-row"><button class="btn btn-ghost" id="modeSelectBack">← VOLTAR</button></div>
@@ -1132,7 +1129,7 @@
       <div class="ctl-row"><span class="keys"><kbd>G</kbd></span><span>Chute forte</span></div>
       <div class="ctl-row"><span class="keys"><kbd>H</kbd></span><span>Poder comum do personagem e da skin escolhidos</span></div>
       <div class="ctl-row"><span class="keys"><kbd>J</kbd></span><span>Especial do personagem e da skin escolhidos (com a barra cheia)</span></div>
-      <div class="ctl-row"><span class="keys"><kbd>C</kbd></span><span><b>Modo Arena:</b> ciclar a câmera em 4 opções — <b>mapa inteiro → zoom 1x</b> (distância do X1) <b>→ 2x → 3x</b> seguindo o personagem — e voltar ao mapa inteiro</span></div>
+      <div class="ctl-row"><span class="keys"><kbd>C</kbd></span><span><b>Modo Arena:</b> a câmera já começa no <b>zoom 2x</b> seguindo o personagem; aperte para ciclar pelas 4 opções — <b>2x → 3x → mapa inteiro → zoom 1x</b> (distância do X1) <b>→ 2x</b></span></div>
       <div class="ctl-row"><span class="keys"><kbd>P</kbd></span><span>Pausar / continuar</span></div>
     </div>
     <div class="ctl-panel ice">
@@ -1156,11 +1153,11 @@
       <div class="ctl-row"><span class="keys"><kbd>CHUTE</kbd></span><span>Chute forte (lado direito, botão de cima)</span></div>
       <div class="ctl-row"><span class="keys"><kbd>DEFESA</kbd></span><span>Defender (segure o botão, lado direito; funciona também no ar, sem travar o pulo)</span></div>
       <div class="ctl-row"><span class="keys"><kbd>PULO ×2</kbd></span><span>Pular — toque de novo no ar para o <b>pulo duplo</b> (lado direito, botão de baixo)</span></div>
-      <div class="ctl-row"><span class="keys"><kbd>ZOOM</kbd></span><span><b>Modo Arena:</b> botão de lupa abaixo dos cards do topo — cicla <b>MAPA → ZOOM 1x → 2x → 3x</b> seguindo o personagem e volta ao mapa inteiro; o botão mostra a opção atual</span></div>
+      <div class="ctl-row"><span class="keys"><kbd>ZOOM</kbd></span><span><b>Modo Arena:</b> botão de lupa abaixo dos cards do topo — a câmera já começa no <b>ZOOM 2x</b> seguindo o personagem e o botão cicla <b>2x → 3x → MAPA → ZOOM 1x → 2x</b>; o botão mostra a opção atual</span></div>
       <div class="ctl-row"><span class="keys"><kbd>↻ DEITAR</kbd></span><span><b>Deite o celular</b> para jogar em paisagem: a tela gira e os botões se adaptam sozinhos ao novo formato</span></div>
     </div>
   </div>
-  <div class="ctl-note">★ <b>Modo Arena:</b> os andares de cima ficam a <b>6 pulos</b> de altura — pulo e pulo duplo não alcançam. Para subir, passe por cima de um <b>trampolim</b> luminoso nas laterais e aperte <b>pular</b>: o <b>super pulo</b> leva você ao andar de cima (dá para se mover no ar e ainda usar o pulo duplo). No Arena o personagem <b>vira para o lado que anda</b> e ataca/taca poder para esse lado. A câmera começa pegando o <b>mapa inteiro</b>; aperte <b>C</b> no teclado ou o botão de lupa na tela para ciclar <b>MAPA → ZOOM 1x</b> (mesma distância do X1) <b>→ ZOOM 2x → ZOOM 3x</b> seguindo você entre os andares — o botão mostra a opção atual e adversário fora da tela aparece como <b>setinha na borda</b>. Apertando de novo depois do 3x, volta ao mapa inteiro.</div>
+  <div class="ctl-note">★ <b>Modo Arena:</b> os andares de cima ficam a <b>6 pulos</b> de altura — pulo e pulo duplo não alcançam. Para subir, passe por cima de um <b>trampolim</b> luminoso nas laterais e aperte <b>pular</b>: o <b>super pulo</b> leva você ao andar de cima (dá para se mover no ar e ainda usar o pulo duplo). No Arena o personagem <b>vira para o lado que anda</b> e ataca/taca poder para esse lado. A câmera já começa no <b>ZOOM 2x</b> seguindo você entre os andares; aperte <b>C</b> no teclado ou o botão de lupa na tela para ciclar <b>ZOOM 2x → ZOOM 3x → MAPA</b> (mapa inteiro) <b>→ ZOOM 1x</b> (mesma distância do X1) <b>→ ZOOM 2x</b> — o botão mostra a opção atual e adversário fora da tela aparece como <b>setinha na borda</b>.</div>
   <div class="ctl-note">★ O <b>especial</b> só funciona com a <b>barra de especial cheia</b> — ela enche ao acertar golpes e ao apanhar. Com a barra cheia, aparece “ESPECIAL PRONTO!” na tela. Cada <b>personagem e skin</b> tem poder e especial próprios. <b>Poder, especial e defesa funcionam também pulando</b>, sem interromper o avanço do pulo. Fique de olho nos avisos acima das barras: escudos, visor, metal, kimono, raízes, eletrocussão e <b>controles invertidos</b> mostram o tempo restante. O laser do Discipulador avisa antes: os <b>olhos do Victor pegam fogo por 1 segundo</b> e só então o raio indefensável sai por 4 segundos, sem empurrar nem travar quem é atingido.</div>
   <div class="back-row">
     <button class="btn btn-ghost" id="controlsBack">← VOLTAR</button>
@@ -1319,7 +1316,7 @@
   <span class="np-text"><span class="np-title" id="nowPlayingTitle"></span><br><span class="np-artist" id="nowPlayingArtist"></span></span>
 </div>
 <div id="topbtns">
-  <button class="iconbtn" id="arenaZoomBtn" type="button" aria-pressed="false" aria-label="Zoom da câmera no personagem" title="Zoom da câmera: mapa inteiro → X1 → 2x → 3x (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 21 21"/><path d="M7.8 10.5h5.4"/><path class="z-vert" d="M10.5 7.8v5.4"/></svg><span id="arenaZoomLabel">MAPA</span></button>
+  <button class="iconbtn zoom-on" id="arenaZoomBtn" type="button" aria-pressed="true" aria-label="Câmera: zoom 2x seguindo o personagem. Toque para ir para zoom 3x" title="Zoom da câmera: mapa inteiro → X1 → 2x → 3x (tecla C) · atual: ZOOM 2x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 21 21"/><path d="M7.8 10.5h5.4"/><path class="z-vert" d="M10.5 7.8v5.4"/></svg><span id="arenaZoomLabel">ZOOM 2x</span></button>
   <button class="iconbtn" id="pauseBtn" aria-label="Pausar">❚❚</button>
   <button class="iconbtn audio-icon" id="muteBtn2" type="button" aria-pressed="false" aria-label="Desligar o som" title="Som ligado — toque para desligar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="waves" d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button>
 </div>
@@ -1984,7 +1981,7 @@ var mapGroups={};
 MAP_IDS.forEach(function(id){mapGroups[id]=new THREE.Group();mapGroups[id].name="map-"+id;scene.add(mapGroups[id]);});
 /* referências animadas de cada cenário (preenchidas na construção) */
 var plazaAnim={walkers:[],picnics:[],bench:[],clouds:[],trees:[],water:null,waterTop:null};
-var churchAnim={drummer:null,guitarist:null,bassist:null,keyboardist:null,beams:[],strips:[],led:null,ledSide:[],congregation:[]};
+var churchAnim={drummer:null,guitarist:null,bassist:null,keyboardist:null,beams:[],strips:[],led:null,ledSide:[],congregation:[],arenaHiddenParts:[]};
 var antarcticaAnim={eskimos:[],shine:[],flags:[]};
 var amazonAnim={swingers:[],crosser:null,jaguar:null,snake:null,vines:[],lakeShine:null,butterflies:[]};
 var goiasAnim={drops:[],falls:[],smoke:[],bubbles:[],flows:[],lakeGlow:null};
@@ -2043,6 +2040,8 @@ function setMap(id){
   if(locked)id=locked;
   currentMapId=id;
   MAP_IDS.forEach(function(mid){mapGroups[mid].visible=(mid===id);});
+  if(typeof arenaSyncChurchRoof==="function"&&typeof arenaGroup!=="undefined")
+    arenaSyncChurchRoof(arenaGroup.visible);
   var look=MAP_LOOK[id];
   scene.background.set(look.bg);
   scene.fog.color.set(look.fog);scene.fog.near=look.fogNear;scene.fog.far=look.fogFar;
@@ -2068,7 +2067,7 @@ var arena={
   active:false,format:"ffa",total:8,humans:1,human2Team:"same",botLevel:1,
   bestOf:3,friendlyFire:false,mapChoice:"arena",resolvedMap:"arena",
   picks:[null,null],participants:[],scores:[0,0],shrink:0,safeHalf:ARENA_MODE_HALF,
-  zoom:0,   /* câmera: 0=mapa inteiro (padrão), 1=distância do X1, 2=dobro, 3=triplo */
+  zoom:2,   /* câmera: 0=mapa inteiro, 1=distância do X1, 2=dobro (padrão inicial), 3=triplo */
   shrinkWarned:false,shrinkAnnounced:false,shrinkDone:false,roundEndPending:false,
   winnerLabel:"",winnerTeam:-1,lastRoundLabel:"",startedAt:0,
   online:false,onlineRole:"",endInfo:null   /* Arena online: papel neste aparelho e fim p/ snapshot */
@@ -2217,6 +2216,7 @@ var ARENA_PLAT_LOOK={
     /* faixa central do piso na cor do tema (tapete do palco, trilha…) */
     var runner=new THREE.Mesh(new THREE.BoxGeometry(w*.96,.02,d*.34),trimMat);
     runner.position.set(0,plat.y+.008,0);runner.receiveShadow=true;g.add(runner);
+    g.userData.runner=runner;g.userData.underParts=[];
     /* faixa luminosa na frente e nas laterais: marca a beirada sólida */
     var front=new THREE.Mesh(new THREE.BoxGeometry(w,.09,.06),edgeMat);
     front.position.set(0,plat.y-.10,d/2+.02);g.add(front);
@@ -2233,21 +2233,21 @@ var ARENA_PLAT_LOOK={
       var under=new THREE.Mesh(
         new THREE.ExtrudeGeometry(trap,{depth:d*.78,bevelEnabled:false}),underMat);
       under.position.set(0,plat.y-ARENA_MODE_PLAT_THICK,-d*.39);
-      under.castShadow=false;g.add(under);
+      under.castShadow=false;g.add(under);g.userData.underParts.push(under);
       /* luzes penduradas na frente de baixo (show do PALCO, lanternas
          dos outros temas): a parte inferior fica viva e legível */
       var lampGeo=new THREE.SphereGeometry(.11,10,8);
       for(var lx=-plat.half*.82;lx<=plat.half*.82;lx+=2.75){
         var lamp=new THREE.Mesh(lampGeo,coreMat);
         lamp.position.set(lx,plat.y-ARENA_MODE_PLAT_THICK-.34,d*.30);
-        g.add(lamp);
+        g.add(lamp);g.userData.underParts.push(lamp);
         var stem=new THREE.Mesh(new THREE.BoxGeometry(.035,.22,.035),trimMat);
         stem.position.set(lx,plat.y-ARENA_MODE_PLAT_THICK-.16,d*.30);
-        g.add(stem);
+        g.add(stem);g.userData.underParts.push(stem);
       }
       var core=new THREE.Mesh(new THREE.OctahedronGeometry(.34),coreMat);
       core.position.y=plat.y-ARENA_MODE_PLAT_THICK-.55;core.scale.y=1.5;g.add(core);
-      g.userData.core=core;
+      g.userData.core=core;g.userData.underParts.push(core);
     }
     g.userData.mats=[topMat,sideMat,trimMat,edgeMat,coreMat,underMat];
     g.userData.trimMat=trimMat;
@@ -2307,9 +2307,116 @@ var arenaPadMeshes=[];
     arenaPadMeshes.push(g);
   });
 })();
+
+/* --- PALCO no Arena: o terceiro andar fica ACIMA do teto e o teto é a
+   superfície da luta. A plataforma de cima (60%) vira a laje do telhado:
+   atrás dela o telhado continua até a parede do fundo (com platibanda,
+   claraboias e ar-condicionado, tudo atrás do plano da luta), a frente
+   ganha a fachada/borda do prédio abaixo dos pés dos lutadores e o
+   interior (palco, banda, telão) fica abaixo, sem o teto original
+   atravessando ninguém. Só aparece no Arena com o mapa PALCO. --- */
+var arenaChurchRoof=new THREE.Group();arenaChurchRoof.visible=false;arenaGroup.add(arenaChurchRoof);
+(function buildArenaChurchRoof(){
+  var topY=ARENA_MODE_LEVEL_H*2,half=ARENA_MODE_TOP_HALF;
+  function roofMat(color,emissiveInt){
+    return new THREE.MeshStandardMaterial({color:color,emissive:color,
+      emissiveIntensity:emissiveInt===undefined?.30:emissiveInt,roughness:.72,metalness:.05});
+  }
+  function glowMat(color,intensity){
+    return new THREE.MeshStandardMaterial({color:0x14101f,emissive:color,
+      emissiveIntensity:intensity||1.8,roughness:.4});
+  }
+  var deckMat=roofMat(0x7d8499,.30),seamMat=roofMat(0x454b63,.30),
+      wallMat=roofMat(0x352457,.34),fasciaMat=roofMat(0x4a2f73,.38),
+      darkMat=roofMat(0x241a38,.34),cyanMat=glowMat(0x22d3ee,2.0),
+      pinkMat=glowMat(0xff2e88,1.9),goldMat=glowMat(0xffc23a,1.7),
+      glassMat=glowMat(0x7dd8f0,1.15),acMat=roofMat(0x9aa3b5,.26);
+  function box(w,h,d,mat,x,y,z){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=true;
+    arenaChurchRoof.add(m);return m;
+  }
+  /* laje do telhado atrás da plataforma de cima, até a parede do fundo:
+     topo em topY-.02, encostando na superfície onde os lutadores pisam */
+  box(half*2,.28,12.6,deckMat,0,topY-.16,-8.2);
+  for(var sx=-half+1.6;sx<half-.8;sx+=3.2)
+    box(.07,.03,12.2,seamMat,sx,topY+.005,-8.2);          /* juntas da laje */
+  [-4,-7,-10,-13].forEach(function(z){
+    box(half*2-.4,.03,.07,seamMat,0,topY+.005,z);
+  });
+  /* platibanda: fundo e laterais atrás do plano da luta */
+  box(half*2+.56,.58,.28,fasciaMat,0,topY+.27,-14.42);
+  box(half*2+.56,.07,.34,cyanMat,0,topY+.59,-14.42);
+  [-1,1].forEach(function(sd){
+    box(.28,.58,12.6,fasciaMat,sd*(half+.14),topY+.27,-8.2);
+    box(.34,.07,12.6,cyanMat,sd*(half+.14),topY+.59,-8.2);
+    /* paredes laterais do prédio ligando o telhado ao andar do meio */
+    box(.26,5.5,12.6,wallMat,sd*(half+.04),topY-3.35,-8.2);
+    box(.06,.09,10.5,cyanMat,sd*(half-.12),topY-1.8,-8.2);
+    /* borda lateral do telhado na altura da plataforma (abaixo dos pés) */
+    box(.18,.68,3.95,fasciaMat,sd*(half+.07),topY-.48,0);
+  });
+  /* claraboias e ar-condicionado sobre o telhado, atrás dos lutadores */
+  [-6.2,6.2].forEach(function(x){
+    box(3.4,.22,1.7,darkMat,x,topY+.09,-4.6);
+    box(3.05,.10,1.35,glassMat,x,topY+.22,-4.6);
+  });
+  [-9,9].forEach(function(x){
+    box(2.2,.8,1.6,acMat,x,topY+.38,-10.8);
+    box(1.8,.34,.06,darkMat,x,topY+.38,-9.97);
+    var vent=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.18,18),darkMat);
+    vent.position.set(x,topY+.87,-10.8);vent.castShadow=false;arenaChurchRoof.add(vent);
+  });
+  /* fachada/borda frontal do telhado: abaixo da superfície da luta */
+  box(half*2,.68,.20,fasciaMat,0,topY-.48,2.03);
+  box(half*2,.09,.06,cyanMat,0,topY-.22,2.15);
+  box(half*2,.07,.06,pinkMat,0,topY-.72,2.15);
+  /* faixa do prédio logo abaixo do telhado, atrás do plano da luta,
+     com a cruz luminosa no centro e pilares nos cantos até o meio */
+  box(half*2,1.35,.28,wallMat,0,topY-1.45,-2.08);
+  box(half*2,.08,.06,cyanMat,0,topY-.95,-1.92);
+  box(half*2,.08,.06,pinkMat,0,topY-1.95,-1.92);
+  box(.16,.85,.06,goldMat,0,topY-1.45,-1.90);
+  box(.55,.16,.06,goldMat,0,topY-1.32,-1.90);
+  box(half*2,.38,.40,darkMat,0,topY-.58,-1.95);
+  /* parede superior do prédio atrás do andar do meio, com janelas
+     acesas: fecha o vão entre o telão/banda (embaixo) e o telhado,
+     sempre atrás do plano da luta (z=-2,1) */
+  box(half*2,3.45,.28,wallMat,0,topY-3.85,-2.12);
+  for(var mx=-half+1.6;mx<half-.8;mx+=3.2)
+    box(.12,3.45,.06,darkMat,mx,topY-3.85,-1.96);
+  box(half*2,.09,.06,cyanMat,0,topY-5.45,-1.96);
+  [-10.5,-7,-3.5,0,3.5,7,10.5].forEach(function(x,wi){
+    [topY-3.0,topY-4.45].forEach(function(y,row){
+      box(2.35,1.08,.05,darkMat,x,y,-1.97);
+      box(2.15,.88,.05,(wi+row)%3===0?pinkMat:glassMat,x,y,-1.94);
+    });
+  });
+  [-1,1].forEach(function(sd){
+    box(.5,5.9,.4,wallMat,sd*(half-.57),ARENA_MODE_LEVEL_H+2.95,-1.95);
+    box(.72,.3,.55,fasciaMat,sd*(half-.57),topY-.75,-1.95);
+  });
+})();
+/* mostra/esconde o telhado do PALCO e as partes do interior que só
+   existem no X1 (teto, vigas e paredes laterais originais) */
+function arenaSyncChurchRoof(on){
+  var churchArena=!!on&&currentMapId==="church";
+  if(typeof arenaChurchRoof!=="undefined"&&arenaChurchRoof)
+    arenaChurchRoof.visible=churchArena;
+  if(typeof churchAnim!=="undefined"&&churchAnim&&churchAnim.arenaHiddenParts)
+    churchAnim.arenaHiddenParts.forEach(function(m){m.visible=!churchArena;});
+}
 function arenaApplyPlatLook(){
   var look=ARENA_PLAT_LOOK[currentMapId]||ARENA_PLAT_LOOK.arena;
-  arenaPlatMeshes.forEach(function(g){
+  arenaPlatMeshes.forEach(function(g,i){
+    /* PALCO: a plataforma de cima é a laje do telhado — superfície
+       cinza-azulada legível, sem a parte de baixo flutuante nem tapete */
+    var roofTop=currentMapId==="church"&&i===2;
+    if(roofTop)look={top:0x8f96a8,side:0x4a2f73,trim:0x2e2440,
+      under:0x5b4a7a,edge:0x22d3ee,core:0xff2e88};
+    else look=ARENA_PLAT_LOOK[currentMapId]||ARENA_PLAT_LOOK.arena;
+    if(g.userData.underParts)g.userData.underParts.forEach(function(m){m.visible=!roofTop;});
+    if(g.userData.runner)g.userData.runner.visible=!roofTop;
     g.userData.topMat.color.set(look.top);g.userData.topMat.emissive.set(look.top);
     g.userData.sideMat.color.set(look.side);g.userData.sideMat.emissive.set(look.side);
     g.userData.trimMat.color.set(look.trim);g.userData.trimMat.emissive.set(look.trim);
@@ -2332,9 +2439,18 @@ function arenaApplyPlatLook(){
 function arenaApplySceneScale(on){
   MAP_IDS.forEach(function(id){
     var g=mapGroups[id];
-    g.scale.set(on?2.05:1,on?1.65:1,1);
-    g.position.z=on?-6:0;
-    g.position.y=on?-0.55:0;
+    if(on&&id==="church"){
+      /* PALCO no Arena: o prédio inteiro fica ABAIXO do terceiro andar —
+         o topo das paredes (11,4) encosta exatamente no nível do
+         telhado/plataforma de cima (13), e o teto original some (ver
+         arenaSyncChurchRoof), então nada atravessa os personagens */
+      g.scale.set(1.35,ARENA_MODE_LEVEL_H*2/11.4,1);
+      g.position.z=-6;g.position.y=0;
+    }else{
+      g.scale.set(on?2.05:1,on?1.65:1,1);
+      g.position.z=on?-6:0;
+      g.position.y=on?-0.55:0;
+    }
   });
   var look=MAP_LOOK[currentMapId];
   scene.fog.near=look.fogNear*(on?3.2:1);
@@ -2350,6 +2466,7 @@ function arenaApplySceneScale(on){
   moonLight.intensity=on?2.9:2.35;
   rimLight.intensity=on?1.0:.55;
   arenaGroup.visible=!!on;
+  arenaSyncChurchRoof(on);
   if(on)arenaApplyPlatLook();
 }
 function arenaUpdatePlatformVisuals(){
@@ -2858,8 +2975,12 @@ function makeBgPerson(parent,x,y,z,scale,shirt,pants,pose,seed){
   bgBox(G,34,12,.4,0x171126,0,5.4,-8.7);
   var wallL=bgBox(G,.4,12,20,0x1d1530,-11.5,5.4,-1);wallL.rotation.y=.12;
   var wallR=bgBox(G,.4,12,20,0x1d1530,11.5,5.4,-1);wallR.rotation.y=-.12;
-  bgBox(G,34,.4,22,0x120c20,0,8.6,-2);
-  for(var bi=0;bi<5;bi++)bgBox(G,24,.28,.5,0x241a38,0,8.15,2.5-bi*2.6);
+  /* no Arena estas partes somem: o teto vira a plataforma de cima e as
+     paredes laterais ficariam no caminho dos lutadores */
+  churchAnim.arenaHiddenParts.push(wallL,wallR);
+  churchAnim.arenaHiddenParts.push(bgBox(G,34,.4,22,0x120c20,0,8.6,-2));
+  for(var bi=0;bi<5;bi++)
+    churchAnim.arenaHiddenParts.push(bgBox(G,24,.28,.5,0x241a38,0,8.15,2.5-bi*2.6));
   [-9.8,-8.6,8.6,9.8].forEach(function(x,i){
     bgBox(G,.85,5.6,.14,i%2?0x2b1f45:0x33255a,x,3.4,-8.42);
   });
@@ -7331,12 +7452,6 @@ function openModeSelect(context){
   modeSelectContext=context==="online"?"online":"local";
   mode="cpu";humanSide=0;
   $("modeSelectTitle").textContent=modeSelectContext==="online"?"JOGAR ONLINE":"JOGAR LOCAL";
-  $("modeX1Desc").textContent=modeSelectContext==="online"?
-    "O duelo clássico online: 1 contra 1 por código de sala, melhor de 3 rounds na arena de sempre.":
-    "O duelo clássico: você contra a CPU ou 2 jogadores no mesmo teclado, melhor de 3 rounds na arena de sempre.";
-  $("modeArenaDesc").textContent=modeSelectContext==="online"?
-    "Até 8 jogadores online por código de sala (com bots para completar), nickname nos cards e no lobby, arena 3× maior com dois andares e trampolins. Todos contra todos ou equipes 2×2 / 4×4 — aos 1:00 a arena encolhe até sobrar só o terreno de cima!":
-    "3 a 8 lutadores numa arena 3× maior, com dois andares bem altos: suba pelos trampolins das laterais com um super pulo! Todos contra todos ou equipes 2×2 / 4×4, com bots. Aos 1:00 a arena encolhe até sobrar só o terreno de cima!";
   showOnly("modeSelectScreen");
   $("modeSelectScreen").scrollTop=0;
   updateMusic();
@@ -7555,7 +7670,7 @@ function arenaUpdateHUD(){
 }
 function arenaResetRound(){
   arena.shrink=0;arena.safeHalf=ARENA_MODE_HALF;arena.camSnap=true;
-  arena.zoom=0;arenaRefreshZoomBtn();   /* todo round começa no mapa inteiro */
+  arena.zoom=2;arenaRefreshZoomBtn();   /* todo round começa no ZOOM 2x */
   arena.shrinkWarned=false;arena.shrinkAnnounced=false;arena.shrinkDone=false;
   arena.roundEndPending=false;
   roundTimer=ARENA_MODE_TIME;
@@ -7981,7 +8096,7 @@ function arenaCamera(rawDt){
     targetX=clamp(focus.cx,-maxCamX,maxCamX);
     targetLookY=Math.max(1.35,focus.cy+.35);
   }else{
-    /* padrão: câmera pegando o mapa inteiro */
+    /* opção MAPA: câmera pegando o mapa inteiro */
     targetX=whole.x;targetZ=whole.z;targetLookY=whole.lookY;
   }
   /* encolhimento: a câmera abandona o acompanhamento e termina com
@@ -10118,7 +10233,7 @@ function aoApplySnapshot(dt){
   if(!!curr.paused!==paused)setPaused(!!curr.paused);
   if(round!==ao.lastRound||(prevGs!=="intro"&&gameState==="intro")){
     ao.lastRound=round;
-    arena.zoom=0;arenaRefreshZoomBtn();arena.camSnap=true;
+    arena.zoom=2;arenaRefreshZoomBtn();arena.camSnap=true;   /* convidado: round novo também começa no ZOOM 2x */
     arenaBuildCards();
   }
   (curr.F||[]).forEach(function(s,i){
