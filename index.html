@@ -662,8 +662,20 @@
   }
 
   /* ===== Modo Arena (local): seleção, configuração, lobby e HUD ===== */
-  #modeSelectScreen,#arenaConfigScreen,#arenaLobbyScreen{background:#000;justify-content:flex-start}
-  #modeSelectScreen>*:not(.hand-bg),#arenaConfigScreen>*:not(.hand-bg),#arenaLobbyScreen>*:not(.hand-bg){position:relative;z-index:1}
+  #modeSelectScreen,#arenaConfigScreen,#arenaLobbyScreen,#arenaOnlineScreen,#arenaOnlineLobbyScreen{background:#000;justify-content:flex-start}
+  #modeSelectScreen>*:not(.hand-bg),#arenaConfigScreen>*:not(.hand-bg),#arenaLobbyScreen>*:not(.hand-bg),#arenaOnlineScreen>*:not(.hand-bg),#arenaOnlineLobbyScreen>*:not(.hand-bg){position:relative;z-index:1}
+  .ao-nick-input{width:100%;font-family:inherit;font-size:20px;font-weight:900;letter-spacing:.08em;text-align:center;color:#fff;background:rgba(5,6,14,.85);border:2px solid rgba(95,212,255,.75);border-radius:12px;padding:12px 10px;min-height:54px;user-select:text;-webkit-user-select:text}
+  .ao-nick-input::placeholder{color:rgba(255,255,255,.38);font-size:15px;letter-spacing:.14em}
+  .ao-nick-input.err{border-color:#ff5348;box-shadow:0 0 0 2px rgba(255,83,72,.45)}
+  .ao-hint{text-align:center;font-size:12.5px;font-weight:700;line-height:1.5;opacity:.9;margin-top:8px}
+  .ao-ready-tag{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.1em;background:rgba(255,217,138,.22);color:#ffd98a}
+  .ao-ready-tag.ok{background:rgba(46,160,67,.85);color:#eaffef}
+  .ao-you-tag{display:inline-block;margin-top:6px;margin-left:5px;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.1em;background:rgba(255,255,255,.9);color:#14162c}
+  .arena-lobby-card.ao-bot{border-style:dashed;opacity:.92}
+  .arena-lobby-card .ao-bot-face{height:118px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;font-style:italic;letter-spacing:.08em;color:rgba(255,255,255,.75);background:radial-gradient(circle at 50% 38%,rgba(95,212,255,.28),rgba(10,12,26,.2) 70%)}
+  .ao-lobby-pick{width:min(980px,97vw);margin-top:14px}
+  .ao-lobby-pick h3{font-size:12px;letter-spacing:.16em;font-weight:900;opacity:.92;margin:14px 0 8px;text-align:left}
+  @media (orientation:landscape) and (max-height:560px){.arena-lobby-card .ao-bot-face{height:min(17vh,76px);font-size:24px}.ao-nick-input{min-height:46px;font-size:17px;padding:9px}}
   .mode-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(760px,96vw);margin-top:18px}
   .mode-card{cursor:pointer;font-family:inherit;color:#fff;text-align:left;background:#0a0c1a;border:2px solid rgba(255,255,255,.35);
     border-radius:16px;padding:22px 20px;box-shadow:0 18px 44px rgba(0,0,0,.6);transition:transform .14s,filter .14s,box-shadow .14s}
@@ -885,16 +897,16 @@
     <img class="hand-img hand-c" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
   </div></div>
   <img class="logo-img logo-small" src="assets/rhema-fight-logo.svg" alt="RHEMA FIGHT" width="1964" height="1099">
-  <div class="screen-title">JOGAR LOCAL</div>
+  <div class="screen-title" id="modeSelectTitle">JOGAR LOCAL</div>
   <div class="subtitle">ESCOLHA O MODO DE JOGO</div>
   <div class="mode-choice">
     <button type="button" class="mode-card x1" id="modeX1">
       <h2>MODO X1</h2>
-      <p>O duelo clássico: você contra a CPU ou 2 jogadores no mesmo teclado, melhor de 3 rounds na arena de sempre.</p>
+      <p id="modeX1Desc">O duelo clássico: você contra a CPU ou 2 jogadores no mesmo teclado, melhor de 3 rounds na arena de sempre.</p>
     </button>
     <button type="button" class="mode-card arena" id="modeArena">
       <h2>MODO ARENA</h2>
-      <p>3 a 8 lutadores numa arena 3× maior, com dois andares bem altos: suba pelos trampolins das laterais com um super pulo! Todos contra todos ou equipes 2×2 / 4×4, com bots. Aos 1:00 a arena encolhe até sobrar só o terreno de cima!</p>
+      <p id="modeArenaDesc">3 a 8 lutadores numa arena 3× maior, com dois andares bem altos: suba pelos trampolins das laterais com um super pulo! Todos contra todos ou equipes 2×2 / 4×4, com bots. Aos 1:00 a arena encolhe até sobrar só o terreno de cima!</p>
     </button>
   </div>
   <div class="back-row"><button class="btn btn-ghost" id="modeSelectBack">← VOLTAR</button></div>
@@ -976,6 +988,100 @@
     <button class="btn btn-fire" id="arenaStartBtn">LUTAR!</button>
   </div>
 </div>
+<div id="arenaOnlineScreen" class="overlay hidden">
+  <div class="hand-bg" aria-hidden="true"><div class="hand-move">
+    <img class="hand-img hand-base" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-r" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-c" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+  </div></div>
+  <img class="logo-img logo-small" src="assets/rhema-fight-logo.svg" alt="RHEMA FIGHT" width="1964" height="1099">
+  <div class="screen-title">MODO ARENA ONLINE</div>
+  <div class="subtitle">ATÉ 8 JOGADORES POR CÓDIGO DE SALA</div>
+  <div class="online-box">
+    <h3>SEU NICKNAME (OBRIGATÓRIO)</h3>
+    <input id="aoNick" class="ao-nick-input" maxlength="14" placeholder="DIGITE SEU NICKNAME" autocomplete="nickname" autocapitalize="words" spellcheck="false" aria-label="Seu nickname">
+    <p class="ao-hint">O nickname aparece só nos cards lá em cima durante a luta e no lobby antes da partida. Ele fica salvo neste aparelho.</p>
+    <h3>SEU PERSONAGEM</h3>
+    <div class="online-char-grid" id="aoEntryChars"></div>
+    <h3>SUA SKIN</h3>
+    <div class="skin-pick" id="aoEntrySkins"></div>
+    <div class="online-actions">
+      <button class="btn btn-fire" id="aoCreate" style="margin:0">CRIAR SALA</button>
+    </div>
+    <h3>OU ENTRE NA SALA DE UM AMIGO</h3>
+    <div class="join-row">
+      <input id="aoCodeInput" maxlength="6" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código da sala do Modo Arena">
+      <button class="btn btn-online" id="aoJoin">ENTRAR</button>
+    </div>
+    <p class="online-status" id="aoEntryStatus" style="margin-top:12px">Coloque seu nickname, escolha personagem e skin (sem repetir personagem + skin com outro jogador) e crie ou entre numa sala.</p>
+  </div>
+  <div class="back-row"><button class="btn btn-ghost" id="aoEntryBack">← VOLTAR</button></div>
+</div>
+<div id="arenaOnlineLobbyScreen" class="overlay hidden">
+  <div class="hand-bg" aria-hidden="true"><div class="hand-move">
+    <img class="hand-img hand-base" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-r" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+    <img class="hand-img hand-c" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
+  </div></div>
+  <img class="logo-img logo-small" src="assets/rhema-fight-logo.svg" alt="RHEMA FIGHT" width="1964" height="1099">
+  <div class="screen-title">MODO ARENA ONLINE</div>
+  <div class="subtitle" id="aoLobbySubtitle">LOBBY DA SALA</div>
+  <h3 id="aoCodeLabel" style="font-size:13px;letter-spacing:.18em;font-weight:900;opacity:.92;text-align:center">CÓDIGO DA SALA</h3>
+  <div class="room-code" id="aoRoomCode">······</div>
+  <div class="online-actions" id="aoCopyRow" style="margin-top:2px">
+    <button class="btn btn-ghost" id="aoCopy">COPIAR CÓDIGO</button>
+  </div>
+  <div class="arena-lobby-grid" id="aoLobbyGrid"></div>
+  <div class="arena-summary" id="aoLobbySummary" style="width:min(980px,97vw)"></div>
+  <div class="arena-panel" id="aoConfigPanel">
+    <div class="arena-config-grid">
+      <div class="arena-field"><h3>FORMATO</h3>
+        <span class="seg" role="group" aria-label="Formato do Modo Arena online">
+          <button type="button" data-ao-format="ffa">TODOS CONTRA TODOS</button>
+          <button type="button" data-ao-format="2x2">EQUIPES 2×2</button>
+          <button type="button" data-ao-format="4x4">EQUIPES 4×4</button>
+        </span></div>
+      <div class="arena-field" id="aoTotalField"><h3>TOTAL DE JOGADORES</h3>
+        <span class="seg" role="group" aria-label="Total de jogadores">
+          <button type="button" data-ao-total="3">3</button><button type="button" data-ao-total="4">4</button>
+          <button type="button" data-ao-total="5">5</button><button type="button" data-ao-total="6">6</button>
+          <button type="button" data-ao-total="7">7</button><button type="button" data-ao-total="8">8</button>
+        </span></div>
+      <div class="arena-field"><h3>BOTS PARA COMPLETAR · NÍVEL</h3>
+        <span class="seg" role="group" aria-label="Nível dos bots">
+          <button type="button" data-ao-bot="0">FÁCIL</button>
+          <button type="button" data-ao-bot="1">NORMAL</button>
+          <button type="button" data-ao-bot="2">DIFÍCIL</button>
+        </span></div>
+      <div class="arena-field"><h3>ROUNDS</h3>
+        <span class="seg" role="group" aria-label="Quantidade de rounds">
+          <button type="button" data-ao-rounds="3">MELHOR DE 3</button>
+          <button type="button" data-ao-rounds="5">MELHOR DE 5</button>
+          <button type="button" data-ao-rounds="7">MELHOR DE 7</button>
+        </span></div>
+      <div class="arena-field"><h3>FOGO AMIGO</h3>
+        <span class="seg" role="group" aria-label="Fogo amigo">
+          <button type="button" data-ao-ff="0">DESLIGADO</button>
+          <button type="button" data-ao-ff="1">LIGADO</button>
+        </span></div>
+      <div class="arena-field wide"><h3>MAPA</h3>
+        <div class="arena-map-grid" id="aoMapGrid"></div></div>
+    </div>
+    <p class="ao-hint" id="aoConfigNote"></p>
+  </div>
+  <div class="ao-lobby-pick">
+    <h3>SEU PERSONAGEM</h3>
+    <div class="online-char-grid" id="aoLobbyChars"></div>
+    <h3>SUA SKIN</h3>
+    <div class="skin-pick" id="aoLobbySkins"></div>
+  </div>
+  <p class="online-status" id="aoLobbyStatus" style="margin-top:14px;width:min(980px,97vw)"></p>
+  <div class="arena-actions">
+    <button class="btn btn-ghost" id="aoLeaveBtn">SAIR DA SALA</button>
+    <button class="btn btn-online" id="aoReadyBtn" style="width:auto;margin:0">ESTOU PRONTO</button>
+    <button class="btn btn-fire hidden" id="aoStartBtn">INICIAR PARTIDA</button>
+  </div>
+</div>
 <div id="homeMenu" class="overlay">
   <div class="hand-bg" aria-hidden="true"><div class="hand-move">
     <img class="hand-img hand-base" src="assets/rhema-hand-logo.png" alt="" width="1019" height="1025">
@@ -1026,7 +1132,7 @@
       <div class="ctl-row"><span class="keys"><kbd>G</kbd></span><span>Chute forte</span></div>
       <div class="ctl-row"><span class="keys"><kbd>H</kbd></span><span>Poder comum do personagem e da skin escolhidos</span></div>
       <div class="ctl-row"><span class="keys"><kbd>J</kbd></span><span>Especial do personagem e da skin escolhidos (com a barra cheia)</span></div>
-      <div class="ctl-row"><span class="keys"><kbd>C</kbd></span><span><b>Modo Arena:</b> alternar a câmera entre o <b>mapa inteiro</b> e o <b>zoom no personagem</b> (mesma distância do X1)</span></div>
+      <div class="ctl-row"><span class="keys"><kbd>C</kbd></span><span><b>Modo Arena:</b> ciclar a câmera em 4 opções — <b>mapa inteiro → zoom 1x</b> (distância do X1) <b>→ 2x → 3x</b> seguindo o personagem — e voltar ao mapa inteiro</span></div>
       <div class="ctl-row"><span class="keys"><kbd>P</kbd></span><span>Pausar / continuar</span></div>
     </div>
     <div class="ctl-panel ice">
@@ -1050,11 +1156,11 @@
       <div class="ctl-row"><span class="keys"><kbd>CHUTE</kbd></span><span>Chute forte (lado direito, botão de cima)</span></div>
       <div class="ctl-row"><span class="keys"><kbd>DEFESA</kbd></span><span>Defender (segure o botão, lado direito; funciona também no ar, sem travar o pulo)</span></div>
       <div class="ctl-row"><span class="keys"><kbd>PULO ×2</kbd></span><span>Pular — toque de novo no ar para o <b>pulo duplo</b> (lado direito, botão de baixo)</span></div>
-      <div class="ctl-row"><span class="keys"><kbd>ZOOM</kbd></span><span><b>Modo Arena:</b> botão de lupa abaixo dos cards do topo — alterna a câmera entre o <b>mapa inteiro</b> e o <b>zoom no personagem</b> (mesma distância do X1)</span></div>
+      <div class="ctl-row"><span class="keys"><kbd>ZOOM</kbd></span><span><b>Modo Arena:</b> botão de lupa abaixo dos cards do topo — cicla <b>MAPA → ZOOM 1x → 2x → 3x</b> seguindo o personagem e volta ao mapa inteiro; o botão mostra a opção atual</span></div>
       <div class="ctl-row"><span class="keys"><kbd>↻ DEITAR</kbd></span><span><b>Deite o celular</b> para jogar em paisagem: a tela gira e os botões se adaptam sozinhos ao novo formato</span></div>
     </div>
   </div>
-  <div class="ctl-note">★ <b>Modo Arena:</b> os andares de cima ficam a <b>6 pulos</b> de altura — pulo e pulo duplo não alcançam. Para subir, passe por cima de um <b>trampolim</b> luminoso nas laterais e aperte <b>pular</b>: o <b>super pulo</b> leva você ao andar de cima (dá para se mover no ar e ainda usar o pulo duplo). No Arena o personagem <b>vira para o lado que anda</b> e ataca/taca poder para esse lado. A câmera começa pegando o <b>mapa inteiro</b>; aperte <b>C</b> no teclado ou o botão <b>ZOOM</b> na tela para aproximar no personagem, na <b>mesma distância do X1</b>, seguindo você entre os andares — adversário fora da tela aparece como <b>setinha na borda</b>. Aperte de novo para voltar ao mapa inteiro.</div>
+  <div class="ctl-note">★ <b>Modo Arena:</b> os andares de cima ficam a <b>6 pulos</b> de altura — pulo e pulo duplo não alcançam. Para subir, passe por cima de um <b>trampolim</b> luminoso nas laterais e aperte <b>pular</b>: o <b>super pulo</b> leva você ao andar de cima (dá para se mover no ar e ainda usar o pulo duplo). No Arena o personagem <b>vira para o lado que anda</b> e ataca/taca poder para esse lado. A câmera começa pegando o <b>mapa inteiro</b>; aperte <b>C</b> no teclado ou o botão de lupa na tela para ciclar <b>MAPA → ZOOM 1x</b> (mesma distância do X1) <b>→ ZOOM 2x → ZOOM 3x</b> seguindo você entre os andares — o botão mostra a opção atual e adversário fora da tela aparece como <b>setinha na borda</b>. Apertando de novo depois do 3x, volta ao mapa inteiro.</div>
   <div class="ctl-note">★ O <b>especial</b> só funciona com a <b>barra de especial cheia</b> — ela enche ao acertar golpes e ao apanhar. Com a barra cheia, aparece “ESPECIAL PRONTO!” na tela. Cada <b>personagem e skin</b> tem poder e especial próprios. <b>Poder, especial e defesa funcionam também pulando</b>, sem interromper o avanço do pulo. Fique de olho nos avisos acima das barras: escudos, visor, metal, kimono, raízes, eletrocussão e <b>controles invertidos</b> mostram o tempo restante. O laser do Discipulador avisa antes: os <b>olhos do Victor pegam fogo por 1 segundo</b> e só então o raio indefensável sai por 4 segundos, sem empurrar nem travar quem é atingido.</div>
   <div class="back-row">
     <button class="btn btn-ghost" id="controlsBack">← VOLTAR</button>
@@ -1213,7 +1319,7 @@
   <span class="np-text"><span class="np-title" id="nowPlayingTitle"></span><br><span class="np-artist" id="nowPlayingArtist"></span></span>
 </div>
 <div id="topbtns">
-  <button class="iconbtn" id="arenaZoomBtn" type="button" aria-pressed="false" aria-label="Zoom da câmera no personagem" title="Zoom da câmera: mapa inteiro / personagem (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 21 21"/><path d="M7.8 10.5h5.4"/><path class="z-vert" d="M10.5 7.8v5.4"/></svg><span>ZOOM</span></button>
+  <button class="iconbtn" id="arenaZoomBtn" type="button" aria-pressed="false" aria-label="Zoom da câmera no personagem" title="Zoom da câmera: mapa inteiro → X1 → 2x → 3x (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 21 21"/><path d="M7.8 10.5h5.4"/><path class="z-vert" d="M10.5 7.8v5.4"/></svg><span id="arenaZoomLabel">MAPA</span></button>
   <button class="iconbtn" id="pauseBtn" aria-label="Pausar">❚❚</button>
   <button class="iconbtn audio-icon" id="muteBtn2" type="button" aria-pressed="false" aria-label="Desligar o som" title="Som ligado — toque para desligar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="waves" d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button>
 </div>
@@ -1264,6 +1370,10 @@ var CAMERA_DISTANCE_FACTOR=1.243;
    os percentuais acompanham a vida máxima (onda do Gabriel 30% = 37,5 HP,
    carro do Luis 35% = 43,75 HP). */
 var MAX_HP=125;
+/* Especial da Milena (fênix): uma ativação causa no máximo 50% da vida
+   máxima (62,5 HP) de dano total no mesmo adversário, somando contato,
+   impacto da queda, fogo e queimadura dessa ativação. */
+var PHOENIX_DMG_CAP=MAX_HP/2;
 /* Arena 25% mais larga: meia-largura útil 5,7 → 7,125 (largura 11,4 → 14,25).
    Limites de movimento/empurrão/colisão, spawn, teleporte da Nycolle, carro
    do Luis, despawn de projéteis e cenário acompanham essa proporção. */
@@ -1958,9 +2068,10 @@ var arena={
   active:false,format:"ffa",total:8,humans:1,human2Team:"same",botLevel:1,
   bestOf:3,friendlyFire:false,mapChoice:"arena",resolvedMap:"arena",
   picks:[null,null],participants:[],scores:[0,0],shrink:0,safeHalf:ARENA_MODE_HALF,
-  zoom:false,   /* câmera: false = mapa inteiro (padrão), true = zoom no personagem */
+  zoom:0,   /* câmera: 0=mapa inteiro (padrão), 1=distância do X1, 2=dobro, 3=triplo */
   shrinkWarned:false,shrinkAnnounced:false,shrinkDone:false,roundEndPending:false,
-  winnerLabel:"",winnerTeam:-1,lastRoundLabel:"",startedAt:0
+  winnerLabel:"",winnerTeam:-1,lastRoundLabel:"",startedAt:0,
+  online:false,onlineRole:"",endInfo:null   /* Arena online: papel neste aparelho e fim p/ snapshot */
 };
 function arenaIsTeams(){return arena.format==="2x2"||arena.format==="4x4";}
 function arenaTotal(){
@@ -2059,29 +2170,53 @@ function arenaTrampolinAt(f){
 /* --- cenário do Arena: chão largo + plataformas flutuantes sólidas --- */
 var arenaGroup=new THREE.Group();arenaGroup.visible=false;scene.add(arenaGroup);
 var arenaPlatMeshes=[],arenaEdgeMats=[],arenaDangerMats=[],arenaDangerWalls=[];
+/* Plataformas do Arena por tema: cores claras o bastante para ler em
+   qualquer mapa (nada de laje preta), com emissivo próprio para a parte
+   de baixo nunca virar um teto escuro — PALCO é madeira de palco com
+   frente roxa e luzes de show, Praça é grama/terra, Amazonas é folha/
+   tronco, Goiás é pedra quente com lava, Antártida é gelo e a Arena
+   RHEMA é pedra azulada com detalhes âmbar. */
 var ARENA_PLAT_LOOK={
-  arena:{top:0x5a617e,side:0x3d4462,edge:0xffb03a,core:0xff7a1a},
-  plaza:{top:0x7a9a52,side:0x5d7a3e,edge:0xffe9a8,core:0x58d68a},
-  church:{top:0x3a2c52,side:0x241c33,edge:0x22d3ee,core:0xff2e88},
-  antarctica:{top:0xdcecf6,side:0xa9c6dc,edge:0xffffff,core:0x5fd4ff},
-  amazon:{top:0x4a6b3a,side:0x54402a,edge:0xd8ffb0,core:0x58d68a},
-  goias:{top:0x4a3428,side:0x33241c,edge:0xffc23a,core:0xff5a00}
+  arena:{top:0x8b94b8,side:0x55608c,under:0x6b76a3,trim:0x39415f,edge:0xffb03a,core:0xff7a1a},
+  plaza:{top:0x8fbc62,side:0x8a653f,under:0xa07a4e,trim:0x5d7a3e,edge:0xffe9a8,core:0x58d68a},
+  church:{top:0xb9835a,side:0x6b4a9e,under:0x8463b8,trim:0x4a2f73,edge:0x22d3ee,core:0xff2e88},
+  antarctica:{top:0xf2f9fd,side:0xa9cfe8,under:0xc4e2f4,trim:0x7fb2d4,edge:0xffffff,core:0x5fd4ff},
+  amazon:{top:0x6fae52,side:0x7d5636,under:0x8f6a42,trim:0x3f6b2e,edge:0xd8ffb0,core:0x58d68a},
+  goias:{top:0x9a6a4c,side:0x6e4630,under:0x85563a,trim:0x4c2e1e,edge:0xffc23a,core:0xff5a00}
 };
 (function buildArenaPlatforms(){
   var plats=arenaPlatforms();
   var depths=[5.4,3.9,3.9];
   plats.forEach(function(plat,i){
     var g=new THREE.Group();arenaGroup.add(g);
-    var topMat=new THREE.MeshStandardMaterial({color:0x5a617e,roughness:.55,metalness:.08,transparent:true});
-    var sideMat=new THREE.MeshStandardMaterial({color:0x3d4462,roughness:.65,metalness:.05,transparent:true});
-    var edgeMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xffb03a,emissiveIntensity:1.6,roughness:.4,transparent:true});
-    var coreMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xff7a1a,emissiveIntensity:1.1,roughness:.4,transparent:true});
-    var underMat=new THREE.MeshStandardMaterial({color:0x3d4462,emissive:0x1c2138,emissiveIntensity:.55,roughness:.8,metalness:.02,transparent:true,flatShading:true});
+    var topMat=new THREE.MeshStandardMaterial({color:0x8b94b8,emissive:0x8b94b8,emissiveIntensity:.30,roughness:.6,metalness:.04,transparent:true});
+    var sideMat=new THREE.MeshStandardMaterial({color:0x55608c,emissive:0x55608c,emissiveIntensity:.34,roughness:.65,metalness:.04,transparent:true});
+    var trimMat=new THREE.MeshStandardMaterial({color:0x39415f,emissive:0x39415f,emissiveIntensity:.30,roughness:.7,metalness:.04,transparent:true});
+    var edgeMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xffb03a,emissiveIntensity:1.7,roughness:.4,transparent:true});
+    var coreMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xff7a1a,emissiveIntensity:1.35,roughness:.4,transparent:true});
+    var underMat=new THREE.MeshStandardMaterial({color:0x6b76a3,emissive:0x6b76a3,emissiveIntensity:.5,roughness:.8,metalness:.02,transparent:true,flatShading:true});
     var w=plat.half*2,d=depths[i];
+    /* sem castShadow na laje: a sombra gigante da plataforma de cima
+       escurecia o andar de baixo e fazia parecer um teto preto */
     var slab=new THREE.Mesh(new THREE.BoxGeometry(w,ARENA_MODE_PLAT_THICK,d),sideMat);
-    slab.position.y=plat.y-ARENA_MODE_PLAT_THICK/2;slab.receiveShadow=true;slab.castShadow=i>0;g.add(slab);
+    slab.position.y=plat.y-ARENA_MODE_PLAT_THICK/2;slab.receiveShadow=true;slab.castShadow=false;g.add(slab);
     var top=new THREE.Mesh(new THREE.BoxGeometry(w,.07,d),topMat);
     top.position.y=plat.y-.035;top.receiveShadow=true;g.add(top);
+    /* tábuas/frisos no piso e ripas na frente: textura legível em vez
+       de laje lisa, combinando com o tema de cada mapa */
+    var plankGeo=new THREE.BoxGeometry(.09,.025,d*.94);
+    for(var px=-plat.half+1.1;px<plat.half-.6;px+=2.2){
+      var plank=new THREE.Mesh(plankGeo,trimMat);
+      plank.position.set(px,plat.y+.012,0);plank.receiveShadow=true;g.add(plank);
+    }
+    var ribGeo=new THREE.BoxGeometry(.16,ARENA_MODE_PLAT_THICK+.16,.07);
+    for(var rx=-plat.half+1.1;rx<plat.half-.6;rx+=2.2){
+      var rib=new THREE.Mesh(ribGeo,trimMat);
+      rib.position.set(rx,plat.y-ARENA_MODE_PLAT_THICK/2,d/2+.015);g.add(rib);
+    }
+    /* faixa central do piso na cor do tema (tapete do palco, trilha…) */
+    var runner=new THREE.Mesh(new THREE.BoxGeometry(w*.96,.02,d*.34),trimMat);
+    runner.position.set(0,plat.y+.008,0);runner.receiveShadow=true;g.add(runner);
     /* faixa luminosa na frente e nas laterais: marca a beirada sólida */
     var front=new THREE.Mesh(new THREE.BoxGeometry(w,.09,.06),edgeMat);
     front.position.set(0,plat.y-.10,d/2+.02);g.add(front);
@@ -2093,17 +2228,29 @@ var ARENA_PLAT_LOOK={
       /* parte de baixo afunilada com núcleo brilhando (flutuante) */
       var trap=new THREE.Shape();
       trap.moveTo(-plat.half*.94,0);trap.lineTo(plat.half*.94,0);
-      trap.lineTo(plat.half*.60,-.46);trap.lineTo(-plat.half*.60,-.46);
+      trap.lineTo(plat.half*.66,-.30);trap.lineTo(-plat.half*.66,-.30);
       trap.closePath();
       var under=new THREE.Mesh(
         new THREE.ExtrudeGeometry(trap,{depth:d*.78,bevelEnabled:false}),underMat);
       under.position.set(0,plat.y-ARENA_MODE_PLAT_THICK,-d*.39);
-      under.castShadow=true;g.add(under);
-      var core=new THREE.Mesh(new THREE.OctahedronGeometry(.30),coreMat);
-      core.position.y=plat.y-ARENA_MODE_PLAT_THICK-.62;core.scale.y=1.5;g.add(core);
+      under.castShadow=false;g.add(under);
+      /* luzes penduradas na frente de baixo (show do PALCO, lanternas
+         dos outros temas): a parte inferior fica viva e legível */
+      var lampGeo=new THREE.SphereGeometry(.11,10,8);
+      for(var lx=-plat.half*.82;lx<=plat.half*.82;lx+=2.75){
+        var lamp=new THREE.Mesh(lampGeo,coreMat);
+        lamp.position.set(lx,plat.y-ARENA_MODE_PLAT_THICK-.34,d*.30);
+        g.add(lamp);
+        var stem=new THREE.Mesh(new THREE.BoxGeometry(.035,.22,.035),trimMat);
+        stem.position.set(lx,plat.y-ARENA_MODE_PLAT_THICK-.16,d*.30);
+        g.add(stem);
+      }
+      var core=new THREE.Mesh(new THREE.OctahedronGeometry(.34),coreMat);
+      core.position.y=plat.y-ARENA_MODE_PLAT_THICK-.55;core.scale.y=1.5;g.add(core);
       g.userData.core=core;
     }
-    g.userData.mats=[topMat,sideMat,edgeMat,coreMat,underMat];
+    g.userData.mats=[topMat,sideMat,trimMat,edgeMat,coreMat,underMat];
+    g.userData.trimMat=trimMat;
     g.userData.underMat=underMat;
     g.userData.topMat=topMat;g.userData.sideMat=sideMat;
     g.userData.edgeMat=edgeMat;g.userData.coreMat=coreMat;
@@ -2126,9 +2273,9 @@ var arenaPadMeshes=[];
     g.position.set(pad.x,pad.y,0);
     arenaGroup.add(g);
     var inner=new THREE.Group();g.add(inner);
-    var baseMat=new THREE.MeshStandardMaterial({color:0x232842,roughness:.5,metalness:.25,transparent:true});
-    var topMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xffb03a,emissiveIntensity:1.9,roughness:.35,transparent:true});
-    var ringMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xff7a1a,emissiveIntensity:2.2,roughness:.35,transparent:true});
+    var baseMat=new THREE.MeshStandardMaterial({color:0x39415f,emissive:0x39415f,emissiveIntensity:.45,roughness:.5,metalness:.2,transparent:true});
+    var topMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xffb03a,emissiveIntensity:2.3,roughness:.35,transparent:true});
+    var ringMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xff7a1a,emissiveIntensity:2.6,roughness:.35,transparent:true});
     var base=new THREE.Mesh(new THREE.CylinderGeometry(pad.r,pad.r*1.1,.2,28),baseMat);
     base.position.y=.1;base.receiveShadow=true;inner.add(base);
     var top=new THREE.Mesh(new THREE.CylinderGeometry(pad.r*.84,pad.r*.84,.09,28),topMat);
@@ -2140,7 +2287,7 @@ var arenaPadMeshes=[];
     for(var c=0;c<3;c++){
       var chevMat=new THREE.MeshStandardMaterial({color:0x201408,emissive:0xff7a1a,
         emissiveIntensity:2.0,roughness:.35,transparent:true,opacity:.95-c*.22});
-      var chev=new THREE.Mesh(new THREE.ConeGeometry(.36,.46,4),chevMat);
+      var chev=new THREE.Mesh(new THREE.ConeGeometry(.44,.56,4),chevMat);
       chev.rotation.y=Math.PI/4;chev.scale.z=.42;
       chev.position.y=.85+c*.66;
       chev.userData.baseY=chev.position.y;
@@ -2154,7 +2301,7 @@ var arenaPadMeshes=[];
       new THREE.CylinderGeometry(pad.r*.58,pad.r*.85,ARENA_MODE_LEVEL_H-.4,20,1,true),beamMat);
     beam.position.y=ARENA_MODE_LEVEL_H/2;g.add(beam);
     g.userData={def:pad,index:i,inner:inner,chevrons:chevrons,ring:ring,
-      topMat:topMat,ringMat:ringMat,beamMat:beamMat,
+      topMat:topMat,ringMat:ringMat,beamMat:beamMat,baseMat:baseMat,
       mats:[{m:baseMat,o:1},{m:topMat,o:1},{m:ringMat,o:1}],
       squashAt:-9,phase:i*1.7};
     arenaPadMeshes.push(g);
@@ -2163,14 +2310,17 @@ var arenaPadMeshes=[];
 function arenaApplyPlatLook(){
   var look=ARENA_PLAT_LOOK[currentMapId]||ARENA_PLAT_LOOK.arena;
   arenaPlatMeshes.forEach(function(g){
-    g.userData.topMat.color.set(look.top);
-    g.userData.sideMat.color.set(look.side);
-    g.userData.underMat.color.set(look.side);
-    g.userData.underMat.emissive.set(look.side);
+    g.userData.topMat.color.set(look.top);g.userData.topMat.emissive.set(look.top);
+    g.userData.sideMat.color.set(look.side);g.userData.sideMat.emissive.set(look.side);
+    g.userData.trimMat.color.set(look.trim);g.userData.trimMat.emissive.set(look.trim);
+    g.userData.underMat.color.set(look.under);
+    g.userData.underMat.emissive.set(look.under);
     g.userData.edgeMat.emissive.set(look.edge);
     g.userData.coreMat.emissive.set(look.core);
   });
   arenaPadMeshes.forEach(function(g){
+    g.userData.baseMat.color.set(look.trim);
+    g.userData.baseMat.emissive.set(look.trim);
     g.userData.topMat.emissive.set(look.edge);
     g.userData.ringMat.emissive.set(look.core);
     g.userData.beamMat.color.set(look.edge);
@@ -2213,7 +2363,7 @@ function arenaUpdatePlatformVisuals(){
     g.userData.mats.forEach(function(m){m.opacity=fade;});
     if(g.userData.core){
       g.userData.core.rotation.y=elapsed*1.6+i;
-      g.userData.core.position.y=plats[i].y-ARENA_MODE_PLAT_THICK-.62+Math.sin(elapsed*2+i*2)*.05;
+      g.userData.core.position.y=plats[i].y-ARENA_MODE_PLAT_THICK-.55+Math.sin(elapsed*2+i*2)*.05;
     }
   });
   /* trampolins: pulsam, somem junto com o andar no encolhimento e
@@ -2225,7 +2375,7 @@ function arenaUpdatePlatformVisuals(){
     g.visible=fade>0&&supported;
     if(!g.visible)return;
     g.userData.mats.forEach(function(e){e.m.opacity=e.o*fade;});
-    g.userData.beamMat.opacity=(.05+Math.abs(Math.sin(elapsed*2.2+g.userData.phase))*.03)*fade;
+    g.userData.beamMat.opacity=(.085+Math.abs(Math.sin(elapsed*2.2+g.userData.phase))*.04)*fade;
     g.userData.chevrons.forEach(function(chev,c){
       chev.position.y=chev.userData.baseY+
         Math.sin(elapsed*3.4+g.userData.phase+c*.95)*.1;
@@ -4595,6 +4745,7 @@ function makeFighter(charKey){
     paralyzedT:0,chainPendingT:0,waterSuspendT:0,waterSuspendY:0,
     visorT:0,glassesOffT:0,shieldT:0,shieldCD:0,reflectT:0,invertT:0,
     electricT:0,electricContactArmed:true,phoenixT:0,phoenixContactArmed:true,phoenixFallArmed:false,
+    phoenixAct:0,phoenixDmg:{},
     kimonoT:0,rootedT:0,metalArmsT:0,metalArmsCD:0,metalBodyT:0,
     doubleJumpUsed:false,doubleJumpT:0,superJumpT:0,
     aiT:0,aiMove:0,aiBlock:0,aiDoubleJump:false,flashT:0,side:"L",pose:null,mats:null,
@@ -4696,6 +4847,7 @@ function resetFighterState(f){
   f.paralyzedT=0;f.chainPendingT=0;f.waterSuspendT=0;f.waterSuspendY=0;
   f.visorT=0;f.glassesOffT=0;f.shieldT=0;f.shieldCD=0;f.reflectT=0;f.invertT=0;
   f.electricT=0;f.electricContactArmed=true;f.phoenixT=0;f.phoenixContactArmed=true;f.phoenixFallArmed=false;
+  f.phoenixDmg={};
   f.kimonoT=0;f.rootedT=0;f.metalArmsT=0;f.metalArmsCD=0;f.metalBodyT=0;
   f.doubleJumpUsed=false;f.doubleJumpT=0;f.superJumpT=0;f.aiDoubleJump=false;f.flashT=0;
   f.aiT=0;f.aiMove=0;f.aiBlock=0;f.aiTarget=null;f.aiRetargetT=0;f.navJumpCD=0;f.navSuperT=0;
@@ -4756,12 +4908,51 @@ function isBlocking(f,attacker){
 }
 /* Queimaduras: cada acúmulo é independente (dano/s próprio, relógio próprio).
    A do corpo incendiado e a da fênix renovam em vez de acumular. */
-function addBurn(defender,rate,dur,tag){
+function addBurn(defender,rate,dur,tag,phoenixSrc){
   if(tag==="ignite"||tag==="phoenix"){
     for(var i=0;i<defender.burns.length;i++)
-      if(defender.burns[i].tag===tag){defender.burns[i].t=dur;defender.burns[i].tick=0;defender.burns[i].ticksLeft=dur;return;}
+      if(defender.burns[i].tag===tag){
+        defender.burns[i].t=dur;defender.burns[i].tick=0;defender.burns[i].ticksLeft=dur;
+        if(phoenixSrc){defender.burns[i].phoenixSrc=phoenixSrc.src;
+          defender.burns[i].phoenixAct=phoenixSrc.act;}
+        return;
+      }
   }
-  defender.burns.push({rate:rate,t:dur,tick:0,ticksLeft:dur,tag:tag||"burn"});
+  var burn={rate:rate,t:dur,tick:0,ticksLeft:dur,tag:tag||"burn"};
+  if(phoenixSrc){burn.phoenixSrc=phoenixSrc.src;burn.phoenixAct=phoenixSrc.act;}
+  defender.burns.push(burn);
+}
+/* Teto do especial da Milena: registra quanto dano esta ativação já
+   causou em cada alvo e limita o próximo dano ao que falta do teto.
+   phoenixCapLeft = quanto ainda pode causar; phoenixRecordDamage soma
+   o dano realmente aplicado (já com defesa/reflexo resolvidos). */
+function phoenixTargetKey(f){
+  return arena.active?("a"+f.arenaIndex):(f===F[0]?"x0":"x1");
+}
+function phoenixCapLeft(src,target){
+  if(!src||!target)return PHOENIX_DMG_CAP;
+  if(!src.phoenixDmg)src.phoenixDmg={};
+  return Math.max(0,PHOENIX_DMG_CAP-(src.phoenixDmg[phoenixTargetKey(target)]||0));
+}
+function phoenixRecordDamage(src,target,amount){
+  if(!src||!target||!(amount>0))return;
+  if(!src.phoenixDmg)src.phoenixDmg={};
+  var key=phoenixTargetKey(target);
+  src.phoenixDmg[key]=Math.min(PHOENIX_DMG_CAP,(src.phoenixDmg[key]||0)+amount);
+}
+/* Dano direto da fênix (contato/impacto) já limitado ao teto da ativação:
+   mede a perda real de HP do alvo (defesa reduz, reflexo devolve para a
+   Milena e conta no teto dela) e não aplica nada se o teto já estourou. */
+function phoenixDamage(src,target,dmg,opts){
+  var left=phoenixCapLeft(src,target);
+  if(left<=0)return "capped";
+  var hpBefore=target.hp,srcHpBefore=src.hp;
+  var result=applyDamage(src,target,Math.min(dmg,left),opts);
+  if(result==="hit"||result==="blocked")
+    phoenixRecordDamage(src,target,Math.max(0,hpBefore-target.hp));
+  else if(result==="reflect")
+    phoenixRecordDamage(src,src,Math.max(0,srcHpBefore-src.hp));
+  return result;
 }
 function burnRate(f){
   var r=0;f.burns.forEach(function(b){r+=b.rate;});return r;
@@ -4992,9 +5183,15 @@ function tickStatuses(f,dt){
       b.t-=dt;b.tick+=dt;
       if(b.tick>=1&&b.ticksLeft>0){
         b.tick-=1;b.ticksLeft-=1;
-        f.hp=Math.max(0,f.hp-b.rate);
-        dmgNumber(f.x,f.y+f.char.cfg.height+.15,
-          "-"+b.rate.toString().replace(".",","),"#ffb03a");
+        var burnDmg=b.rate;
+        if(b.tag==="phoenix"&&b.phoenixSrc){
+          /* queimadura da fênix conta no teto da ativação que a aplicou */
+          burnDmg=Math.min(burnDmg,phoenixCapLeft(b.phoenixSrc,f));
+          phoenixRecordDamage(b.phoenixSrc,f,burnDmg);
+        }
+        f.hp=Math.max(0,f.hp-burnDmg);
+        if(burnDmg>0)dmgNumber(f.x,f.y+f.char.cfg.height+.15,
+          "-"+(Math.round(burnDmg*10)/10).toString().replace(".",","),"#ffb03a");
         burst(f.x,f.y+f.char.cfg.height*.6,.3,8,0xff7a1a,1.2,.4,.8,0);
         if(f.hp<=0&&gameState==="fight"){
           if(arena.active)arenaEliminate(f,null,"burn");
@@ -5810,6 +6007,7 @@ function updateAction(f,dt){
       f.y=opp.y+opp.char.cfg.height+.55;
       f.vx=0;f.vy=0;f.doubleJumpUsed=true;
       f.phoenixT=3;f.phoenixFallArmed=true;f.phoenixContactArmed=true;
+      f.phoenixAct=(f.phoenixAct||0)+1;f.phoenixDmg={};   /* teto novo por ativação */
       burst(f.x,f.y+f.char.cfg.height*.6,.3,52,0xffa02e,3.2,.7,1.2,-.5);
       dmgNumber(f.x,f.y+f.char.cfg.height+.25,"PEGANDO FOGO!","#ffb03a");
     }else if(f.action==="teleportCast"){
@@ -6437,9 +6635,10 @@ function updateFighter(f,opp,intent,dt){
        prevY>opp.y+1.02&&f.y<=opp.y+1.28&&Math.abs(opp.x-f.x)<.95&&opp.hp>0&&
        arenaCanDamage(f,opp)){
       f.phoenixFallArmed=false;
-      applyDamage(f,opp,f.char.kickDmg*2,{isSpecial:true,knock:.35,heavy:true,
+      var fallResult=phoenixDamage(f,opp,f.char.kickDmg*2,{isSpecial:true,knock:.35,heavy:true,
         color:0xff7a1a,colorCss:"#ffb03a",stun:.45});
-      dmgNumber(opp.x,opp.y+opp.char.cfg.height+.25,"IMPACTO DA FÊNIX!","#ffb03a");
+      if(fallResult!=="capped")
+        dmgNumber(opp.x,opp.y+opp.char.cfg.height+.25,"IMPACTO DA FÊNIX!","#ffb03a");
       f.vy=Math.max(f.vy,1.1);
     }
     var landY=(f.vy<=0)?arenaLandingY(f,prevY):null;
@@ -6452,9 +6651,10 @@ function updateFighter(f,opp,intent,dt){
       if(f.phoenixT>0&&f.phoenixFallArmed&&gameState==="fight"&&opp&&opp!==f&&
          Math.abs(opp.x-f.x)<.95&&opp.y<landY+.4&&fallVy<-1.2&&arenaCanDamage(f,opp)){
         f.phoenixFallArmed=false;
-        applyDamage(f,opp,f.char.kickDmg*2,{isSpecial:true,knock:.35,heavy:true,
+        var landResult=phoenixDamage(f,opp,f.char.kickDmg*2,{isSpecial:true,knock:.35,heavy:true,
           color:0xff7a1a,colorCss:"#ffb03a",stun:.45});
-        dmgNumber(opp.x,opp.y+opp.char.cfg.height+.25,"IMPACTO DA FÊNIX!","#ffb03a");
+        if(landResult!=="capped")
+          dmgNumber(opp.x,opp.y+opp.char.cfg.height+.25,"IMPACTO DA FÊNIX!","#ffb03a");
       }else if(f.phoenixT>0)f.phoenixFallArmed=false;
     }
   }
@@ -6527,13 +6727,13 @@ function updateContactEffects(dt){
     if(f.phoenixT>0){
       if(touching&&f.phoenixContactArmed){
         f.phoenixContactArmed=false;
-        var result=applyDamage(f,opp,5*f.char.dmgMult,{isSpecial:true,knock:.28,heavy:true,
+        var result=phoenixDamage(f,opp,5*f.char.dmgMult,{isSpecial:true,knock:.28,heavy:true,
           color:0xff7a1a,colorCss:"#ffb03a",stun:.35});
-        if((result==="hit"||result==="blocked")&&opp.hp>0){
-          addBurn(opp,1,5,"phoenix");
+        if((result==="hit"||result==="blocked")&&opp.hp>0&&phoenixCapLeft(f,opp)>0){
+          addBurn(opp,1,5,"phoenix",{src:f,act:f.phoenixAct});
           dmgNumber(opp.x,opp.y+opp.char.cfg.height+.25,"QUEIMANDO 1/s · 5s","#ffb03a");
-        }else if(result==="reflect"&&f.hp>0){
-          addBurn(f,1,5,"phoenix");
+        }else if(result==="reflect"&&f.hp>0&&phoenixCapLeft(f,f)>0){
+          addBurn(f,1,5,"phoenix",{src:f,act:f.phoenixAct});
         }
       }else if(separated)f.phoenixContactArmed=true;
     }
@@ -7125,9 +7325,18 @@ function renderArenaConfig(){
   });
   $("arenaConfigSummary").textContent=arenaConfigSummaryText();
 }
-function openModeSelect(){
+var modeSelectContext="local";
+function openModeSelect(context){
   arenaCleanup();
+  modeSelectContext=context==="online"?"online":"local";
   mode="cpu";humanSide=0;
+  $("modeSelectTitle").textContent=modeSelectContext==="online"?"JOGAR ONLINE":"JOGAR LOCAL";
+  $("modeX1Desc").textContent=modeSelectContext==="online"?
+    "O duelo clássico online: 1 contra 1 por código de sala, melhor de 3 rounds na arena de sempre.":
+    "O duelo clássico: você contra a CPU ou 2 jogadores no mesmo teclado, melhor de 3 rounds na arena de sempre.";
+  $("modeArenaDesc").textContent=modeSelectContext==="online"?
+    "Até 8 jogadores online por código de sala (com bots para completar), nickname nos cards e no lobby, arena 3× maior com dois andares e trampolins. Todos contra todos ou equipes 2×2 / 4×4 — aos 1:00 a arena encolhe até sobrar só o terreno de cima!":
+    "3 a 8 lutadores numa arena 3× maior, com dois andares bem altos: suba pelos trampolins das laterais com um super pulo! Todos contra todos ou equipes 2×2 / 4×4, com bots. Aos 1:00 a arena encolhe até sobrar só o terreno de cima!";
   showOnly("modeSelectScreen");
   $("modeSelectScreen").scrollTop=0;
   updateMusic();
@@ -7223,13 +7432,17 @@ function arenaEnsureFighters(){
     var slot=arena.participants[i];
     if(!slot){f.model.root.visible=false;f.ko=true;f.hp=0;return;}
     setFighterSkin(f,slot.skinId);
-    f.arenaIndex=i;f.team=slot.team;f.human=slot.human;f.botLevel=slot.botLevel;
+    f.arenaIndex=i;f.team=slot.team;f.botLevel=slot.botLevel;
+    /* online: 1 = você neste aparelho, 3 = humano remoto, 0 = bot;
+       local: 1/2 = humanos do aparelho, 0 = bot (como sempre) */
+    f.human=arena.online?(slot.playerId?(slot.playerId===(typeof ao!=="undefined"?ao.myId:"")?1:3):0):slot.human;
+    f.playerId=slot.playerId||null;
     f.side=i%2===0?"L":"R";
     f.model.root.visible=true;
     if(f.model.sideRing){
       f.model.sideRing.visible=true;
       f.model.sideRingMat.color.set(arenaIsTeams()?arenaTeamColor(slot.team):
-        (slot.human===1?0xffd23a:(slot.human===2?0xffffff:0x9aa4c8)));
+        (f.human===1?0xffd23a:(f.human===2?0xffffff:0x9aa4c8)));
     }
   });
   F.forEach(function(f){f.model.root.visible=false;});
@@ -7269,6 +7482,8 @@ function arenaSpawnPositions(){
     f.model.root.position.set(f.x,f.y,0);
   });
 }
+function escHtml(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+  .replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 function arenaShortName(name){
   var n=name.replace(/^OBR\.\s*/,"");
   return n.split(" ")[0];
@@ -7280,10 +7495,12 @@ function arenaBuildCards(){
     var slot=arena.participants[f.arenaIndex];
     var el=document.createElement("div");
     el.className="arena-card"+(arenaIsTeams()?" team"+f.team:"");
+    var cardName=slot.nick?escHtml(slot.nick):arenaShortName(f.char.name);
+    var cardSub=slot.nick?(arenaShortName(f.char.name)+" · "+escHtml(f.skin.skinName)):arenaParticipantLabel(slot);
     el.innerHTML='<div class="ac-head"><div class="ac-photo"><img src="'+f.skin.face+'" alt="">'+
       '<span class="ac-ko">K.O.</span></div>'+
-      '<div class="ac-names"><div class="ac-name">'+arenaShortName(f.char.name)+'</div>'+
-      '<div class="ac-sub">'+arenaParticipantLabel(slot)+'</div></div>'+
+      '<div class="ac-names"><div class="ac-name">'+cardName+'</div>'+
+      '<div class="ac-sub">'+cardSub+'</div></div>'+
       '<div class="ac-wins" title="Rounds vencidos">★0</div></div>'+
       '<div class="ac-bars"><div class="ac-bar"><div class="ac-hp"></div>'+
       '<div class="ac-hpnum">125 HP</div></div>'+
@@ -7338,7 +7555,7 @@ function arenaUpdateHUD(){
 }
 function arenaResetRound(){
   arena.shrink=0;arena.safeHalf=ARENA_MODE_HALF;arena.camSnap=true;
-  arena.zoom=false;arenaRefreshZoomBtn();   /* todo round começa no mapa inteiro */
+  arena.zoom=0;arenaRefreshZoomBtn();   /* todo round começa no mapa inteiro */
   arena.shrinkWarned=false;arena.shrinkAnnounced=false;arena.shrinkDone=false;
   arena.roundEndPending=false;
   roundTimer=ARENA_MODE_TIME;
@@ -7357,8 +7574,11 @@ function arenaResetRound(){
 }
 function arenaBeginIntro(){
   gameState="intro";stateT=0;introPhase=0;roundTimer=ARENA_MODE_TIME;
-  announce("ROUND "+round,round%2===0,1050);
-  SFX.bell();
+  /* convidado do Arena online recebe anúncio e sino do anfitrião */
+  if(!(arena.online&&arena.onlineRole==="guest")){
+    announce("ROUND "+round,round%2===0,1050);
+    SFX.bell();
+  }
   updateMusic();
 }
 function arenaStartMatch(keepResolvedMap){
@@ -7366,7 +7586,8 @@ function arenaStartMatch(keepResolvedMap){
   if(!arena.participants.length)arenaBuildParticipants();
   /* vindo do lobby, vale o mapa sorteado mostrado lá; revanche sorteia outro */
   if(arena.mapChoice==="random"&&!keepResolvedMap)arena.resolvedMap=randomMapId();
-  arena.active=true;mode="arena";humanSide=0;
+  arena.active=true;humanSide=0;
+  mode=arena.online?(arena.onlineRole==="host"?"online-host":"online-guest"):"arena";
   setMap(arena.resolvedMap);
   arenaApplySceneScale(true);
   arenaEnsureFighters();
@@ -7374,7 +7595,8 @@ function arenaStartMatch(keepResolvedMap){
   AF.forEach(function(f){f.wins=0;f.meter=0;});
   round=1;
   ["homeMenu","controlsScreen","onlineScreen","menu","skinScreen","mapScreen",
-   "endScreen","pauseScreen","modeSelectScreen","arenaConfigScreen","arenaLobbyScreen"]
+   "endScreen","pauseScreen","modeSelectScreen","arenaConfigScreen","arenaLobbyScreen",
+   "arenaOnlineScreen","arenaOnlineLobbyScreen"]
    .forEach(function(id){$(id).classList.add("hidden");});
   $("hud").style.display="none";
   $("arenaHud").style.display="block";
@@ -7391,6 +7613,7 @@ function arenaStartMatch(keepResolvedMap){
   arenaBeginIntro();
 }
 function arenaCleanup(){
+  arena.online=false;arena.onlineRole="";
   if(!arena.active&&!arenaGroup.visible){
     $("arenaHud").style.display="none";
     $("arenaIndicators").style.display="none";
@@ -7501,6 +7724,9 @@ function arenaFinishRoundEnd(){
       AF.slice(0,arena.participants.length).map(function(f){
         return f.char.name+" ★"+f.wins;}).join(" · ");
     $("winner-sub").textContent="MODO ARENA · "+arenaFormatLabel()+" · "+scoreTxt;
+    arena.endInfo={label:w.label,team:arenaIsTeams()?w.team:-1,
+      sub:$("winner-sub").textContent,
+      color:$("winner-name").style.color};
     refreshEndButtons();
     setTimeout(function(){if(gameState==="matchEnd")$("endScreen").classList.remove("hidden");},900);
     $("touch").classList.remove("playing");
@@ -7657,6 +7883,7 @@ function arenaStep(dt){
     if(i>=arena.participants.length||gameState!=="fight")return {move:0};
     if(f.human===1)return humanIntent(1);
     if(f.human===2)return humanIntent(2);
+    if(f.human===3)return aoRemoteIntent(f);   /* convidado do Arena online */
     return arenaBotIntent(f,dt);
   });
   AF.forEach(function(f,i){
@@ -7674,7 +7901,7 @@ function arenaStep(dt){
    restou lutando. Com 2 humanos, o enquadramento abre para os dois. */
 function arenaCameraFocus(){
   var fighters=arenaFighters();
-  var humans=fighters.filter(function(f){return f.human&&!f.ko&&f.hp>0;});
+  var humans=fighters.filter(function(f){return (f.human===1||f.human===2)&&!f.ko&&f.hp>0;});
   var pts=humans.length?humans:arenaAliveFighters();
   if(!pts.length)pts=fighters.slice(0,1);
   var minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
@@ -7713,16 +7940,23 @@ function arenaWholeMapFrame(aspect,vTan){
   return {x:0,z:z,
     lookY:clamp(mapTop-(.5-topFrac)*actualVisH,3.2,10.5)};
 }
+var ARENA_ZOOM_LABELS=["MAPA","ZOOM 1x","ZOOM 2x","ZOOM 3x"];
 function arenaRefreshZoomBtn(){
   var btn=$("arenaZoomBtn");if(!btn)return;
-  btn.classList.toggle("zoom-on",!!arena.zoom);
-  btn.setAttribute("aria-pressed",arena.zoom?"true":"false");
-  btn.setAttribute("aria-label",arena.zoom?
-    "Voltar a câmera para o mapa inteiro":"Zoom da câmera no personagem");
+  var level=clamp(arena.zoom|0,0,3);
+  btn.classList.toggle("zoom-on",level>0);
+  btn.setAttribute("aria-pressed",level>0?"true":"false");
+  var label=$("arenaZoomLabel");
+  if(label)label.textContent=ARENA_ZOOM_LABELS[level];
+  btn.setAttribute("aria-label","Câmera: "+(level===0?"mapa inteiro":
+    "zoom "+level+"x seguindo o personagem")+
+    ". Toque para ir para "+ARENA_ZOOM_LABELS[(level+1)%4].toLowerCase());
+  btn.title="Zoom da câmera: mapa inteiro → X1 → 2x → 3x (tecla C) · atual: "+
+    ARENA_ZOOM_LABELS[level];
 }
 function arenaToggleZoom(){
-  if(!arena.active)return false;
-  arena.zoom=!arena.zoom;
+  if(!arena.active)return 0;
+  arena.zoom=((arena.zoom|0)+1)%4;
   arenaRefreshZoomBtn();
   return arena.zoom;
 }
@@ -7734,15 +7968,14 @@ function arenaCamera(rawDt){
   var vTan=Math.tan(camera.fov*Math.PI/360);
   var whole=arenaWholeMapFrame(aspect,vTan);
   var targetX,targetZ,targetLookY;
-  if(arena.zoom){
-    /* zoom no personagem na distância do X1, seguindo o humano entre
-       os andares; com 2 humanos enquadra os dois mantendo no mínimo
-       essa distância, afastando só se eles se separarem (nunca além
-       do mapa inteiro) */
+  if(arena.zoom>0){
+    /* zoom seguindo o personagem: 1x = distância do X1, 2x = dobro,
+       3x = triplo dessa distância; com 2 humanos enquadra os dois
+       mantendo no mínimo a distância escolhida (nunca além do mapa) */
     var focus=arenaCameraFocus();
     var fitZ=Math.max((focus.spanX/2+2.3)/(vTan*aspect),
       (focus.spanY+4.4)/(2*vTan));
-    targetZ=Math.min(Math.max(arenaX1ZoomZ(aspect),fitZ),whole.z);
+    targetZ=Math.min(Math.max(arenaX1ZoomZ(aspect)*arena.zoom,fitZ),whole.z);
     var visHalfW=targetZ*vTan*aspect;
     var maxCamX=Math.max(0,ARENA_MODE_HALF+1-visHalfW*.75);
     targetX=clamp(focus.cx,-maxCamX,maxCamX);
@@ -7804,11 +8037,11 @@ function arenaUpdateIndicators(){
   if(!arena.active){wrap.style.display="none";return;}
   /* no mapa inteiro todo mundo está na tela: indicadores só no zoom
      no personagem (e no zoom do terreno de cima do encolhimento) */
-  if(!arena.zoom&&arena.shrink<.5){wrap.style.display="none";return;}
+  if(!(arena.zoom>0)&&arena.shrink<.5){wrap.style.display="none";return;}
   wrap.style.display="block";
   var els=arenaEnsureIndicators();
   var fighters=arenaFighters();
-  var humans=fighters.filter(function(f){return f.human&&!f.ko&&f.hp>0;});
+  var humans=fighters.filter(function(f){return (f.human===1||f.human===2)&&!f.ko&&f.hp>0;});
   var ref=humans[0]||null;
   camera.updateMatrixWorld();
   if(!arenaProjV)arenaProjV=new THREE.Vector3();
@@ -7902,7 +8135,8 @@ function beginIntro(){
 function refreshEndButtons(){
   var btn=$("lobbyBtn");
   if(btn)btn.classList.toggle("hidden",
-    !((mode==="online-host"||mode==="online-guest")&&online.connected));
+    !(((mode==="online-host"||mode==="online-guest")&&online.connected)||
+      (typeof ao!=="undefined"&&ao.active)));
 }
 function endRound(winner,loser,timeout){
   if(gameState!=="fight")return;
@@ -7944,12 +8178,14 @@ function finishRoundEnd(){
 }
 function showOnly(id){
   ["homeMenu","menu","skinScreen","controlsScreen","onlineScreen","mapScreen",
-   "modeSelectScreen","arenaConfigScreen","arenaLobbyScreen"].forEach(function(s){
+   "modeSelectScreen","arenaConfigScreen","arenaLobbyScreen",
+   "arenaOnlineScreen","arenaOnlineLobbyScreen"].forEach(function(s){
     $(s).classList.toggle("hidden",s!==id);
   });
 }
 function backToMenu(){
-  if(mode==="online-host"||mode==="online-guest")onlineLeave(true);
+  if(typeof ao!=="undefined"&&ao.active)aoLeave(true);
+  else if(mode==="online-host"||mode==="online-guest")onlineLeave(true);
   arenaCleanup();
   mode="cpu";
   gameState="menu";paused=false;
@@ -8214,13 +8450,16 @@ function chooseMap(id){
       onlineSend({type:"paused",paused:true,mapId:resolved,mapSeq:online.mapSeq,code:online.code});
     }
     if(arena.active){arena.resolvedMap=resolved;arena.mapChoice=resolved;arenaApplySceneScale(true);}
+    if(typeof ao!=="undefined"&&ao.active&&ao.role==="host")ao.config.mapChoice=resolved;
     setPaused(true);
     announce("MAPA: "+mapById(resolved).name.toUpperCase(),false,1300);
     return;
   }
   if(mapFlow.context==="arenaEnd"){
     arena.mapChoice=resolved;arena.resolvedMap=resolved;
-    arenaStartMatch();
+    if(typeof ao!=="undefined"&&ao.active&&ao.role==="host")ao.config.mapChoice=resolved;
+    if(typeof ao!=="undefined"&&ao.active&&ao.role==="host")aoHostStartMatch(true);
+    else arenaStartMatch();
     return;
   }
   /* local ou revanche: começa a luta no mapa escolhido */
@@ -8430,11 +8669,14 @@ $("homeLocal").addEventListener("click",function(){
   audio();openModeSelect();
 });
 $("modeX1").addEventListener("click",function(){
-  audio();arenaCleanup();mode="cpu";humanSide=0;
+  audio();
+  if(modeSelectContext==="online"){onlineOpen();return;}
+  arenaCleanup();mode="cpu";humanSide=0;
   skinFlow={type:"cpu",step:0,charKey:"victor",p1CharKey:"victor"};
   openRoster();
 });
-$("modeArena").addEventListener("click",function(){audio();openArenaConfig();});
+$("modeArena").addEventListener("click",function(){audio();
+  if(modeSelectContext==="online")aoOpenEntry();else openArenaConfig();});
 $("modeSelectBack").addEventListener("click",function(){audio();showOnly("homeMenu");});
 $("arenaConfigBack").addEventListener("click",function(){audio();openModeSelect();});
 $("arenaConfigNext").addEventListener("click",function(){audio();arenaStartSelection();});
@@ -8479,8 +8721,15 @@ $("selectBack").addEventListener("click",function(){
   skinFlow={type:"cpu",step:0,charKey:"victor",p1CharKey:"victor"};
   mode="cpu";clearFighterSelection();showOnly("homeMenu");
 });
-$("homeOnline").addEventListener("click",function(){audio();onlineOpen();});
+$("homeOnline").addEventListener("click",function(){audio();onlineLeave(false);openModeSelect("online");});
 $("rematchBtn").addEventListener("click",function(){
+  if(arena.active&&arena.online){
+    audio();
+    if(ao.role==="host")aoHostStartMatch(true);
+    else{aoSend({type:"aoRematch",matchId:ao.matchId});
+      $("winner-sub").textContent="PEDIDO DE REVANCHE ENVIADO AO ANFITRIÃO…";}
+    return;
+  }
   if(arena.active){audio();arenaStartMatch();return;}
   if(mode==="online-guest"){
     onlineSend({type:"rematch",code:online.code,matchId:online.matchId});
@@ -8497,6 +8746,7 @@ $("rematchBtn").addEventListener("click",function(){
    cliques simultâneos e mensagens antigas — a conexão e o código se mantêm. */
 function changeCharacterFromEnd(){
   audio();
+  if(arena.active&&arena.online)return aoRequestLobbyReturn();
   if(arena.active){
     if(gameState!=="matchEnd")return false;
     paused=false;gameState="menu";stateT=0;timeScale=1;slowmoT=0;hitstop=0;shake=0;
@@ -8531,7 +8781,9 @@ function changeCharacterFromEnd(){
   return true;
 }
 $("changeCharBtn").addEventListener("click",function(){changeCharacterFromEnd();});
-$("lobbyBtn").addEventListener("click",function(){requestOnlineLobby();});
+$("lobbyBtn").addEventListener("click",function(){
+  if(typeof ao!=="undefined"&&ao.active)aoRequestLobbyReturn();
+  else requestOnlineLobby();});
 $("menuBtn").addEventListener("click",backToMenu);
 $("pauseMenuBtn").addEventListener("click",backToMenu);
 $("resumeBtn").addEventListener("click",togglePause);
@@ -8636,6 +8888,7 @@ document.addEventListener("webkitfullscreenchange",function(){setTimeout(fitCame
 var onlinePickCharKey="victor";
 var onlinePickSkinId=selectedSkinId.victor;
 function onlineSend(msg){
+  if(typeof ao!=="undefined"&&ao.active&&ao.role==="host"){aoBroadcast(msg);return;}
   if(online.conn&&online.conn.open){try{online.conn.send(msg);}catch(e){}}
 }
 /* Eventos sonoros da luta: o anfitrião enfileira os SFX da simulação e
@@ -8643,7 +8896,8 @@ function onlineSend(msg){
    para ignorar lote repetido/antigo. Menu/contagem/pronto são locais. */
 function queueSfxBroadcast(name,arg){
   if(typeof mode==="undefined"||mode!=="online-host")return;
-  if(typeof online==="undefined"||!online||!online.connected)return;
+  if(typeof online==="undefined"||!online)return;
+  if(!online.connected&&!(typeof ao!=="undefined"&&ao.active&&ao.role==="host"&&aoGuestCount()>0))return;
   if(typeof gameState==="undefined"||gameState==="menu")return;
   if(name.indexOf("ui")===0||name==="ready"||name==="countdown")return;
   online.sfxQueue.push({n:name,a:(typeof arg==="boolean"||typeof arg==="number")?arg:null});
@@ -8656,7 +8910,8 @@ function flushSfxBroadcast(){
   online.sfxFlushTimer=0;
   if(!online.sfxQueue.length)return;
   var events=online.sfxQueue;online.sfxQueue=[];
-  if(mode!=="online-host"||!online.connected)return;
+  if(mode!=="online-host")return;
+  if(!online.connected&&!(typeof ao!=="undefined"&&ao.active&&aoGuestCount()>0))return;
   onlineSend({type:"sfx",seq:++online.sfxSeq,matchId:online.matchId,
     code:online.code,events:events});
 }
@@ -8754,6 +9009,7 @@ function onlineOpen(){
   $("onlineScreen").scrollTop=0;
 }
 function onlineLeave(notify){
+  if(typeof ao!=="undefined"&&ao.active)aoTeardown(false);
   online.leaving=true;
   if(notify)onlineSend({type:"bye"});
   if(online.conn){try{online.conn.close();}catch(e){}online.conn=null;}
@@ -9173,6 +9429,7 @@ function fighterSnapshot(f){
     ko:f.ko,koT:f.koT,doubleJumpT:f.doubleJumpT,doubleJumpUsed:f.doubleJumpUsed,flashT:f.flashT};
 }
 function sendSnapshot(){
+  if(arena.active&&arena.online){aoSendSnapshot();return;}
   if(mode!=="online-host"||!online.conn||!online.conn.open)return;
   onlineSend({type:"snap",seq:++online.snapSeq,gs:gameState,round:round,timer:roundTimer,mapId:isMapId(online.mapId)?online.mapId:currentMapId,mapSeq:online.mapSeq,code:online.code,matchId:online.matchId,
     skins:[F[0].skin.id,F[1].skin.id],
@@ -9201,6 +9458,7 @@ function sendGuestInput(rawDt){
   }
 }
 function applyGuestSnapshot(dt){
+  if(arena.online){aoApplySnapshot(dt);return;}
   if(online.inLobby)return;
   var curr=online.snapCurr;
   if(!curr)return;
@@ -9396,6 +9654,979 @@ $("onlineBack").addEventListener("click",function(){
   updateMusic();
 });
 addEventListener("beforeunload",function(){onlineSend({type:"bye"});});
+
+
+/* ================= MODO ARENA ONLINE (PeerJS / WebRTC, até 8) =================
+   Mesmo desenho do X1 online, estendido: o anfitrião é a autoridade do
+   lobby (nickname, personagem+skin sem repetir, equipes equilibradas,
+   configuração) e simula a partida inteira (humanos remotos entram como
+   inputs, bots rodam no anfitrião); cada convidado envia inputs e
+   renderiza snapshots interpolados de todos os lutadores. O nickname é
+   obrigatório antes de criar/entrar na sala, fica salvo neste aparelho e
+   aparece SOMENTE nos cards do topo durante a luta e no lobby — vitória,
+   anúncios e indicadores usam o nome do personagem/equipe. */
+var ao={active:false,role:"",code:"",peer:null,conns:{},players:[],myId:"",myNick:"",
+  config:{format:"ffa",total:8,botLevel:1,bestOf:3,friendlyFire:false,mapChoice:"arena"},
+  inLobby:true,matchId:0,snapSeq:0,lastSnapSeq:0,snapPrev:null,snapCurr:null,
+  inputs:{},nextId:2,leaving:false,shownEnd:false,joinTimer:0,lastRound:0,
+  lobbyStatus:"",lobbyStatusErr:false};
+function aoGuestCount(){return Object.keys(ao.conns).length;}
+function aoBroadcast(msg){
+  Object.keys(ao.conns).forEach(function(id){
+    var c=ao.conns[id];
+    if(c&&c.open){try{c.send(msg);}catch(e){}}
+  });
+}
+function aoSend(msg){
+  if(ao.role==="host"){aoBroadcast(msg);return;}
+  if(online.conn&&online.conn.open){try{online.conn.send(msg);}catch(e){}}
+}
+function aoTotal(){
+  if(ao.config.format==="2x2")return 4;
+  if(ao.config.format==="4x4")return 8;
+  return clamp(ao.config.total,3,8);
+}
+function aoIsTeams(){return ao.config.format==="2x2"||ao.config.format==="4x4";}
+function aoMyPlayer(){
+  for(var i=0;i<ao.players.length;i++)if(ao.players[i].id===ao.myId)return ao.players[i];
+  return null;
+}
+function aoSyncArenaConfig(){
+  arena.format=ao.config.format;arena.total=ao.config.total;
+  arena.botLevel=ao.config.botLevel;arena.bestOf=ao.config.bestOf;
+  arena.friendlyFire=!!ao.config.friendlyFire;arena.mapChoice=ao.config.mapChoice;
+}
+function aoCleanNick(raw){
+  return String(raw||"").replace(/[<>&"'`]/g,"").replace(/\s+/g," ").trim().slice(0,14);
+}
+function aoSetEntryStatus(text,isErr){
+  var el=$("aoEntryStatus");el.textContent=text;el.classList.toggle("err",!!isErr);
+}
+function aoSetLobbyStatus(text,isErr){
+  ao.lobbyStatus=text;ao.lobbyStatusErr=!!isErr;
+  var el=$("aoLobbyStatus");if(el){el.textContent=text;el.classList.toggle("err",!!isErr);}
+}
+function aoReadNick(){
+  var input=$("aoNick"),nick=aoCleanNick(input.value);
+  input.value=nick;
+  if(!nick){
+    input.classList.add("err");
+    aoSetEntryStatus("Coloque seu nickname antes de criar ou entrar na sala — sem nickname não dá para jogar o Arena online.",true);
+    input.focus();
+    return null;
+  }
+  input.classList.remove("err");
+  ao.myNick=nick;
+  try{window.localStorage.setItem("rhemaFight.nickname",nick);}catch(e){}
+  return nick;
+}
+function aoRenderEntryPick(){
+  renderOnlineCharPick("aoEntryChars",onlinePickCharKey,false,function(charKey){
+    onlinePickCharKey=charKey;onlinePickSkinId=selectedSkinId[charKey];aoRenderEntryPick();
+  });
+  renderOnlineSkinPick("aoEntrySkins",onlinePickCharKey,onlinePickSkinId,false,function(skin){
+    onlinePickSkinId=skin.id;rememberSkin(skin);aoRenderEntryPick();
+  });
+}
+function aoOpenEntry(){
+  onlineLeave(false);
+  arenaCleanup();
+  mode="cpu";humanSide=0;gameState="menu";paused=false;
+  var saved="";
+  try{saved=window.localStorage.getItem("rhemaFight.nickname")||"";}catch(e){}
+  if(saved)$("aoNick").value=aoCleanNick(saved);
+  $("aoNick").classList.remove("err");
+  aoRenderEntryPick();
+  aoSetEntryStatus("Coloque seu nickname, escolha personagem e skin (sem repetir personagem + skin com outro jogador) e crie ou entre numa sala.",false);
+  showOnly("arenaOnlineScreen");
+  $("arenaOnlineScreen").scrollTop=0;
+  updateMusic();
+}
+function aoTeardown(notify){
+  if(notify&&ao.active){
+    try{aoSend({type:"bye"});}catch(e){}
+  }
+  ao.leaving=true;
+  clearTimeout(ao.joinTimer);ao.joinTimer=0;
+  Object.keys(ao.conns).forEach(function(id){
+    try{ao.conns[id].close();}catch(e){}
+  });
+  ao.conns={};
+  if(ao.peer){try{ao.peer.destroy();}catch(e){}ao.peer=null;}
+  ao.active=false;ao.role="";ao.players=[];ao.myId="";ao.inLobby=true;
+  ao.inputs={};ao.snapPrev=null;ao.snapCurr=null;ao.shownEnd=false;
+  arena.online=false;arena.onlineRole="";
+  setTimeout(function(){ao.leaving=false;},60);
+}
+function aoLeave(notify){aoTeardown(notify);}
+function aoRebalanceTeams(){
+  var counts=[0,0];
+  ao.players.forEach(function(pl){
+    pl.team=counts[0]<=counts[1]?0:1;counts[pl.team]++;
+  });
+}
+function aoTakenSkinIds(exceptId){
+  return ao.players.filter(function(pl){return pl.id!==exceptId;})
+    .map(function(pl){return pl.skinId;});
+}
+function aoFreeSkinId(preferredId,exceptId){
+  var taken=aoTakenSkinIds(exceptId);
+  if(preferredId&&skinById(preferredId)&&taken.indexOf(preferredId)<0)return preferredId;
+  var pref=skinById(preferredId);
+  if(pref){
+    var sameChar=SKINS[pref.charKey].filter(function(sk){return taken.indexOf(sk.id)<0;});
+    if(sameChar.length)return sameChar[0].id;
+  }
+  for(var i=0;i<CHAR_ORDER.length;i++){
+    var list=SKINS[CHAR_ORDER[i]];
+    for(var j=0;j<list.length;j++)if(taken.indexOf(list[j].id)<0)return list[j].id;
+  }
+  return preferredId;
+}
+function aoDedupeNick(nick){
+  var base=nick,out=nick,n=2;
+  function taken(v){
+    return ao.players.some(function(pl){
+      return pl.nick.toLowerCase()===v.toLowerCase();});
+  }
+  while(taken(out)){
+    var suffix=" "+n;
+    out=base.slice(0,14-suffix.length)+suffix;n++;
+  }
+  return out;
+}
+function aoLobbyStateMsg(){
+  return {type:"aoLobby",code:ao.code,config:ao.config,
+    players:ao.players.map(function(pl){
+      return {id:pl.id,nick:pl.nick,skinId:pl.skinId,team:pl.team,
+        ready:!!pl.ready,host:!!pl.host};})};
+}
+function aoBroadcastLobby(){
+  aoBroadcast(aoLobbyStateMsg());
+  aoRenderLobby();
+}
+function aoConfigSummaryText(){
+  var total=aoTotal(),humans=ao.players.length,bots=Math.max(0,total-humans);
+  var ready=ao.players.filter(function(pl){return pl.ready;}).length;
+  var txt=(ao.config.format==="2x2"?"EQUIPES 2×2":ao.config.format==="4x4"?"EQUIPES 4×4":"TODOS CONTRA TODOS")+
+    " · "+total+" lutadores ("+humans+" humano"+(humans===1?"":"s")+" + "+bots+" bot"+
+    (bots===1?"":"s")+" "+arenaBotLabel(ao.config.botLevel).toLowerCase()+") · melhor de "+
+    ao.config.bestOf+" · fogo amigo "+(ao.config.friendlyFire?"LIGADO":"desligado")+
+    " · mapa: "+mapById(ao.config.mapChoice).name+" · prontos: "+ready+"/"+humans+
+    ". Partida de 2:00 — aos 1:00 a arena encolhe até sobrar só o terreno de cima (60%).";
+  if(humans>total)txt+=" ⚠ Há mais humanos ("+humans+") que vagas ("+total+") — o anfitrião precisa aumentar o total ou mudar o formato.";
+  return txt;
+}
+function aoStartProblem(){
+  var total=aoTotal();
+  if(ao.players.length>total)
+    return "Há "+ao.players.length+" humanos para "+total+" vagas — aumente o total de jogadores ou mude o formato.";
+  if(aoIsTeams()){
+    var perTeam=total/2;
+    for(var t=0;t<2;t++){
+      var c=ao.players.filter(function(pl){return pl.team===t;}).length;
+      if(c>perTeam)return "A "+arenaTeamName(t).toLowerCase()+" tem "+c+" humanos para "+perTeam+" vagas.";
+    }
+  }
+  if(total<3)return "O Modo Arena precisa de no mínimo 3 participantes contando os bots.";
+  if(!ao.players.length||!ao.players.every(function(pl){return pl.ready;}))
+    return "Aguardando todos marcarem “ESTOU PRONTO” (mínimo de 3 participantes contando os bots).";
+  return "";
+}
+function aoRenderPick(){
+  var me=aoMyPlayer();if(!me)return;
+  var mySkin=skinById(me.skinId)||defaultSkin("victor");
+  var taken=aoTakenSkinIds(ao.myId);
+  var wrap=$("aoLobbyChars");wrap.innerHTML="";
+  CHAR_ORDER.forEach(function(charKey){
+    var free=SKINS[charKey].filter(function(sk){return taken.indexOf(sk.id)<0;});
+    var shown=skinById(selectedSkinId[charKey]);
+    if(!shown||taken.indexOf(shown.id)>=0)shown=free[0]||SKINS[charKey][0];
+    var b=document.createElement("button");
+    b.type="button";b.disabled=!free.length;
+    var on=mySkin.charKey===charKey;
+    b.className=on?"on":"";b.setAttribute("aria-pressed",on?"true":"false");
+    b.setAttribute("aria-label","Escolher "+CHARS[charKey].name+
+      (free.length?", poder "+shown.powerLabel:" — todas as skins já escolhidas"));
+    b.innerHTML='<img src="'+shown.full+'" alt="'+CHARS[charKey].name+'">'+
+      '<span>'+CHARS[charKey].name+'</span><small>'+
+      (free.length?"Poder: "+shown.powerLabel:"JÁ ESCOLHIDO")+'</small>';
+    b.addEventListener("click",function(){
+      audio();
+      var preferred=selectedSkinId[charKey];
+      aoRequestPick(taken.indexOf(preferred)<0?preferred:free[0].id);
+    });
+    wrap.appendChild(b);
+  });
+  var swrap=$("aoLobbySkins");swrap.innerHTML="";
+  SKINS[mySkin.charKey].forEach(function(skin){
+    var isTaken=taken.indexOf(skin.id)>=0;
+    var b=document.createElement("button");
+    b.type="button";b.disabled=isTaken;
+    var on=me.skinId===skin.id;
+    b.className=on?"on":"";b.setAttribute("aria-pressed",on?"true":"false");
+    b.innerHTML='<img src="'+skin.full+'" alt="'+CHARS[skin.charKey].name+' — skin '+skin.skinName+'">'+
+      '<span>'+skin.skinName.toUpperCase()+'</span><small>'+
+      (isTaken?"JÁ ESCOLHIDO POR OUTRO JOGADOR":CHARS[skin.charKey].name+" · Poder: "+skin.powerLabel)+'</small>';
+    b.addEventListener("click",function(){audio();aoRequestPick(skin.id);});
+    swrap.appendChild(b);
+  });
+}
+function aoRenderLobby(){
+  if(!ao.active)return;
+  aoSyncArenaConfig();
+  var isHost=ao.role==="host",total=aoTotal(),teams=aoIsTeams();
+  $("aoLobbySubtitle").textContent=(teams?(ao.config.format==="2x2"?"EQUIPES 2×2":"EQUIPES 4×4"):"TODOS CONTRA TODOS")+" · LOBBY DA SALA";
+  $("aoRoomCode").textContent=ao.code||"······";
+  $("aoCodeLabel").textContent=isHost?"CÓDIGO DA SALA — PASSE PARA OS AMIGOS":"CÓDIGO DA SALA";
+  $("aoCopyRow").style.display=isHost?"flex":"none";
+  var grid=$("aoLobbyGrid");grid.innerHTML="";
+  ao.players.forEach(function(pl){
+    var skin=skinById(pl.skinId)||defaultSkin("victor");
+    var card=document.createElement("div");
+    card.className="arena-lobby-card"+(teams?" team"+pl.team:"");
+    card.innerHTML='<img src="'+skin.full+'" alt="'+CHARS[skin.charKey].name+" — skin "+skin.skinName+'">'+
+      '<div class="alb-body"><h3>'+escHtml(pl.nick)+'</h3>'+
+      '<p>'+CHARS[skin.charKey].name+" · "+escHtml(skin.skinName)+
+      "<br>Poder: "+skin.powerLabel+(pl.host?" · ANFITRIÃO":"")+'</p>'+
+      (teams?'<span class="arena-team-tag">'+arenaTeamName(pl.team)+'</span>':"")+
+      '<span class="ao-ready-tag'+(pl.ready?" ok":"")+'">'+(pl.ready?"PRONTO ✓":"NÃO PRONTO")+'</span>'+
+      (pl.id===ao.myId?'<span class="ao-you-tag">VOCÊ</span>':"")+
+      '</div>';
+    grid.appendChild(card);
+  });
+  /* vagas de bot que completam a partida */
+  var botCount=Math.max(0,total-ao.players.length);
+  var teamCounts=[0,0];
+  ao.players.forEach(function(pl){teamCounts[pl.team]++;});
+  for(var bi=0;bi<botCount;bi++){
+    var bteam=teamCounts[0]<=teamCounts[1]?0:1;teamCounts[bteam]++;
+    var bcard=document.createElement("div");
+    bcard.className="arena-lobby-card ao-bot"+(teams?" team"+bteam:"");
+    bcard.innerHTML='<div class="ao-bot-face">BOT</div><div class="alb-body"><h3>BOT '+
+      arenaBotLabel(ao.config.botLevel)+'</h3><p>Completa a partida<br>personagem sorteado sem repetir</p>'+
+      (teams?'<span class="arena-team-tag">'+arenaTeamName(bteam)+'</span>':"")+'</div>';
+    grid.appendChild(bcard);
+  }
+  $("aoLobbySummary").textContent=aoConfigSummaryText();
+  /* configuração: só o anfitrião mexe; convidado vê o estado */
+  function segState(attr,value){
+    document.querySelectorAll("["+attr+"]").forEach(function(b){
+      var on=b.getAttribute(attr)===String(value);
+      b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+      b.disabled=!isHost;
+    });
+  }
+  segState("data-ao-format",ao.config.format);
+  segState("data-ao-total",total);
+  segState("data-ao-bot",ao.config.botLevel);
+  segState("data-ao-rounds",ao.config.bestOf);
+  segState("data-ao-ff",ao.config.friendlyFire?"1":"0");
+  document.querySelectorAll("[data-ao-total]").forEach(function(b){b.disabled=!isHost||teams;});
+  $("aoTotalField").style.opacity=teams?".45":"1";
+  var mgrid=$("aoMapGrid");mgrid.innerHTML="";
+  MAPS.forEach(function(m){
+    var b=document.createElement("button");
+    b.type="button";b.disabled=!isHost;
+    b.className=m.id===ao.config.mapChoice?"on":"";
+    b.setAttribute("aria-pressed",m.id===ao.config.mapChoice?"true":"false");
+    b.setAttribute("aria-label","Mapa "+m.name+": "+m.desc);
+    b.innerHTML='<span class="map-preview">'+mapPreviewSVG(m.id)+'</span>'+
+      '<span class="map-name">'+m.name.toUpperCase()+'</span>';
+    b.addEventListener("click",function(){
+      audio();aoHostSetConfig({mapChoice:m.id});
+    });
+    mgrid.appendChild(b);
+  });
+  $("aoConfigNote").textContent=isHost?
+    "Você é o anfitrião: formato, total, bots, rounds, fogo amigo e mapa valem para todos. Inicie quando todos estiverem prontos.":
+    "O anfitrião configura formato, bots, rounds, fogo amigo e mapa. Escolha seu personagem e marque “ESTOU PRONTO”.";
+  aoRenderPick();
+  var me=aoMyPlayer();
+  var readyBtn=$("aoReadyBtn");
+  readyBtn.textContent=me&&me.ready?"PRONTO ✓ — TOQUE PARA DESMARCAR":"ESTOU PRONTO";
+  var startBtn=$("aoStartBtn");
+  startBtn.classList.toggle("hidden",!isHost);
+  if(isHost){
+    var problem=aoStartProblem();
+    startBtn.disabled=!!problem;
+    startBtn.textContent=problem?"INICIAR PARTIDA":"INICIAR PARTIDA ▶";
+    startBtn.title=problem||"Começar a partida com todos os participantes";
+  }
+  if(ao.lobbyStatus)aoSetLobbyStatus(ao.lobbyStatus,ao.lobbyStatusErr);
+  if(ao.inLobby){
+    showOnly("arenaOnlineLobbyScreen");
+  }
+  updateMusic();
+}
+function aoRequestPick(skinId){
+  if(!ao.active||!ao.inLobby)return;
+  if(ao.role==="host")aoHostApplyPick(ao.myId,skinId,null);
+  else aoSend({type:"aoPick",skinId:skinId});
+}
+function aoHostApplyPick(playerId,skinId,conn){
+  var pl=null;
+  ao.players.forEach(function(x){if(x.id===playerId)pl=x;});
+  if(!pl||!skinById(skinId))return false;
+  var conflict=ao.players.some(function(x){return x.id!==playerId&&x.skinId===skinId;});
+  if(conflict){
+    var skin=skinById(skinId);
+    var msg="Essa skin ("+CHARS[skin.charKey].name+" · "+skin.skinName+") já foi escolhida por outro jogador — quem escolheu primeiro fica com ela. Escolha outra skin ou personagem.";
+    if(conn&&conn.open){try{conn.send({type:"aoNotice",text:msg,isErr:true});}catch(e){}}
+    else aoSetLobbyStatus(msg,true);
+    return false;
+  }
+  pl.skinId=skinId;pl.ready=false;
+  if(playerId===ao.myId){
+    onlinePickCharKey=skinById(skinId).charKey;onlinePickSkinId=skinId;
+    rememberSkin(skinById(skinId));
+  }
+  aoSetLobbyStatus("Personagem atualizado. Marque “ESTOU PRONTO” quando estiver tudo certo.",false);
+  aoBroadcastLobby();
+  return true;
+}
+function aoHostSetConfig(patch){
+  if(ao.role!=="host"||!ao.inLobby)return;
+  if(patch.format&&["ffa","2x2","4x4"].indexOf(patch.format)>=0)ao.config.format=patch.format;
+  if(typeof patch.total==="number")ao.config.total=clamp(patch.total,3,8);
+  if(typeof patch.botLevel==="number")ao.config.botLevel=clamp(patch.botLevel,0,2);
+  if([3,5,7].indexOf(patch.bestOf)>=0)ao.config.bestOf=patch.bestOf;
+  if(typeof patch.friendlyFire==="boolean")ao.config.friendlyFire=patch.friendlyFire;
+  if(patch.mapChoice&&(isMapId(patch.mapChoice)||patch.mapChoice==="random"))
+    ao.config.mapChoice=patch.mapChoice;
+  aoRebalanceTeams();
+  if(isMapId(ao.config.mapChoice))setMap(ao.config.mapChoice);
+  aoBroadcastLobby();
+}
+function aoSetReady(playerId,ready){
+  var pl=null;
+  ao.players.forEach(function(x){if(x.id===playerId)pl=x;});
+  if(!pl)return;
+  pl.ready=!!ready;
+  if(pl.ready)SFX.ready();
+  aoBroadcastLobby();
+}
+function aoBuildParticipants(){
+  var total=aoTotal(),teams=aoIsTeams(),slots=[];
+  ao.players.forEach(function(pl,i){
+    slots.push({playerId:pl.id,nick:pl.nick,skinId:pl.skinId,
+      team:teams?pl.team:i,human:1,botLevel:ao.config.botLevel});
+  });
+  while(slots.length<total){
+    var team=slots.length;
+    if(teams){
+      var c0=slots.filter(function(x){return x.team===0;}).length;
+      var c1=slots.filter(function(x){return x.team===1;}).length;
+      team=c0<=c1?0:1;
+    }
+    slots.push({playerId:null,nick:"",skinId:null,team:team,human:0,
+      botLevel:ao.config.botLevel});
+  }
+  var taken=slots.filter(function(x){return x.skinId;}).map(function(x){return x.skinId;});
+  var pool=[];
+  CHAR_ORDER.forEach(function(k){SKINS[k].forEach(function(sk){
+    if(taken.indexOf(sk.id)<0)pool.push(sk.id);
+  });});
+  for(var i=pool.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1)),tmp=pool[i];pool[i]=pool[j];pool[j]=tmp;
+  }
+  var pi=0;
+  slots.forEach(function(slot){if(!slot.skinId)slot.skinId=pool[pi++];});
+  if(teams)slots.sort(function(a,b){
+    return a.team-b.team||((b.human?1:0)-(a.human?1:0));});
+  return slots;
+}
+function aoHostStartMatch(rematch){
+  if(!ao.active||ao.role!=="host")return false;
+  var problem=rematch?"":aoStartProblem();
+  if(!rematch&&problem){aoSetLobbyStatus(problem,true);aoRenderLobby();return false;}
+  if(ao.players.length>aoTotal()){
+    var msg="Há mais humanos que vagas — aumente o total ou mude o formato no lobby.";
+    if(ao.inLobby)aoSetLobbyStatus(msg,true);
+    else $("winner-sub").textContent=msg.toUpperCase();
+    return false;
+  }
+  aoSyncArenaConfig();
+  arena.participants=aoBuildParticipants();
+  arena.resolvedMap=ao.config.mapChoice==="random"?randomMapId():ao.config.mapChoice;
+  ao.matchId++;online.matchId=ao.matchId;online.code=ao.code;
+  online.inLobby=false;ao.inLobby=false;ao.shownEnd=false;ao.inputs={};
+  online.mapId=arena.resolvedMap;online.hostMapId=arena.resolvedMap;
+  arena.online=true;arena.onlineRole="host";
+  aoBroadcast({type:"aoStart",code:ao.code,matchId:ao.matchId,config:ao.config,
+    participants:arena.participants,resolvedMap:arena.resolvedMap});
+  arenaStartMatch(true);
+  return true;
+}
+function aoGuestStartMatch(msg){
+  ao.config=msg.config||ao.config;
+  aoSyncArenaConfig();
+  arena.participants=(msg.participants||[]).map(function(slot){
+    return {playerId:slot.playerId||null,nick:slot.nick||"",skinId:slot.skinId,
+      team:slot.team,human:slot.human,botLevel:slot.botLevel};});
+  arena.resolvedMap=isMapId(msg.resolvedMap)?msg.resolvedMap:"arena";
+  ao.matchId=msg.matchId||ao.matchId;online.matchId=ao.matchId;online.code=ao.code;
+  online.inLobby=false;ao.inLobby=false;ao.shownEnd=false;
+  ao.snapPrev=null;ao.snapCurr=null;ao.lastSnapSeq=0;ao.lastRound=0;
+  online.hostMapId=arena.resolvedMap;online.mapId=arena.resolvedMap;
+  arena.online=true;arena.onlineRole="guest";
+  arenaStartMatch(true);
+}
+function aoRemoteIntent(f){
+  var st=ao.inputs[f.playerId]||{move:0,block:false,pressed:{}};
+  var it={move:st.move||0,jump:!!st.pressed.jump,block:!!st.block,
+    punch:!!st.pressed.punch,kick:!!st.pressed.kick,
+    power:!!st.pressed.power,special:!!st.pressed.special};
+  st.pressed={};
+  return it;
+}
+function aoSendSnapshot(){
+  if(!ao.active||ao.role!=="host")return;
+  aoBroadcast({type:"aoSnap",code:ao.code,seq:++ao.snapSeq,matchId:ao.matchId,
+    gs:gameState,round:round,timer:roundTimer,paused:paused,
+    shrink:arena.shrink,safeHalf:arena.safeHalf,scores:arena.scores.slice(),
+    mapId:arena.resolvedMap,endInfo:arena.endInfo,
+    F:AF.slice(0,arena.participants.length).map(function(f){
+      var s=fighterSnapshot(f);
+      s.groundY=f.groundY;s.team=f.team;s.eliminated=!!f.eliminated;
+      s.fallDeath=!!f.fallDeath;s.superJumpT=f.superJumpT;s.skinId=f.skin.id;
+      return s;
+    }),
+    proj:projectiles.map(function(p){
+      return {id:p.id,x:p.group.position.x,y:p.group.position.y,kind:p.kind,
+        visual:p.visual,fire:p.fire,vx:p.vx,vy:p.vy,dir:p.dir,len:p.len,
+        owner:AF.indexOf(p.owner),big:!!p.big};})});
+}
+function aoApplySnapshot(dt){
+  if(ao.inLobby)return;
+  var curr=ao.snapCurr;
+  if(!curr)return;
+  var prev=ao.snapPrev,now=performance.now();
+  var age=clamp((now-curr._recv)/1000,0,.25);
+  var alpha=1;
+  if(prev&&curr._recv>prev._recv)
+    alpha=clamp(((now-70)-prev._recv)/(curr._recv-prev._recv),0,1);
+  if(isMapId(curr.mapId)&&currentMapId!==curr.mapId){
+    online.hostMapId=curr.mapId;setMap(curr.mapId);
+    arena.resolvedMap=curr.mapId;arenaApplySceneScale(true);
+  }
+  var prevGs=gameState;
+  gameState=curr.gs;round=curr.round;roundTimer=Math.max(0,curr.timer-age);
+  arena.shrink=curr.shrink||0;
+  arena.safeHalf=typeof curr.safeHalf==="number"?curr.safeHalf:ARENA_MODE_HALF;
+  arena.scores=curr.scores||[0,0];
+  if(!!curr.paused!==paused)setPaused(!!curr.paused);
+  if(round!==ao.lastRound||(prevGs!=="intro"&&gameState==="intro")){
+    ao.lastRound=round;
+    arena.zoom=0;arenaRefreshZoomBtn();arena.camSnap=true;
+    arenaBuildCards();
+  }
+  (curr.F||[]).forEach(function(s,i){
+    var f=AF[i];if(!f||!s)return;
+    var ps=(prev&&prev.F&&prev.F[i])?prev.F[i]:s;
+    if(s.skinId&&f.skin.id!==s.skinId)setFighterSkin(f,s.skinId);
+    f.x=lerp(ps.x,s.x,alpha);f.y=lerp(ps.y,s.y,alpha);
+    f.vx=s.vx;f.vy=s.vy;f.facing=s.facing;f.groundY=s.groundY||0;f.team=s.team;
+    f.hp=lerp(ps.hp,s.hp,alpha);f.meter=lerp(ps.meter,s.meter,alpha);f.wins=s.wins;
+    f.action=s.action;f.actionT=s.actionT+age;f.stun=s.stun;f.blocking=s.blocking;
+    f.moving=s.moving;f.walkPhase=s.walkPhase;
+    f.slowT=Math.max(0,s.slowT-age);f.burnT=Math.max(0,s.burnT-age);
+    f.frozenT=Math.max(0,s.frozenT-age);f.ignitedT=Math.max(0,s.ignitedT-age);
+    f.handsT=Math.max(0,(s.handsT||0)-age);f.handsCD=Math.max(0,(s.handsCD||0)-age);
+    f.laserWarnT=Math.max(0,(s.laserWarnT||0)-age);
+    f.laserT=Math.max(0,(s.laserT||0)-age);f.laserLen=s.laserLen||0;f.laserHit=!!s.laserHit;
+    f.paralyzedT=Math.max(0,(s.paralyzedT||0)-age);f.chainPendingT=s.chainPendingT||0;
+    f.waterSuspendT=Math.max(0,(s.waterSuspendT||0)-age);f.waterSuspendY=s.waterSuspendY||0;
+    f.visorT=Math.max(0,(s.visorT||0)-age);f.glassesOffT=Math.max(0,(s.glassesOffT||0)-age);
+    f.shieldT=Math.max(0,(s.shieldT||0)-age);f.shieldCD=Math.max(0,(s.shieldCD||0)-age);
+    f.reflectT=Math.max(0,(s.reflectT||0)-age);f.invertT=Math.max(0,(s.invertT||0)-age);
+    f.electricT=Math.max(0,(s.electricT||0)-age);f.phoenixT=Math.max(0,(s.phoenixT||0)-age);
+    f.kimonoT=Math.max(0,(s.kimonoT||0)-age);f.rootedT=Math.max(0,(s.rootedT||0)-age);
+    f.metalArmsT=Math.max(0,(s.metalArmsT||0)-age);f.metalArmsCD=Math.max(0,(s.metalArmsCD||0)-age);
+    f.metalBodyT=Math.max(0,(s.metalBodyT||0)-age);f.powerCD=Math.max(0,(s.powerCD||0)-age);
+    f.burns=(s.burns||[]).map(function(b){
+      return {rate:b.rate,t:Math.max(0,b.t-age),tick:0,
+        ticksLeft:Math.ceil(Math.max(0,b.t-age)),tag:b.tag};});
+    f.ko=s.ko;f.koT=s.koT+age;f.eliminated=!!s.eliminated;f.fallDeath=!!s.fallDeath;
+    f.doubleJumpT=Math.max(0,s.doubleJumpT-age);f.doubleJumpUsed=s.doubleJumpUsed;
+    f.superJumpT=Math.max(0,(s.superJumpT||0)-age);f.flashT=s.flashT;
+    if(f.ignitedT>0||f.phoenixT>0)for(var j=0;j<2;j++)
+      spawnP(f.x+rand(-.3,.3),f.y+rand(.05,f.char.cfg.height*.95),rand(-.2,.3),
+        rand(-.25,.25),rand(1.1,2.1),rand(-.2,.2),rand(.35,.7),
+        [0xff5a00,0xff8a1a,0xffc23a][j%3],-1.2);
+    if(f.electricT>0)for(var ej=0;ej<2;ej++)
+      spawnP(f.x+rand(-.34,.34),f.y+rand(.08,f.char.cfg.height),rand(-.1,.32),
+        rand(-1.1,1.1),rand(-.4,1),rand(-.2,.2),rand(.12,.28),
+        ej%2?0xffe93a:0xbffcff,0);
+    if(f.waterSuspendT>0&&Math.random()<dt*24)
+      spawnP(f.x+rand(-.3,.3),f.y+f.char.cfg.height*rand(.42,.66),.3,
+        rand(-.25,.25),rand(-.85,-.35),0,rand(.28,.5),
+        Math.random()<.5?0x37c8e8:0xc9f4ff,2.2);
+  });
+  var seen={};
+  (curr.proj||[]).forEach(function(p){
+    seen[p.id]=true;
+    var gp=online.guestProj[p.id];
+    if(!gp){
+      gp={group:makeProjectileGroup(p.visual||(p.fire?"fire":"ice"),!!p.big,
+          p.dir||(p.vx<0?-1:1),p.len||3),
+        spin:rand(0,TAU),fire:p.fire,visual:p.visual||(p.fire?"fire":"ice")};
+      gp.group.position.set(p.x,p.y,0);
+      scene.add(gp.group);
+      online.guestProj[p.id]=gp;
+    }
+    gp.tx=p.x+p.vx*age;gp.ty=p.y+(p.vy||0)*age;gp.vx=p.vx;
+    if((p.visual==="bird"||p.visual==="car")&&p.dir)gp.group.scale.x=p.dir;
+  });
+  for(var gid in online.guestProj){
+    var g=online.guestProj[gid];
+    if(!seen[gid]){scene.remove(g.group);delete online.guestProj[gid];continue;}
+    var k=1-Math.exp(-20*dt);
+    g.group.position.x=lerp(g.group.position.x,g.tx,k);
+    g.group.position.y=lerp(g.group.position.y,g.ty,k);
+    g.spin+=dt*9;
+    if(g.visual!=="bird"&&g.visual!=="wave"&&g.visual!=="car"&&g.visual!=="roots"&&
+       g.visual!=="eyeLaser"&&g.visual!=="lightBeam"){
+      g.group.rotation.z=g.spin;g.group.rotation.y=g.spin*.7;
+    }
+    if(g.visual==="bird"&&g.group.userData.wings)
+      g.group.userData.wings.forEach(function(w,wi){w.rotation.x=Math.sin(elapsed*18+wi*Math.PI)*.65;});
+    if(g.visual==="car"&&g.group.userData.wheels)
+      g.group.userData.wheels.forEach(function(w){w.rotation.z-=g.vx*dt*2.6;});
+    var gcols=projectileParticles(g.visual);
+    for(var t=0;t<2;t++)
+      spawnP(g.group.position.x+rand(-.12,.12),g.group.position.y+rand(-.12,.12),rand(-.1,.18),
+        -g.vx*.14+rand(-.3,.3),rand(-.2,.7),rand(-.2,.2),rand(.3,.6),
+        gcols[t],g.visual==="fire"?-1.4:2);
+  }
+  arenaUpdatePlatformVisuals();
+  arenaUpdateHUD();
+  if(gameState==="matchEnd"){
+    $("touch").classList.remove("playing");
+    if(!ao.shownEnd&&curr.endInfo){
+      ao.shownEnd=true;
+      $("winner-name").textContent=curr.endInfo.label;
+      $("winner-name").style.color=curr.endInfo.color||"#ffd98a";
+      $("winner-sub").textContent=curr.endInfo.sub||"MODO ARENA ONLINE";
+      refreshEndButtons();
+      $("endScreen").classList.remove("hidden");
+      updateMusic();
+    }
+  }else{
+    ao.shownEnd=false;
+    $("endScreen").classList.add("hidden");
+    if(gameState!=="menu")$("touch").classList.add("playing");
+  }
+}
+function aoApplyLobbyReturn(msg){
+  ao.inLobby=true;online.inLobby=true;ao.shownEnd=false;
+  ao.snapPrev=null;ao.snapCurr=null;
+  if(msg&&msg.players)ao.players=msg.players;
+  if(msg&&msg.config)ao.config=msg.config;
+  ao.players.forEach(function(pl){pl.ready=false;});
+  arenaCleanup();
+  paused=false;gameState="menu";stateT=0;timeScale=1;slowmoT=0;hitstop=0;shake=0;
+  $("hud").style.display="none";$("arenaHud").style.display="none";
+  $("topbtns").style.display="none";
+  $("touch").classList.remove("playing");
+  $("endScreen").classList.add("hidden");
+  $("pauseScreen").classList.add("hidden");
+  aoSetLobbyStatus("Vocês voltaram ao lobby da mesma sala ("+ao.code+"), com os mesmos nicknames. Troquem de personagem se quiserem e marquem “ESTOU PRONTO” — o anfitrião inicia a próxima partida.",false);
+  aoRenderLobby();
+  $("arenaOnlineLobbyScreen").scrollTop=0;
+  updateMusic();
+}
+function aoHostLobbyReturn(){
+  if(ao.role!=="host")return false;
+  ao.players.forEach(function(pl){pl.ready=false;});
+  aoRebalanceTeams();
+  var msg={type:"aoLobbyReturn",code:ao.code,matchId:ao.matchId,
+    config:ao.config,players:aoLobbyStateMsg().players};
+  aoBroadcast(msg);
+  aoApplyLobbyReturn(msg);
+  return true;
+}
+function aoRequestLobbyReturn(){
+  if(!ao.active||gameState!=="matchEnd")return false;
+  audio();
+  if(ao.role==="host")return aoHostLobbyReturn();
+  aoSend({type:"aoLobbyReturnReq",matchId:ao.matchId});
+  $("winner-sub").textContent="VOLTANDO AO LOBBY DA SALA…";
+  return true;
+}
+function aoRemovePlayer(playerId){
+  var idx=-1;
+  ao.players.forEach(function(pl,i){if(pl.id===playerId)idx=i;});
+  if(idx<0)return;
+  ao.players.splice(idx,1);
+  delete ao.conns[playerId];
+  delete ao.inputs[playerId];
+  online.connected=aoGuestCount()>0;
+  if(ao.inLobby){
+    aoRebalanceTeams();
+    aoSetLobbyStatus("Um jogador saiu da sala.",false);
+    aoBroadcastLobby();
+    return;
+  }
+  /* no meio da partida: o personagem é eliminado e os outros seguem */
+  var f=null;
+  AF.forEach(function(x){if(x.playerId===playerId)f=x;});
+  announce("UM JOGADOR SAIU",true,1800);
+  if(f&&!f.ko){
+    if(gameState==="fight")arenaEliminate(f,null,"ko");
+    else{
+      f.hp=0;f.ko=true;f.koT=0;f.eliminated=true;f.action=null;f.blocking=false;
+      arenaUpdateHUD();
+    }
+  }
+  aoBroadcastLobby();
+}
+function aoHostData(conn,msg){
+  if(!msg||typeof msg!=="object")return;
+  if(!conn._aoId){
+    if(msg.type!=="aoHello")return;
+    if(!ao.inLobby){
+      try{conn.send({type:"aoReject",text:"A partida dessa sala já começou. Peça para o anfitrião voltar ao lobby ou crie outra sala."});}catch(e){}
+      setTimeout(function(){try{conn.close();}catch(e){}},250);
+      return;
+    }
+    if(ao.players.length>=8){
+      try{conn.send({type:"aoReject",text:"Essa sala já está cheia (8 jogadores)."});}catch(e){}
+      setTimeout(function(){try{conn.close();}catch(e){}},250);
+      return;
+    }
+    var nick=aoCleanNick(msg.nick);
+    if(!nick){
+      try{conn.send({type:"aoReject",text:"Nickname obrigatório: coloque seu nickname antes de entrar na sala."});}catch(e){}
+      setTimeout(function(){try{conn.close();}catch(e){}},250);
+      return;
+    }
+    var id="p"+(ao.nextId++);
+    conn._aoId=id;
+    var wantedSkin=skinById(msg.skinId)?msg.skinId:onlinePickSkinId;
+    var finalSkin=aoFreeSkinId(wantedSkin,id);
+    var finalNick=aoDedupeNick(nick);
+    var counts=[0,0];
+    ao.players.forEach(function(pl){counts[pl.team]++;});
+    ao.players.push({id:id,nick:finalNick,skinId:finalSkin,
+      team:counts[0]<=counts[1]?0:1,ready:false,host:false});
+    ao.conns[id]=conn;
+    online.connected=true;
+    var notices=[];
+    if(finalNick!==nick)notices.push("Já havia um jogador com esse nickname na sala, então o seu ficou “"+finalNick+"” nos cards e no lobby.");
+    if(finalSkin!==wantedSkin){
+      var sk=skinById(finalSkin);
+      notices.push("A skin que você escolheu já estava com outro jogador (quem escolheu primeiro fica). Você entrou com "+CHARS[sk.charKey].name+" · "+sk.skinName+" — troque no lobby se quiser.");
+    }
+    try{conn.send({type:"aoWelcome",code:ao.code,yourId:id,config:ao.config,
+      players:aoLobbyStateMsg().players,notice:notices.join(" ")});}catch(e){}
+    aoSetLobbyStatus("Um jogador entrou na sala. Quando todos estiverem prontos, inicie a partida.",false);
+    aoBroadcastLobby();
+    SFX.bell();
+    return;
+  }
+  var playerId=conn._aoId;
+  switch(msg.type){
+    case "aoPick":
+      if(ao.inLobby)aoHostApplyPick(playerId,msg.skinId,conn);
+      break;
+    case "aoReady":
+      if(ao.inLobby)aoSetReady(playerId,!!msg.ready);
+      break;
+    case "input":
+      if(msg.intent&&gameState!=="menu"&&gameState!=="matchEnd"){
+        var st=ao.inputs[playerId]||(ao.inputs[playerId]={move:0,block:false,pressed:{}});
+        st.move=clamp(msg.intent.move||0,-1,1);st.block=!!msg.intent.block;
+        ["jump","punch","kick","power","special"].forEach(function(k){
+          if(msg.intent[k])st.pressed[k]=true;});
+      }
+      break;
+    case "pauseRequest":togglePause();break;
+    case "mapRequest":
+      if(gameState==="matchEnd")openMapSelection("arenaEnd");
+      else if(paused)openMapSelection("arenaPause");
+      else showRotateHint("Um jogador pediu para trocar de mapa — pause a luta para trocar.");
+      break;
+    case "aoRematch":
+      if(gameState==="matchEnd"&&
+         (typeof msg.matchId!=="number"||msg.matchId===ao.matchId))aoHostStartMatch(true);
+      break;
+    case "aoLobbyReturnReq":
+      if(gameState==="matchEnd")aoHostLobbyReturn();
+      break;
+    case "bye":aoRemovePlayer(playerId);break;
+  }
+}
+function aoHostGone(text){
+  aoTeardown(false);
+  arenaCleanup();
+  mode="cpu";gameState="menu";paused=false;
+  $("hud").style.display="none";$("arenaHud").style.display="none";
+  $("topbtns").style.display="none";
+  $("touch").classList.remove("playing");
+  $("endScreen").classList.add("hidden");
+  $("pauseScreen").classList.add("hidden");
+  aoOpenEntry();
+  aoSetEntryStatus(text,true);
+  announce("SALA ENCERRADA",true,2200);
+}
+function aoGuestData(msg){
+  if(!msg||typeof msg!=="object")return;
+  if(msg.code&&ao.code&&msg.code!==ao.code&&msg.type!=="aoWelcome")return;
+  switch(msg.type){
+    case "aoWelcome":
+      clearTimeout(ao.joinTimer);ao.joinTimer=0;
+      ao.myId=msg.yourId;ao.code=msg.code||ao.code;
+      ao.config=msg.config||ao.config;ao.players=msg.players||[];
+      ao.inLobby=true;online.inLobby=true;online.code=ao.code;online.connected=true;
+      mode="online-guest";humanSide=0;
+      var me=aoMyPlayer();
+      if(me){onlinePickSkinId=me.skinId;onlinePickCharKey=skinById(me.skinId).charKey;}
+      aoSetLobbyStatus(msg.notice?msg.notice:
+        "Você entrou na sala "+ao.code+"! Escolha personagem e skin e marque “ESTOU PRONTO”.",!!msg.notice);
+      aoRenderLobby();
+      $("arenaOnlineLobbyScreen").scrollTop=0;
+      SFX.bell();
+      break;
+    case "aoReject":
+      clearTimeout(ao.joinTimer);ao.joinTimer=0;
+      aoTeardown(false);
+      mode="cpu";
+      aoOpenEntry();
+      aoSetEntryStatus(msg.text||"Não foi possível entrar nessa sala.",true);
+      break;
+    case "aoLobby":
+      ao.config=msg.config||ao.config;ao.players=msg.players||ao.players;
+      var me2=aoMyPlayer();
+      if(me2){onlinePickSkinId=me2.skinId;onlinePickCharKey=skinById(me2.skinId).charKey;}
+      if(ao.inLobby)aoRenderLobby();
+      break;
+    case "aoNotice":
+      aoSetLobbyStatus(msg.text||"",!!msg.isErr);
+      break;
+    case "aoStart":aoGuestStartMatch(msg);break;
+    case "aoSnap":
+      if(!ao.inLobby&&typeof msg.matchId==="number"&&msg.matchId===ao.matchId){
+        if(typeof msg.seq==="number"){
+          if(msg.seq<=ao.lastSnapSeq)break;
+          ao.lastSnapSeq=msg.seq;
+        }
+        ao.snapPrev=ao.snapCurr;
+        msg._recv=performance.now();
+        ao.snapCurr=msg;
+      }
+      break;
+    case "announce":
+      if(!ao.inLobby)announce(msg.text,msg.ice,msg.hold);
+      break;
+    case "dmg":
+      if(!ao.inLobby)dmgNumber(msg.x,msg.y,msg.text,msg.color);
+      break;
+    case "sfx":
+      if(!Array.isArray(msg.events))break;
+      if(typeof msg.seq==="number"){
+        if(msg.seq<=online.lastSfxSeq)break;
+        online.lastSfxSeq=msg.seq;
+      }
+      if(typeof msg.matchId==="number"&&msg.matchId!==ao.matchId)break;
+      msg.events.forEach(function(ev){
+        if(!ev||typeof ev.n!=="string")return;
+        if(ao.inLobby&&["ko","victory","bell","fight","roundEnd"].indexOf(ev.n)<0)return;
+        playRemoteSfx(ev.n,ev.a);
+      });
+      break;
+    case "paused":
+      if(!ao.inLobby){
+        if(isMapId(msg.mapId)){
+          online.hostMapId=msg.mapId;setMap(msg.mapId);
+          arena.resolvedMap=msg.mapId;ao.config.mapChoice=msg.mapId;
+          if(arena.active)arenaApplySceneScale(true);
+        }
+        setPaused(!!msg.paused);
+      }
+      break;
+    case "map":
+      if(isMapId(msg.mapId)){
+        online.hostMapId=msg.mapId;setMap(msg.mapId);
+        arena.resolvedMap=msg.mapId;ao.config.mapChoice=msg.mapId;
+        if(arena.active)arenaApplySceneScale(true);
+        if(ao.inLobby)aoRenderLobby();
+      }
+      break;
+    case "aoLobbyReturn":aoApplyLobbyReturn(msg);break;
+    case "bye":
+    case "aoHostLeft":
+      if(!ao.leaving)aoHostGone("O anfitrião saiu e a sala foi encerrada. Crie uma sala ou entre com outro código para jogar de novo.");
+      break;
+  }
+}
+function aoCreate(retries){
+  var nick=aoReadNick();if(!nick)return;
+  if(typeof Peer==="undefined"){
+    aoSetEntryStatus("Não foi possível carregar o serviço online. Verifique sua conexão e tente de novo.",true);
+    return;
+  }
+  onlineLeave(false);
+  arenaCleanup();
+  ao.active=true;ao.role="host";ao.myId="host";ao.inLobby=true;ao.nextId=2;
+  ao.config={format:arena.format,total:arena.total,botLevel:arena.botLevel,
+    bestOf:arena.bestOf,friendlyFire:arena.friendlyFire,mapChoice:arena.mapChoice};
+  ao.players=[{id:"host",nick:nick,skinId:onlinePickSkinId,team:0,ready:false,host:true}];
+  ao.conns={};ao.inputs={};ao.matchId=0;
+  mode="online-host";humanSide=0;
+  ao.code=makeRoomCode();online.code=ao.code;online.inLobby=true;online.connected=false;
+  aoSetLobbyStatus("Sala criada! Passe o código "+ao.code+" para os amigos (até 8 jogadores). Configure a partida, marque “ESTOU PRONTO” e inicie quando todos estiverem prontos — bots completam até o total.",false);
+  var peer;
+  try{peer=new Peer("rhema-fight-arena-"+ao.code.toLowerCase());}
+  catch(e){
+    aoTeardown(false);
+    aoSetEntryStatus("Não foi possível carregar o serviço online. Verifique sua conexão e tente de novo.",true);
+    return;
+  }
+  ao.peer=peer;online.peer=peer;
+  peer.on("open",function(){
+    aoRenderLobby();
+    $("arenaOnlineLobbyScreen").scrollTop=0;
+  });
+  peer.on("connection",function(conn){
+    conn.on("data",function(msg){aoHostData(conn,msg);});
+    conn.on("close",function(){if(conn._aoId)aoRemovePlayer(conn._aoId);});
+    conn.on("error",function(){if(conn._aoId)aoRemovePlayer(conn._aoId);});
+  });
+  peer.on("error",function(err){
+    if(err&&err.type==="unavailable-id"&&(retries||0)<5){aoCreate((retries||0)+1);return;}
+    if(ao.leaving)return;
+    aoSetLobbyStatus("Erro de conexão online ("+(err&&err.type?err.type:"desconhecido")+"). Saia da sala e tente criar de novo.",true);
+    if(!ao.inLobby||!ao.players.length)aoSetEntryStatus("Erro de conexão online. Tente criar a sala de novo.",true);
+  });
+  peer.on("disconnected",function(){
+    if(!ao.leaving&&peer&&!peer.destroyed){try{peer.reconnect();}catch(e){}}
+  });
+  aoRenderLobby();
+}
+function aoJoin(){
+  var nick=aoReadNick();if(!nick)return;
+  var code=$("aoCodeInput").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length!==6){
+    aoSetEntryStatus("Digite o código de 6 caracteres da sala do anfitrião.",true);
+    $("aoCodeInput").focus();
+    return;
+  }
+  if(typeof Peer==="undefined"){
+    aoSetEntryStatus("Não foi possível carregar o serviço online. Verifique sua conexão e tente de novo.",true);
+    return;
+  }
+  onlineLeave(false);
+  arenaCleanup();
+  ao.active=true;ao.role="guest";ao.myId="";ao.players=[];ao.inLobby=true;
+  ao.code=code;online.code=code;online.inLobby=true;online.connected=false;
+  mode="online-guest";humanSide=0;
+  aoSetEntryStatus("Procurando a sala "+code+"…",false);
+  var peer;
+  try{peer=new Peer();}
+  catch(e){
+    aoTeardown(false);
+    aoSetEntryStatus("Não foi possível carregar o serviço online. Verifique sua conexão e tente de novo.",true);
+    return;
+  }
+  ao.peer=peer;online.peer=peer;
+  peer.on("open",function(){
+    var conn=peer.connect("rhema-fight-arena-"+code.toLowerCase(),{reliable:true});
+    online.conn=conn;
+    conn.on("open",function(){
+      conn.send({type:"aoHello",nick:nick,skinId:onlinePickSkinId});
+    });
+    conn.on("data",aoGuestData);
+    conn.on("close",function(){
+      if(ao.active&&!ao.leaving&&ao.myId)
+        aoHostGone("A conexão com o anfitrião caiu e a sala foi encerrada. Crie uma sala ou entre com outro código.");
+    });
+    conn.on("error",function(){
+      if(ao.active&&!ao.leaving&&ao.myId)
+        aoHostGone("A conexão com o anfitrião caiu e a sala foi encerrada. Crie uma sala ou entre com outro código.");
+    });
+  });
+  peer.on("error",function(err){
+    if(ao.leaving)return;
+    clearTimeout(ao.joinTimer);ao.joinTimer=0;
+    if(err&&err.type==="peer-unavailable"){
+      aoTeardown(false);mode="cpu";aoOpenEntry();
+      aoSetEntryStatus("Sala "+code+" não encontrada. Confira o código e se o anfitrião já criou a sala do Modo Arena.",true);
+    }else{
+      aoSetEntryStatus("Erro de conexão online ("+(err&&err.type?err.type:"desconhecido")+"). Tente de novo.",true);
+    }
+  });
+  peer.on("disconnected",function(){
+    if(!ao.leaving&&peer&&!peer.destroyed){try{peer.reconnect();}catch(e){}}
+  });
+  clearTimeout(ao.joinTimer);
+  ao.joinTimer=setTimeout(function(){
+    if(ao.active&&ao.role==="guest"&&!ao.myId){
+      aoTeardown(false);mode="cpu";aoOpenEntry();
+      aoSetEntryStatus("A sala "+code+" não respondeu. Confira o código e se o anfitrião está no lobby do Modo Arena.",true);
+    }
+  },12000);
+}
+/* botões e controles do Arena online */
+$("aoCreate").addEventListener("click",function(){audio();aoCreate(0);});
+$("aoJoin").addEventListener("click",function(){audio();aoJoin();});
+$("aoCodeInput").addEventListener("keydown",function(e){if(e.key==="Enter")aoJoin();});
+$("aoCodeInput").addEventListener("input",function(e){
+  e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
+});
+$("aoNick").addEventListener("input",function(e){
+  e.target.value=e.target.value.slice(0,14);
+  e.target.classList.remove("err");
+});
+$("aoNick").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){
+    if($("aoCodeInput").value.trim().length===6)aoJoin();else aoCreate(0);
+  }
+});
+$("aoEntryBack").addEventListener("click",function(){
+  audio();onlineLeave(false);openModeSelect("online");
+});
+$("aoLeaveBtn").addEventListener("click",function(){
+  audio();aoLeave(true);arenaCleanup();mode="cpu";gameState="menu";
+  aoOpenEntry();
+});
+$("aoReadyBtn").addEventListener("click",function(){
+  audio();
+  var me=aoMyPlayer();if(!me||!ao.inLobby)return;
+  if(ao.role==="host")aoSetReady(ao.myId,!me.ready);
+  else aoSend({type:"aoReady",ready:!me.ready});
+});
+$("aoStartBtn").addEventListener("click",function(){
+  audio();aoHostStartMatch(false);
+});
+$("aoCopy").addEventListener("click",function(){
+  var code=ao.code;
+  function done(){aoSetLobbyStatus("Código "+code+" copiado! Passe para os amigos entrarem na sala.",false);}
+  function fallback(){
+    var el=$("aoRoomCode"),range=document.createRange();
+    range.selectNodeContents(el);
+    var sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+    aoSetLobbyStatus("Código "+code+" selecionado — copie e passe para os amigos.",false);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(code).then(done,fallback);
+  else fallback();
+});
+document.querySelectorAll("[data-ao-format]").forEach(function(b){
+  b.addEventListener("click",function(){audio();aoHostSetConfig({format:b.getAttribute("data-ao-format")});});
+});
+document.querySelectorAll("[data-ao-total]").forEach(function(b){
+  b.addEventListener("click",function(){audio();aoHostSetConfig({total:parseInt(b.getAttribute("data-ao-total"),10)});});
+});
+document.querySelectorAll("[data-ao-bot]").forEach(function(b){
+  b.addEventListener("click",function(){audio();aoHostSetConfig({botLevel:parseInt(b.getAttribute("data-ao-bot"),10)});});
+});
+document.querySelectorAll("[data-ao-rounds]").forEach(function(b){
+  b.addEventListener("click",function(){audio();aoHostSetConfig({bestOf:parseInt(b.getAttribute("data-ao-rounds"),10)});});
+});
+document.querySelectorAll("[data-ao-ff]").forEach(function(b){
+  b.addEventListener("click",function(){audio();aoHostSetConfig({friendlyFire:b.getAttribute("data-ao-ff")==="1"});});
+});
 
 /* ================= AMBIENTE ANIMADO ================= */
 var flames=[],crystals=[],banners=[];
@@ -9781,7 +11012,8 @@ window.RHEMA_FIGHT_DEBUG={
   LASER_BURN_RATE:LASER_BURN_RATE,LASER_BURN_TIME:LASER_BURN_TIME,
   WATER_SUSPEND_TIME:WATER_SUSPEND_TIME,WATER_SUSPEND_HEIGHT:WATER_SUSPEND_HEIGHT,
   GRAVITY:GRAVITY,JUMP_VELOCITY:JUMP_VELOCITY,
-  updateLaser:updateLaser,burnRate:burnRate,
+  updateLaser:updateLaser,burnRate:burnRate,PHOENIX_DMG_CAP:PHOENIX_DMG_CAP,
+  phoenixDamage:phoenixDamage,phoenixCapLeft:phoenixCapLeft,addBurn:addBurn,tickStatuses:tickStatuses,
   camera:function(){return {x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,aspect:camera.aspect};},
   projectiles:function(){return projectiles;},
   state:function(){return {gameState:gameState,mode:mode,humanSide:humanSide,round:round,roundTimer:roundTimer};},
@@ -9846,6 +11078,14 @@ window.RHEMA_FIGHT_DEBUG={
   arenaToggleZoom:arenaToggleZoom,arenaX1ZoomZ:arenaX1ZoomZ,
   arenaWholeMapFrame:arenaWholeMapFrame,
   arenaCleanup:arenaCleanup,openArenaConfig:openArenaConfig,
+  ao:function(){return typeof ao!=="undefined"?ao:null;},
+  aoOpenEntry:function(){return aoOpenEntry();},
+  aoRenderLobby:function(){return aoRenderLobby();},
+  aoHostStartMatch:function(){return aoHostStartMatch(false);},
+  aoApplySnapshot:function(dt){return aoApplySnapshot(dt||0.016);},
+  aoSendSnapshot:function(){return aoSendSnapshot();},
+  aoRequestLobbyReturn:function(){return aoRequestLobbyReturn();},
+  openModeSelect:openModeSelect,
   arenaConfig:function(cfg){Object.assign(arena,cfg||{});return arena;},
   arenaState:function(){return {active:arena.active,format:arena.format,
     total:arenaTotal(),humans:arena.humans,botLevel:arena.botLevel,
@@ -9903,7 +11143,7 @@ else setTimeout(initGame,20);
   "use strict";
   var movers=[].slice.call(document.querySelectorAll(".hand-move"));
   if(!movers.length)return;
-  var screens=["homeMenu","menu","skinScreen","mapScreen","modeSelectScreen","arenaConfigScreen","arenaLobbyScreen"].map(function(id){
+  var screens=["homeMenu","menu","skinScreen","mapScreen","modeSelectScreen","arenaConfigScreen","arenaLobbyScreen","arenaOnlineScreen","arenaOnlineLobbyScreen"].map(function(id){
     return document.getElementById(id);
   }).filter(function(el){return !!el;});
   var mq=window.matchMedia("(prefers-reduced-motion: reduce)");
