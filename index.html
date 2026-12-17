@@ -999,6 +999,12 @@ var LASER_BURN_TIME=2;
 var GRAVITY=13.5;
 var JUMP_VELOCITY=5.4;
 var DOUBLE_JUMP_VELOCITY=6.1;
+/* Poder comum da Noivana: sem defesa, a bola de água vira uma corrente no
+   tronco e suspende o rival por 0,5s com os pés no topo de um pulo normal
+   (v²/2g = 1,08 m). Se ele já estiver mais alto (pulo duplo), fica na
+   altura do acerto, sem ser puxado para baixo. */
+var WATER_SUSPEND_TIME=0.5;
+var WATER_SUSPEND_HEIGHT=JUMP_VELOCITY*JUMP_VELOCITY/(2*GRAVITY);
 function initGame(){
 
 /* ================= ÁUDIO (WebAudio + músicas cadastradas) =================
@@ -3377,6 +3383,19 @@ function buildFighter(cfg){
       link.rotation.set(la,la*1.3,0);link.castShadow=false;
     }
   });
+  /* corrente do poder comum da Noivana: dois anéis só no tronco (visual
+     separado das três correntes da Prisão de Água, que é o especial) */
+  var waterSuspendChains=new THREE.Group();waterSuspendChains.visible=false;root.add(waterSuspendChains);
+  [.47,.60].forEach(function(hf,ri){
+    var sring=mesh(new THREE.TorusGeometry(H*.205,H*.024,10,32),chainMat,0,H*hf,0,waterSuspendChains);
+    sring.rotation.x=Math.PI/2+(ri?-.10:.10);sring.scale.set(.82,1,1);sring.castShadow=false;
+    for(var sli=0;sli<12;sli++){
+      var sla=sli/12*TAU+ri*.28;
+      var slink=mesh(new THREE.TorusGeometry(H*.028,H*.009,6,12),chainMat,
+        Math.cos(sla)*H*.168,H*hf+Math.sin(sla*2)*H*.010,Math.sin(sla)*H*.205,waterSuspendChains);
+      slink.rotation.set(sla,sla*1.3,0);slink.castShadow=false;
+    }
+  });
   /* feixe do laser de fogo (sai dos olhos, +x local = direção do olhar) */
   var laser=new THREE.Group();laser.visible=false;root.add(laser);
   var laserEyeY=H*.881;
@@ -3499,7 +3518,7 @@ function buildFighter(cfg){
   return {root:root,inner:inner,hips:hips,torso:torso,head:head,hipY:hipY,
     armL:armL,armR:armR,legL:legL,legR:legR,iceShell:iceShell,aura:aura,H:H,
     eyeFlames:eyeFlames,eyeGlows:eyeGlows,handFlames:[armL.handFlame,armR.handFlame],
-    waterChains:waterChains,laser:laser,laserOuter:laserOuter,laserCore:laserCore,
+    waterChains:waterChains,waterSuspendChains:waterSuspendChains,laser:laser,laserOuter:laserOuter,laserCore:laserCore,
     laserGlow:laserGlow,laserLight:laserLight,laserEyeY:laserEyeY,
     skirt:torso.userData.skirt||null,veil:head.userData.veil||null,
     glasses:head.userData.glasses||null,visor:head.userData.visor||null,
@@ -3894,7 +3913,7 @@ var SKINS={
   ],
   lucas:[{id:"lucas-basico",charKey:"lucas",skinName:"Lucas Só o Básico",powerLabel:"Raio Laser",
     element:"laser",face:__IMG8,full:__IMG8,cfg:LUCAS_CFG}],
-  ludmilla:[{id:"ludmilla-lud",charKey:"ludmilla",skinName:"Lud",powerLabel:"Defesa",
+  ludmilla:[{id:"ludmilla-lud",charKey:"ludmilla",skinName:"Lud",powerLabel:"Escudo",
     element:"shield",face:__IMG9,full:__IMG9,cfg:LUDMILLA_CFG}],
   gabriel:[{id:"gabriel-obreiro",charKey:"gabriel",skinName:"Obreiro",powerLabel:"Microfonada",
     element:"sound",face:__IMG10,full:__IMG10,cfg:GABRIEL_CFG}],
@@ -3953,7 +3972,7 @@ function makeFighter(charKey){
     action:null,actionT:0,hitDone:false,stun:0,blocking:false,walkPhase:0,moving:0,
     slowT:0,burnT:0,burns:[],frozenT:0,ignitedT:0,powerCD:0,ko:false,koT:0,
     handsT:0,handsCD:0,laserWarnT:0,laserT:0,laserHitAcc:0,laserLen:0,laserHit:false,
-    paralyzedT:0,chainPendingT:0,
+    paralyzedT:0,chainPendingT:0,waterSuspendT:0,waterSuspendY:0,
     visorT:0,glassesOffT:0,shieldT:0,shieldCD:0,reflectT:0,invertT:0,
     electricT:0,electricContactArmed:true,phoenixT:0,phoenixContactArmed:true,phoenixFallArmed:false,
     kimonoT:0,rootedT:0,metalArmsT:0,metalArmsCD:0,metalBodyT:0,
@@ -4043,13 +4062,13 @@ function resetPositions(){
     f.y=0;f.vx=0;f.vy=0;f.hp=MAX_HP;f.action=null;f.stun=0;f.blocking=false;f.moving=0;
     f.slowT=0;f.burnT=0;f.burns=[];f.frozenT=0;f.ignitedT=0;f.powerCD=0;f.ko=false;f.koT=0;
     f.handsT=0;f.handsCD=0;f.laserWarnT=0;f.laserT=0;f.laserHitAcc=0;f.laserLen=0;f.laserHit=false;
-    f.paralyzedT=0;f.chainPendingT=0;
+    f.paralyzedT=0;f.chainPendingT=0;f.waterSuspendT=0;f.waterSuspendY=0;
     f.visorT=0;f.glassesOffT=0;f.shieldT=0;f.shieldCD=0;f.reflectT=0;f.invertT=0;
     f.electricT=0;f.electricContactArmed=true;f.phoenixT=0;f.phoenixContactArmed=true;f.phoenixFallArmed=false;
     f.kimonoT=0;f.rootedT=0;f.metalArmsT=0;f.metalArmsCD=0;f.metalBodyT=0;
     f.doubleJumpUsed=false;f.doubleJumpT=0;f.aiDoubleJump=false;
     f.model.iceShell.visible=false;f.model.aura.intensity=0;
-    f.model.waterChains.visible=false;f.model.laser.visible=false;
+    f.model.waterChains.visible=false;f.model.waterSuspendChains.visible=false;f.model.laser.visible=false;
     f.model.shieldGroup.visible=false;f.model.electricGroup.visible=false;
     f.model.rootsGroup.visible=false;f.model.phoenixGroup.visible=false;
     if(f.model.visor)f.model.visor.visible=false;
@@ -4091,7 +4110,7 @@ function dmgNumber(x,y,text,color){
 
 /* ================= DANO E EFEITOS DE STATUS ================= */
 function isBlocking(f,attacker){
-  if(f.frozenT>0||f.paralyzedT>0||f.rootedT>0||f.phoenixT>0||f.ko)return false;
+  if(f.frozenT>0||f.paralyzedT>0||f.rootedT>0||f.phoenixT>0||f.waterSuspendT>0||f.ko)return false;
   if(f.action||f.stun>0)return false;
   return f.blocking;   /* defesa vale no chão e no ar */
 }
@@ -4165,7 +4184,7 @@ function applyDamage(attacker,defender,dmg,opts){
   var dir=opts.knockDir||attacker.facing;
   /* noKnock (laser): o dano não desloca o defensor nem um milímetro,
      defendendo ou não — e também não toca na velocidade dele */
-  var knockAmt=opts.noKnock?0:(blocked?.10:(opts.knock===undefined?.22:opts.knock));
+  var knockAmt=(opts.noKnock||defender.waterSuspendT>0)?0:(blocked?.10:(opts.knock===undefined?.22:opts.knock));
   if(knockAmt)defender.x=clamp(defender.x+dir*knockAmt,-ARENA_HALF_WIDTH,ARENA_HALF_WIDTH);
   var hx=defender.x-dir*.25,hy=defender.y+defender.char.cfg.height*.72;
   if(blocked){
@@ -4182,7 +4201,7 @@ function applyDamage(attacker,defender,dmg,opts){
       burst(hx,hy,.32,18,0xffffff,2.4,.45,.4,3);
       dmgNumber(defender.x,hy+1.0,"INDEFENSÁVEL!","#ff8a5a");
     }
-    if(defender.frozenT<=0&&defender.paralyzedT<=0&&defender.rootedT<=0&&!pierced&&!opts.noStun&&(opts.stun===undefined||opts.stun>0))defender.stun=Math.max(defender.stun,opts.stun===undefined?.32:opts.stun);
+    if(defender.frozenT<=0&&defender.paralyzedT<=0&&defender.rootedT<=0&&defender.waterSuspendT<=0&&!pierced&&!opts.noStun&&(opts.stun===undefined||opts.stun>0))defender.stun=Math.max(defender.stun,opts.stun===undefined?.32:opts.stun);
     defender.flashT=.12;
     shake=Math.min(.22,shake+(opts.heavy?.13:.05));
     /* sem hitstop em golpe aéreo: o impacto não pode congelar o avanço do atacante no ar */
@@ -4215,6 +4234,10 @@ function tickStatuses(f,dt){
     if(f.frozenT<=0){f.model.iceShell.visible=false;
       burst(f.x,f.char.cfg.height*.55,.2,30,0xbdefff,2.6,.6,.8,5);SFX.ice();}
   }
+  if(f.waterSuspendT>0&&Math.random()<dt*24)
+    spawnP(f.x+rand(-.30,.30),f.y+f.char.cfg.height*rand(.42,.66),.30,
+      rand(-.25,.25),rand(-.85,-.35),0,rand(.28,.5),
+      Math.random()<.5?0x37c8e8:0xc9f4ff,2.2);
   if(f.paralyzedT>0){
     f.paralyzedT=Math.max(0,f.paralyzedT-dt);
     if(Math.random()<dt*16)
@@ -4296,7 +4319,12 @@ function tickStatuses(f,dt){
   /* Prisão de Água: a 2ª corrente sai exatamente 1s depois da 1ª */
   if(f.chainPendingT>0&&gameState==="fight"&&!f.ko){
     f.chainPendingT-=dt;
-    if(f.chainPendingT<=0){
+    if(f.chainPendingT<=0&&f.waterSuspendT>0){
+      /* suspensa na corrente comum bem na hora da 2ª corrente: ela não
+         ataca presa, mas também não perde o especial — fica pendente e
+         sai no primeiro instante depois da soltura */
+      f.chainPendingT=0.0001;
+    }else if(f.chainPendingT<=0){
       f.chainPendingT=0;
       if(f.frozenT<=0&&f.paralyzedT<=0){
         /* a 2ª corrente sai mesmo se ela apanhou depois da 1ª, sem cancelar
@@ -4751,7 +4779,20 @@ function projectileHit(p,def){
       onHit:function(d){if(d.hp>0){d.slowT=3;dmgNumber(d.x,d.y+d.char.cfg.height+.2,"LENTO!","#bdefff");}}});
   }else if(p.visual==="water"){
     SFX.water();
-    applyDamage(p.owner,def,6*dm,{knock:.32,color:0x37c8e8,colorCss:"#a8ecff",stun:.3});
+    /* mesmo dano/velocidade de sempre; onHit só roda sem defesa (defesa,
+       escudo, refletor e eletrocussão retornam antes no applyDamage) */
+    applyDamage(p.owner,def,6*dm,{knock:.32,color:0x37c8e8,colorCss:"#a8ecff",stun:.3,
+      onHit:function(d){
+        if(d.hp>0){
+          d.waterSuspendT=WATER_SUSPEND_TIME;
+          d.waterSuspendY=Math.max(d.y,WATER_SUSPEND_HEIGHT);
+          d.y=d.waterSuspendY;d.vx=0;d.vy=0;d.moving=0;
+          d.action=null;d.stun=0;d.blocking=false;d.doubleJumpUsed=true;
+          SFX.chain();
+          burst(d.x,d.y+d.char.cfg.height*.54,.30,30,0x37c8e8,2.5,.55,.5,3);
+          dmgNumber(d.x,d.y+d.char.cfg.height+.2,"PRESO NA CORRENTE!","#a8ecff");
+        }
+      }});
   }else if(p.visual==="fire"){
     applyDamage(p.owner,def,8*dm,{knock:.34,heavy:true,color:0xffa02e,colorCss:"#ffb03a",stun:.4});
   }else{
@@ -4882,7 +4923,7 @@ function deniedPower(f,label,cd){
     label+" EM "+cd.toFixed(1).replace(".",",")+"s","#ffd98a");
 }
 function tryAction(f,type){
-  if(gameState!=="fight"||f.ko||f.frozenT>0||f.paralyzedT>0||f.rootedT>0||f.phoenixT>0||f.action||f.stun>0)return;
+  if(gameState!=="fight"||f.ko||f.frozenT>0||f.paralyzedT>0||f.rootedT>0||f.phoenixT>0||f.waterSuspendT>0||f.action||f.stun>0)return;
   if(type==="punch"||type==="kick"){
     f.action=type;f.actionT=0;f.hitDone=false;SFX.swing(type==="kick");
     f.strikeFrom=f.pose?Object.assign({},f.pose):null;
@@ -5311,7 +5352,7 @@ function humanIntent(player){
 /* ================= IA ================= */
 function aiIntent(f,opp,dt){
   var it={move:0,jump:false,block:false,punch:false,kick:false,power:false,special:false};
-  if(gameState!=="fight"||f.ko||f.frozenT>0||f.paralyzedT>0||f.rootedT>0)return it;
+  if(gameState!=="fight"||f.ko||f.frozenT>0||f.paralyzedT>0||f.rootedT>0||f.waterSuspendT>0)return it;
   var dist=Math.abs(opp.x-f.x),dir=Math.sign(opp.x-f.x)||1;
   var react=[.55,.34,.2][difficulty],aggr=[.45,.68,.88][difficulty];
   f.aiT-=dt;
@@ -5344,6 +5385,20 @@ function aiIntent(f,opp,dt){
       f.aiDoubleJump=false;f.aiMove=dir;it.move=dir;it.jump=true;return it;
     }
   }else f.aiDoubleJump=false;
+  /* bola de água da Noivana vindo: a CPU tenta defender com mais urgência,
+     porque sem defesa ela fica presa e suspensa na corrente */
+  var waterThreat=projectiles.some(function(pr){
+    if(pr.owner!==opp||pr.visual!=="water"||pr.kind!=="common"||pr.hitDone)return false;
+    var pdx=f.x-pr.group.position.x;
+    return Math.abs(pdx)<[1.7,2.3,2.9][difficulty]&&
+      (Math.abs(pdx)<.3||Math.sign(pr.vx)===Math.sign(pdx))&&
+      pr.group.position.y>f.y+.05&&pr.group.position.y<f.y+f.char.cfg.height;
+  });
+  if(waterThreat&&!f.action&&f.stun<=0&&
+     Math.random()<dt*([2.2,4.5,8][difficulty])){
+    if(f.skin.id==="ludmilla-lud"&&canUsePower(f)&&Math.random()<.7){it.power=true;return it;}
+    f.aiBlock=rand(.38,.62);it.block=true;return it;
+  }
   /* reagir a projétil/entidade e a ataque próximo: defender ou pular por cima */
   var threat=projectiles.some(function(pr){
     return pr.owner===opp&&!pr.hitDone&&Math.abs(pr.group.position.x-f.x)<2.3&&
@@ -5442,6 +5497,22 @@ function updateFighter(f,opp,intent,dt){
   updateLaser(f,opp,dt);
   if(f.doubleJumpT>0)f.doubleJumpT-=dt;
   if(f.ko){f.koT+=dt;return;}
+  if(f.waterSuspendT>0){
+    /* preso na corrente de água: altura travada, sem andar/pular/atacar/
+       defender; o relógio é exato e o resto do frame já cai com gravidade */
+    f.moving=0;f.blocking=false;f.vx=0;f.vy=0;f.action=null;f.stun=0;
+    f.y=f.waterSuspendY||Math.max(f.y,WATER_SUSPEND_HEIGHT);
+    if(dt<f.waterSuspendT-1e-9){f.waterSuspendT-=dt;return;}
+    var suspendExcess=Math.max(0,dt-f.waterSuspendT);
+    f.waterSuspendT=0;f.waterSuspendY=0;
+    burst(f.x,f.y+f.char.cfg.height*.54,.28,26,0x37c8e8,2.4,.55,.5,4);
+    SFX.water();
+    if(suspendExcess>0){
+      f.vy-=GRAVITY*suspendExcess;f.y+=f.vy*suspendExcess;
+      if(f.y<=0){f.y=0;f.vx=0;f.vy=0;f.doubleJumpUsed=false;f.aiDoubleJump=false;}
+    }
+    return;
+  }
   if(f.frozenT>0){f.moving=0;f.blocking=false;return;}
   if(f.paralyzedT>0||f.rootedT>0){
     /* paralisado/preso nas raízes: não age nem defende, gravidade vale */
@@ -5548,8 +5619,9 @@ function separate(){
   if(Math.abs(d)<min){
     /* quem está no ar absorve quase todo o empurrão: o rival no chão
        não é arrastado enquanto o outro sobe para passar por cima */
+    if(a.waterSuspendT>0&&b.waterSuspendT>0)return;
     var aAir=a.y>0.01,bAir=b.y>0.01;
-    var aShare=(aAir&&!bAir)?.85:((!aAir&&bAir)?.15:.5);
+    var aShare=a.waterSuspendT>0?0:(b.waterSuspendT>0?1:((aAir&&!bAir)?.85:((!aAir&&bAir)?.15:.5)));
     var push=(min-Math.abs(d))*(d>=0?1:-1);
     a.x=clamp(a.x-push*aShare,-ARENA_HALF_WIDTH,ARENA_HALF_WIDTH);
     b.x=clamp(b.x+push*(1-aShare),-ARENA_HALF_WIDTH,ARENA_HALF_WIDTH);
@@ -5620,6 +5692,15 @@ function targetPose(f){
     p.hipsDy=-.05*k;p.torsoZ=.15;p.headZ=.3;
     p.shLz=.4;p.shLx=-1.1;p.elLz=.5;p.shRz=.2;p.shRx=1.1;p.elRz=.6;
     p.hipLz=.25;p.kneeLz=-.3;p.hipRz=-.1;p.kneeRz=-.15;
+    return p;
+  }
+  if(f.waterSuspendT>0){
+    /* suspenso pela corrente no tronco: braços colados e pernas penduradas */
+    var sway=Math.sin(t*22+(f.side==="L"?0:2))*.045;
+    p.hipsDy=-.03;p.torsoZ=-.05+sway;p.headZ=.20;p.torsoY=sway*1.3;
+    p.shLz=.16;p.shLx=-.58;p.elLz=.52;
+    p.shRz=.10;p.shRx=.58;p.elRz=.58;
+    p.hipLz=.28;p.kneeLz=-.42;p.hipRz=-.10;p.kneeRz=-.30;
     return p;
   }
   if(f.y>0.01){
@@ -5904,6 +5985,13 @@ function updateStatusVisuals(f,dt){
     m.laserLight.position.set(.16+len*.75,eyeY,.2);
     m.laserLight.intensity=18+Math.sin(elapsed*30)*5;
   }else m.laserLight.intensity=0;
+  var suspended=f.waterSuspendT>0;
+  m.waterSuspendChains.visible=suspended;
+  if(suspended){
+    m.waterSuspendChains.rotation.y+=dt*2.7;
+    var scs=1+Math.sin(elapsed*11)*.04;
+    m.waterSuspendChains.scale.set(scs,1,scs);
+  }
   var chained=f.paralyzedT>0;
   m.waterChains.visible=chained;
   if(chained){
@@ -6054,6 +6142,7 @@ function chipsHTML(f,opp){
     h+='<span class="chip burn">QUEIMANDO ×'+f.burns.length+' · −'+rate+'/s · '+fmtT(f.burnT)+'</span>';
   }
   if(f.paralyzedT>0)h+='<span class="chip water">PARALISADO '+fmtT(f.paralyzedT)+'</span>';
+  if(f.waterSuspendT>0)h+='<span class="chip water">PRESO NA CORRENTE DE ÁGUA '+fmtT(f.waterSuspendT)+'</span>';
   if(f.visorT>0)h+='<span class="chip laser">VISOR VERMELHO '+fmtT(f.visorT)+' · LASER ×2</span>';
   if(f.reflectT>0)h+='<span class="chip reflect">ESCUDO REFLETOR '+fmtT(f.reflectT)+'</span>';
   else if(f.shieldT>0)h+='<span class="chip shield">ESCUDO '+fmtT(f.shieldT)+'</span>';
@@ -6159,11 +6248,12 @@ function endRound(winner,loser,timeout){
   F.forEach(function(f){
     f.laserWarnT=0;f.laserT=0;f.laserHit=false;f.laserLen=0;f.chainPendingT=0;
     f.shieldT=0;f.reflectT=0;f.electricT=0;f.phoenixT=0;f.phoenixFallArmed=false;
+    f.waterSuspendT=0;f.waterSuspendY=0;
   });
   if(winner)winner.wins++;
   if(loser&&loser.hp<=0){loser.ko=true;loser.koT=0;loser.action=null;
     loser.model.iceShell.visible=false;loser.frozenT=0;loser.paralyzedT=0;loser.handsT=0;
-    loser.rootedT=0;loser.kimonoT=0;loser.metalArmsT=0;loser.metalBodyT=0;loser.visorT=0;loser.invertT=0;
+    loser.rootedT=0;loser.waterSuspendT=0;loser.waterSuspendY=0;loser.kimonoT=0;loser.metalArmsT=0;loser.metalBodyT=0;loser.visorT=0;loser.invertT=0;
     announce("K.O.!",winner&&winner.char.element!=="fire",2100);
     SFX.ko();shake=.3;slowmoT=.85;timeScale=.32;
     burst(loser.x,loser.y+1.1,.3,44,ELEMENT_COLORS[winner.char.element]||0xffd98a,3.6,.8,1.2,4);
@@ -7320,6 +7410,7 @@ function fighterSnapshot(f){
     walkPhase:f.walkPhase,slowT:f.slowT,burnT:f.burnT,frozenT:f.frozenT,ignitedT:f.ignitedT,
     handsT:f.handsT,handsCD:f.handsCD,laserWarnT:f.laserWarnT,laserT:f.laserT,laserLen:f.laserLen,laserHit:f.laserHit,
     paralyzedT:f.paralyzedT,chainPendingT:f.chainPendingT,
+    waterSuspendT:f.waterSuspendT,waterSuspendY:f.waterSuspendY,
     visorT:f.visorT,glassesOffT:f.glassesOffT,shieldT:f.shieldT,shieldCD:f.shieldCD,
     reflectT:f.reflectT,invertT:f.invertT,electricT:f.electricT,phoenixT:f.phoenixT,
     kimonoT:f.kimonoT,rootedT:f.rootedT,metalArmsT:f.metalArmsT,metalArmsCD:f.metalArmsCD,
@@ -7389,6 +7480,7 @@ function applyGuestSnapshot(dt){
     f.laserWarnT=Math.max(0,(s.laserWarnT||0)-age);
     f.laserT=Math.max(0,(s.laserT||0)-age);f.laserLen=s.laserLen||0;f.laserHit=!!s.laserHit;
     f.paralyzedT=Math.max(0,(s.paralyzedT||0)-age);f.chainPendingT=s.chainPendingT||0;
+    f.waterSuspendT=Math.max(0,(s.waterSuspendT||0)-age);f.waterSuspendY=s.waterSuspendY||0;
     f.visorT=Math.max(0,(s.visorT||0)-age);f.glassesOffT=Math.max(0,(s.glassesOffT||0)-age);
     f.shieldT=Math.max(0,(s.shieldT||0)-age);f.shieldCD=Math.max(0,(s.shieldCD||0)-age);
     f.reflectT=Math.max(0,(s.reflectT||0)-age);f.invertT=Math.max(0,(s.invertT||0)-age);
@@ -7418,6 +7510,10 @@ function applyGuestSnapshot(dt){
     if(f.paralyzedT>0&&Math.random()<dt*16)
       spawnP(f.x+rand(-.3,.3),f.y+rand(.15,f.char.cfg.height*.95),.28,
         rand(-.2,.2),rand(-.7,-.25),0,rand(.3,.55),Math.random()<.5?0x37c8e8:0xc9f4ff,2.2);
+    if(f.waterSuspendT>0&&Math.random()<dt*24)
+      spawnP(f.x+rand(-.30,.30),f.y+f.char.cfg.height*rand(.42,.66),.30,
+        rand(-.25,.25),rand(-.85,-.35),0,rand(.28,.5),
+        Math.random()<.5?0x37c8e8:0xc9f4ff,2.2);
     if(f.electricT>0)for(var ej=0;ej<3;ej++)
       spawnP(f.x+rand(-.34,.34),f.y+rand(.08,f.char.cfg.height),rand(-.1,.32),
         rand(-1.1,1.1),rand(-.4,1.0),rand(-.2,.2),rand(.12,.28),ej%2?0xffe93a:0xbffcff,0);
@@ -7916,6 +8012,8 @@ window.RHEMA_FIGHT_DEBUG={
   LASER_WARNING_TIME:LASER_WARNING_TIME,LASER_BEAM_TIME:LASER_BEAM_TIME,
   LASER_HIT_INTERVAL:LASER_HIT_INTERVAL,LASER_HIT_KICK_FRACTION:LASER_HIT_KICK_FRACTION,
   LASER_BURN_RATE:LASER_BURN_RATE,LASER_BURN_TIME:LASER_BURN_TIME,
+  WATER_SUSPEND_TIME:WATER_SUSPEND_TIME,WATER_SUSPEND_HEIGHT:WATER_SUSPEND_HEIGHT,
+  GRAVITY:GRAVITY,JUMP_VELOCITY:JUMP_VELOCITY,
   updateLaser:updateLaser,burnRate:burnRate,
   camera:function(){return {x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,aspect:camera.aspect};},
   projectiles:function(){return projectiles;},
