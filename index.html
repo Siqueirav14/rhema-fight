@@ -747,17 +747,31 @@
   .arena-card .ac-meter.full .ac-meterfill{background:linear-gradient(90deg,#ff2e88,#ffb03a,#fff36b)}
   .arena-card .ac-power{font-size:8.5px;font-weight:900;letter-spacing:.05em;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95}
   body.touch.arena-playing #topbtns{top:calc(168px + env(safe-area-inset-top,0px))}
-  body.arena-playing #nowPlaying.in-fight{top:calc(196px + env(safe-area-inset-top,0px))}
+  body.arena-playing #nowPlaying.in-fight{top:calc(218px + env(safe-area-inset-top,0px))}
+  /* botão de zoom da câmera do Arena: só aparece na luta do Arena, na
+     mesma fileira do pause/som (celular: abaixo dos cards; computador:
+     canto inferior direito), longe dos botões de luta. Lupa com "+" =
+     aproximar no personagem; lupa com "−" e botão claro = zoom ativo,
+     tocar volta para o mapa inteiro. */
+  #arenaZoomBtn{display:none;width:auto;height:42px;border-radius:999px;padding:0 13px;
+    align-items:center;gap:6px;font-size:11px;font-weight:900;letter-spacing:.12em;
+    touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  body.arena-playing #arenaZoomBtn{display:inline-flex}
+  #arenaZoomBtn svg{width:19px;height:19px;flex:none}
+  #arenaZoomBtn.zoom-on{background:rgba(255,255,255,.9);color:#14162c;border-color:#fff}
+  #arenaZoomBtn.zoom-on .z-vert{display:none}
   @media (orientation:landscape) and (max-height:560px){
     body.touch.arena-playing #topbtns{top:calc(138px + env(safe-area-inset-top,0px))}
-    body.arena-playing #nowPlaying.in-fight{top:calc(150px + env(safe-area-inset-top,0px))}
+    body.arena-playing #nowPlaying.in-fight{top:calc(188px + env(safe-area-inset-top,0px))}
+    #arenaZoomBtn{height:38px;padding:0 11px}
   }
   #arenaWarning{display:none;max-width:760px;margin:7px auto 0;text-align:center;font-weight:900;letter-spacing:.07em;
     font-size:clamp(12px,2.6vw,17px);color:#fff;background:rgba(120,12,8,.88);border:2px solid #ff5348;
     border-radius:999px;padding:5px 16px;text-shadow:0 1px 3px #000}
   #arenaWarning.show{display:block;animation:arenaWarn .55s infinite alternate}
-  /* indicadores de adversário fora da câmera (a câmera do Arena acompanha
-     o jogador de perto): seta + nome grudados na borda da tela */
+  /* indicadores de adversário fora da câmera (só no zoom no personagem
+     e no zoom do encolhimento; no mapa inteiro somem): seta + nome
+     grudados na borda da tela */
   #arenaIndicators{position:fixed;inset:0;z-index:20;display:none;pointer-events:none;overflow:hidden}
   .arena-ind{position:absolute;left:0;top:0;display:none;align-items:center;gap:5px;
     transform:translate(-50%,-50%);background:rgba(8,10,22,.88);border:2px solid rgba(255,255,255,.55);
@@ -794,7 +808,7 @@
     .arena-card .ac-power{font-size:7.5px;letter-spacing:0}
     .arena-card .ac-power-prefix{display:none}
     body.touch.arena-playing #topbtns{top:calc(224px + env(safe-area-inset-top,0px))}
-    body.arena-playing #nowPlaying.in-fight{top:calc(252px + env(safe-area-inset-top,0px))}
+    body.arena-playing #nowPlaying.in-fight{top:calc(274px + env(safe-area-inset-top,0px))}
   }
   @media (orientation:landscape) and (max-height:560px){
     .arena-panel{padding:12px 14px;margin-top:8px}
@@ -1012,6 +1026,7 @@
       <div class="ctl-row"><span class="keys"><kbd>G</kbd></span><span>Chute forte</span></div>
       <div class="ctl-row"><span class="keys"><kbd>H</kbd></span><span>Poder comum do personagem e da skin escolhidos</span></div>
       <div class="ctl-row"><span class="keys"><kbd>J</kbd></span><span>Especial do personagem e da skin escolhidos (com a barra cheia)</span></div>
+      <div class="ctl-row"><span class="keys"><kbd>C</kbd></span><span><b>Modo Arena:</b> alternar a câmera entre o <b>mapa inteiro</b> e o <b>zoom no personagem</b> (mesma distância do X1)</span></div>
       <div class="ctl-row"><span class="keys"><kbd>P</kbd></span><span>Pausar / continuar</span></div>
     </div>
     <div class="ctl-panel ice">
@@ -1035,10 +1050,11 @@
       <div class="ctl-row"><span class="keys"><kbd>CHUTE</kbd></span><span>Chute forte (lado direito, botão de cima)</span></div>
       <div class="ctl-row"><span class="keys"><kbd>DEFESA</kbd></span><span>Defender (segure o botão, lado direito; funciona também no ar, sem travar o pulo)</span></div>
       <div class="ctl-row"><span class="keys"><kbd>PULO ×2</kbd></span><span>Pular — toque de novo no ar para o <b>pulo duplo</b> (lado direito, botão de baixo)</span></div>
+      <div class="ctl-row"><span class="keys"><kbd>ZOOM</kbd></span><span><b>Modo Arena:</b> botão de lupa abaixo dos cards do topo — alterna a câmera entre o <b>mapa inteiro</b> e o <b>zoom no personagem</b> (mesma distância do X1)</span></div>
       <div class="ctl-row"><span class="keys"><kbd>↻ DEITAR</kbd></span><span><b>Deite o celular</b> para jogar em paisagem: a tela gira e os botões se adaptam sozinhos ao novo formato</span></div>
     </div>
   </div>
-  <div class="ctl-note">★ <b>Modo Arena:</b> os andares de cima ficam a <b>6 pulos</b> de altura — pulo e pulo duplo não alcançam. Para subir, passe por cima de um <b>trampolim</b> luminoso nas laterais e aperte <b>pular</b>: o <b>super pulo</b> leva você ao andar de cima (dá para se mover no ar e ainda usar o pulo duplo). No Arena o personagem <b>vira para o lado que anda</b> e ataca/taca poder para esse lado. A câmera acompanha você de perto; adversário fora da tela aparece como <b>setinha na borda</b>.</div>
+  <div class="ctl-note">★ <b>Modo Arena:</b> os andares de cima ficam a <b>6 pulos</b> de altura — pulo e pulo duplo não alcançam. Para subir, passe por cima de um <b>trampolim</b> luminoso nas laterais e aperte <b>pular</b>: o <b>super pulo</b> leva você ao andar de cima (dá para se mover no ar e ainda usar o pulo duplo). No Arena o personagem <b>vira para o lado que anda</b> e ataca/taca poder para esse lado. A câmera começa pegando o <b>mapa inteiro</b>; aperte <b>C</b> no teclado ou o botão <b>ZOOM</b> na tela para aproximar no personagem, na <b>mesma distância do X1</b>, seguindo você entre os andares — adversário fora da tela aparece como <b>setinha na borda</b>. Aperte de novo para voltar ao mapa inteiro.</div>
   <div class="ctl-note">★ O <b>especial</b> só funciona com a <b>barra de especial cheia</b> — ela enche ao acertar golpes e ao apanhar. Com a barra cheia, aparece “ESPECIAL PRONTO!” na tela. Cada <b>personagem e skin</b> tem poder e especial próprios. <b>Poder, especial e defesa funcionam também pulando</b>, sem interromper o avanço do pulo. Fique de olho nos avisos acima das barras: escudos, visor, metal, kimono, raízes, eletrocussão e <b>controles invertidos</b> mostram o tempo restante. O laser do Discipulador avisa antes: os <b>olhos do Victor pegam fogo por 1 segundo</b> e só então o raio indefensável sai por 4 segundos, sem empurrar nem travar quem é atingido.</div>
   <div class="back-row">
     <button class="btn btn-ghost" id="controlsBack">← VOLTAR</button>
@@ -1197,6 +1213,7 @@
   <span class="np-text"><span class="np-title" id="nowPlayingTitle"></span><br><span class="np-artist" id="nowPlayingArtist"></span></span>
 </div>
 <div id="topbtns">
+  <button class="iconbtn" id="arenaZoomBtn" type="button" aria-pressed="false" aria-label="Zoom da câmera no personagem" title="Zoom da câmera: mapa inteiro / personagem (tecla C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 21 21"/><path d="M7.8 10.5h5.4"/><path class="z-vert" d="M10.5 7.8v5.4"/></svg><span>ZOOM</span></button>
   <button class="iconbtn" id="pauseBtn" aria-label="Pausar">❚❚</button>
   <button class="iconbtn audio-icon" id="muteBtn2" type="button" aria-pressed="false" aria-label="Desligar o som" title="Som ligado — toque para desligar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="waves" d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></button>
 </div>
@@ -1941,6 +1958,7 @@ var arena={
   active:false,format:"ffa",total:8,humans:1,human2Team:"same",botLevel:1,
   bestOf:3,friendlyFire:false,mapChoice:"arena",resolvedMap:"arena",
   picks:[null,null],participants:[],scores:[0,0],shrink:0,safeHalf:ARENA_MODE_HALF,
+  zoom:false,   /* câmera: false = mapa inteiro (padrão), true = zoom no personagem */
   shrinkWarned:false,shrinkAnnounced:false,shrinkDone:false,roundEndPending:false,
   winnerLabel:"",winnerTeam:-1,lastRoundLabel:"",startedAt:0
 };
@@ -5848,6 +5866,8 @@ addEventListener("keydown",function(e){
   if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].indexOf(e.code)>=0)e.preventDefault();
   if(!e.repeat){keys[e.code]=true;pressed[e.code]=true;audio();}
   if(e.code==="KeyP"||e.code==="Escape")togglePause();
+  /* C alterna o zoom da câmera do Modo Arena (mapa inteiro × personagem) */
+  if(e.code==="KeyC"&&!e.repeat&&arena.active&&!paused)arenaToggleZoom();
 });
 addEventListener("keyup",function(e){keys[e.code]=false;});
 var touchState={};
@@ -7318,6 +7338,7 @@ function arenaUpdateHUD(){
 }
 function arenaResetRound(){
   arena.shrink=0;arena.safeHalf=ARENA_MODE_HALF;arena.camSnap=true;
+  arena.zoom=false;arenaRefreshZoomBtn();   /* todo round começa no mapa inteiro */
   arena.shrinkWarned=false;arena.shrinkAnnounced=false;arena.shrinkDone=false;
   arena.roundEndPending=false;
   roundTimer=ARENA_MODE_TIME;
@@ -7666,20 +7687,70 @@ function arenaCameraFocus(){
   return {cx:(minX+maxX)/2,cy:(minY+maxY)/2,
     spanX:maxX-minX,spanY:maxY-minY};
 }
+/* distância de câmera do zoom no personagem: a MESMA do Modo X1 — a
+   fórmula do X1 (clamp(4,7 + distância×0,78) × fator, com os ajustes
+   por proporção de tela) avaliada na distância inicial dos lutadores
+   do X1, então o personagem fica do mesmo tamanho aparente que na
+   luta X1 neste aparelho. */
+function arenaX1ZoomZ(aspect){
+  var z=clamp(4.7+(ARENA_SPAWN_X*2)*.78,5.7,10.1)*CAMERA_DISTANCE_FACTOR;
+  if(aspect<.85)z*=1.3;else if(aspect<1.2)z*=1.14;
+  else if(aspect>1.55)z*=.84;else if(aspect>1.25)z*=.92;
+  return z;
+}
+/* enquadramento do mapa inteiro: arena completa e os 3 andares na
+   tela, com o terreno de cima abaixo dos cards do HUD (a faixa útil
+   desconta os cards em cima e uma margem embaixo). */
+function arenaWholeMapFrame(aspect,vTan){
+  var mapTop=ARENA_MODE_LEVEL_H*2+2.4,mapBottom=-1.3;
+  var hudBottom=$("arenaHud").getBoundingClientRect().bottom;
+  var topFrac=clamp(hudBottom/viewportH+.015,.08,.42);
+  var bottomFrac=document.body.classList.contains("touch")?.13:.045;
+  var band=Math.max(.34,1-topFrac-bottomFrac);
+  var visH=(mapTop-mapBottom)/band;
+  var z=Math.max((ARENA_MODE_HALF+1.15)/(vTan*aspect),visH/(2*vTan));
+  var actualVisH=2*z*vTan;
+  return {x:0,z:z,
+    lookY:clamp(mapTop-(.5-topFrac)*actualVisH,3.2,10.5)};
+}
+function arenaRefreshZoomBtn(){
+  var btn=$("arenaZoomBtn");if(!btn)return;
+  btn.classList.toggle("zoom-on",!!arena.zoom);
+  btn.setAttribute("aria-pressed",arena.zoom?"true":"false");
+  btn.setAttribute("aria-label",arena.zoom?
+    "Voltar a câmera para o mapa inteiro":"Zoom da câmera no personagem");
+}
+function arenaToggleZoom(){
+  if(!arena.active)return false;
+  arena.zoom=!arena.zoom;
+  arenaRefreshZoomBtn();
+  return arena.zoom;
+}
+$("arenaZoomBtn").addEventListener("click",function(){
+  audio();arenaToggleZoom();
+});
 function arenaCamera(rawDt){
   var aspect=viewportW/viewportH;
   var vTan=Math.tan(camera.fov*Math.PI/360);
-  var focus=arenaCameraFocus();
-  /* zoom bem mais próximo que o da arena inteira: ~15 m de largura
-     visível seguindo o jogador entre os andares (abre só o necessário
-     para enquadrar o 2º humano, quando houver) */
-  var halfW=Math.max(7.6,focus.spanX/2+3.4);
-  var visH=Math.max(8.6,focus.spanY+5.6);
-  var targetZ=Math.max(halfW/(vTan*aspect),visH/(2*vTan));
-  targetZ=Math.min(targetZ,(8.6/(2*vTan))*2.6);
-  var maxCamX=Math.max(0,ARENA_MODE_HALF+1-halfW*.75);
-  var targetX=clamp(focus.cx,-maxCamX,maxCamX);
-  var targetLookY=Math.max(1.35,focus.cy+.35);
+  var whole=arenaWholeMapFrame(aspect,vTan);
+  var targetX,targetZ,targetLookY;
+  if(arena.zoom){
+    /* zoom no personagem na distância do X1, seguindo o humano entre
+       os andares; com 2 humanos enquadra os dois mantendo no mínimo
+       essa distância, afastando só se eles se separarem (nunca além
+       do mapa inteiro) */
+    var focus=arenaCameraFocus();
+    var fitZ=Math.max((focus.spanX/2+2.3)/(vTan*aspect),
+      (focus.spanY+4.4)/(2*vTan));
+    targetZ=Math.min(Math.max(arenaX1ZoomZ(aspect),fitZ),whole.z);
+    var visHalfW=targetZ*vTan*aspect;
+    var maxCamX=Math.max(0,ARENA_MODE_HALF+1-visHalfW*.75);
+    targetX=clamp(focus.cx,-maxCamX,maxCamX);
+    targetLookY=Math.max(1.35,focus.cy+.35);
+  }else{
+    /* padrão: câmera pegando o mapa inteiro */
+    targetX=whole.x;targetZ=whole.z;targetLookY=whole.lookY;
+  }
   /* encolhimento: a câmera abandona o acompanhamento e termina com
      zoom só no terreno de cima, como antes */
   var blendT=clamp((arena.shrink-.15)/.85,0,1);
@@ -7697,9 +7768,11 @@ function arenaCamera(rawDt){
     arena.lookY=targetLookY;arena.camY=targetLookY+2.2;
     arena.camSnap=false;
   }else{
+    /* transição suave nos dois sentidos do zoom (mapa inteiro ×
+       personagem) e no acompanhamento entre andares */
     camX=lerp(camX,targetX,1-Math.exp(-4.5*rawDt));
-    camZ=lerp(camZ,targetZ,1-Math.exp(-2.8*rawDt));
-    var yRate=targetLookY>arena.lookY?5.2:3.4;   /* sobe rápido no super pulo */
+    camZ=lerp(camZ,targetZ,1-Math.exp(-3.2*rawDt));
+    var yRate=targetLookY>arena.lookY?5.2:4.2;   /* sobe rápido no super pulo */
     arena.lookY=lerp(arena.lookY,targetLookY,1-Math.exp(-yRate*rawDt));
     arena.camY=lerp(arena.camY,targetLookY+2.2,1-Math.exp(-yRate*rawDt));
   }
@@ -7729,6 +7802,9 @@ function arenaEnsureIndicators(){
 function arenaUpdateIndicators(){
   var wrap=$("arenaIndicators");
   if(!arena.active){wrap.style.display="none";return;}
+  /* no mapa inteiro todo mundo está na tela: indicadores só no zoom
+     no personagem (e no zoom do terreno de cima do encolhimento) */
+  if(!arena.zoom&&arena.shrink<.5){wrap.style.display="none";return;}
   wrap.style.display="block";
   var els=arenaEnsureIndicators();
   var fighters=arenaFighters();
@@ -7738,6 +7814,10 @@ function arenaUpdateIndicators(){
   if(!arenaProjV)arenaProjV=new THREE.Vector3();
   var hudBottom=$("arenaHud").getBoundingClientRect().bottom;
   var topMin=hudBottom+26,bottomMax=viewportH-64;
+  /* no celular a fileira ZOOM/pause/som fica logo abaixo dos cards:
+     os indicadores não grudam por cima dela */
+  var tbRect=$("topbtns").getBoundingClientRect();
+  if(tbRect.top<viewportH/2)topMin=Math.max(topMin,tbRect.bottom+24);
   var leftMin=56,rightMax=viewportW-56;
   fighters.forEach(function(f,i){
     var el=els[i];if(!el)return;
@@ -9763,12 +9843,15 @@ window.RHEMA_FIGHT_DEBUG={
   ARENA_MODE_TOP_HALF:ARENA_MODE_TOP_HALF,ARENA_MODE_LEVEL_H:ARENA_MODE_LEVEL_H,
   ARENA_MODE_SUPER_JUMP_V:ARENA_MODE_SUPER_JUMP_V,
   arenaCamera:arenaCamera,arenaUpdateIndicators:arenaUpdateIndicators,
+  arenaToggleZoom:arenaToggleZoom,arenaX1ZoomZ:arenaX1ZoomZ,
+  arenaWholeMapFrame:arenaWholeMapFrame,
   arenaCleanup:arenaCleanup,openArenaConfig:openArenaConfig,
   arenaConfig:function(cfg){Object.assign(arena,cfg||{});return arena;},
   arenaState:function(){return {active:arena.active,format:arena.format,
     total:arenaTotal(),humans:arena.humans,botLevel:arena.botLevel,
     bestOf:arena.bestOf,friendlyFire:arena.friendlyFire,scores:arena.scores.slice(),
-    shrink:arena.shrink,safeHalf:arena.safeHalf,round:round,roundTimer:roundTimer,
+    shrink:arena.shrink,safeHalf:arena.safeHalf,zoom:arena.zoom,
+    round:round,roundTimer:roundTimer,
     gameState:gameState,participants:arena.participants.map(function(x){
       return {human:x.human,team:x.team,skinId:x.skinId};})};},
   stepArena:function(dt){arenaStep(dt);},
