@@ -312,22 +312,37 @@
      e mapa): preto sólido, sem o cenário do jogo atrás, só a logo da mão
      do discipulado RHEMA centralizada, 20% apagada (opacidade 0,8 sobre
      o preto), atrás da logo RHEMA FIGHT, dos cards e dos botões. A logo
-     deriva lentamente entre a esquerda e a direita da tela (±4vw, ida e
-     volta suave em ciclo completo de 13s) e, por cima desse movimento,
-     dá um glitch leve e rápido: burst de tremida de ~0,24s a cada 2,6s,
-     com fatias deslocadas e cópias vermelha/ciano alternando a cada
-     ~31ms, e volta ao normal. O fundo fica fixo na tela (não rola junto)
-     para ser o mesmo ao rolar a seleção. */
+     deriva suavemente nos dois eixos (±4vw na horizontal e ±3vh na
+     vertical, em caminho elíptico com fases diferentes, ciclo completo
+     de ~8,7s) girando devagar sem parar (360° em 42s) e, por cima desse
+     movimento, dá um glitch leve e rápido: burst de tremida de ~0,24s a
+     cada 2,6s, com fatias deslocadas e cópias vermelha/ciano alternando
+     a cada ~31ms, e volta ao normal. O fundo fica fixo na tela (não rola
+     junto) para ser o mesmo ao rolar a seleção. */
   #homeMenu,#menu,#skinScreen,#mapScreen{background:#000}
   #homeMenu{overflow:hidden}
   .hand-bg{position:fixed;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;
-    animation:handDrift 6.5s ease-in-out infinite alternate;will-change:transform}
-  @keyframes handDrift{from{transform:translateX(-4vw)}to{transform:translateX(4vw)}}
+    animation:handDrift 8.7s linear infinite;will-change:transform}
+  @keyframes handDrift{
+    0%{transform:translate(-4vw,0)}
+    12.5%{transform:translate(-2.8vw,2.1vh)}
+    25%{transform:translate(0,3vh)}
+    37.5%{transform:translate(2.8vw,2.1vh)}
+    50%{transform:translate(4vw,0)}
+    62.5%{transform:translate(2.8vw,-2.1vh)}
+    75%{transform:translate(0,-3vh)}
+    87.5%{transform:translate(-2.8vw,-2.1vh)}
+    100%{transform:translate(-4vw,0)}
+  }
+  /* Rotação contínua e lenta: usa a propriedade independente `rotate`
+     para compor com o `transform` do glitch sem um sobrescrever o outro.
+     As três cópias giram juntas (mesma duração e início), alinhadas. */
+  @keyframes handSpin{from{rotate:0deg}to{rotate:360deg}}
   #homeMenu>*:not(.hand-bg):not(.audio-corner),
   #menu>*:not(.hand-bg):not(.roster-back),
   #skinScreen>*:not(.hand-bg),
   #mapScreen>*:not(.hand-bg){position:relative;z-index:1}
-  .hand-img{position:absolute;width:min(106vmin,784px);height:auto;opacity:.8;-webkit-user-drag:none}
+  .hand-img{position:absolute;width:min(53vmin,392px);height:auto;opacity:.8;-webkit-user-drag:none;will-change:rotate,transform}
   /* Legibilidade sobre a arte branca da logo: cards e botões
      quase opacos, halo escuro na logo RHEMA FIGHT e faixa escura atrás
      dos textos soltos (dicas, títulos e o seletor de dificuldade). */
@@ -345,9 +360,9 @@
     background:rgba(0,0,0,.66);border-radius:999px;padding:4px 16px}
   #menu .diff{padding:6px 12px}
   #menu .roster-back{background:linear-gradient(180deg,transparent,rgba(0,0,0,.95) 38%)}
-  .hand-base{animation:handGlitch 2.6s linear infinite}
-  .hand-r{opacity:0;filter:invert(48%) sepia(90%) saturate(600%) hue-rotate(-50deg) brightness(1.15);animation:handGlitchR 2.6s linear infinite}
-  .hand-c{opacity:0;filter:invert(72%) sepia(55%) saturate(520%) hue-rotate(150deg) brightness(1.1);animation:handGlitchC 2.6s linear infinite}
+  .hand-base{animation:handGlitch 2.6s linear infinite,handSpin 42s linear infinite}
+  .hand-r{opacity:0;filter:invert(48%) sepia(90%) saturate(600%) hue-rotate(-50deg) brightness(1.15);animation:handGlitchR 2.6s linear infinite,handSpin 42s linear infinite}
+  .hand-c{opacity:0;filter:invert(72%) sepia(55%) saturate(520%) hue-rotate(150deg) brightness(1.1);animation:handGlitchC 2.6s linear infinite,handSpin 42s linear infinite}
   .hand-bg::after{content:"";position:absolute;inset:0;opacity:0;
     background:repeating-linear-gradient(180deg,transparent 0 3px,rgba(255,255,255,.13) 3px 4px);
     animation:handScan 2.6s linear infinite}
