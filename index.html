@@ -742,6 +742,8 @@
   .arena-card.ko .ac-photo img{filter:grayscale(1) brightness(.72)}
   .arena-card.ko .ac-ko{display:flex}
   .arena-card.ko{filter:grayscale(.55)}
+  .arena-card.out{opacity:.38;filter:grayscale(1)}
+  .arena-card.tiebreak{border-color:#ffd23a;box-shadow:0 0 0 2px rgba(255,210,58,.65),0 8px 22px rgba(0,0,0,.55)}
   .arena-card .ac-names{min-width:0;flex:1}
   .arena-card .ac-name{font-size:11px;font-weight:900;letter-spacing:.03em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .arena-card .ac-sub{font-size:8.5px;font-weight:800;letter-spacing:.04em;line-height:1.25;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -780,6 +782,7 @@
     font-size:clamp(12px,2.6vw,17px);color:#fff;background:rgba(120,12,8,.88);border:2px solid #ff5348;
     border-radius:999px;padding:5px 16px;text-shadow:0 1px 3px #000}
   #arenaWarning.show{display:block;animation:arenaWarn .55s infinite alternate}
+  #arenaWarning.tiebreak{background:rgba(122,72,0,.92);border-color:#ffd23a}
   /* indicadores de adversário fora da câmera (só no zoom no personagem
      e no zoom do encolhimento; no mapa inteiro somem): seta + nome
      grudados na borda da tela */
@@ -1371,6 +1374,13 @@ var MAX_HP=125;
    máxima (62,5 HP) de dano total no mesmo adversário, somando contato,
    impacto da queda, fogo e queimadura dessa ativação. */
 var PHOENIX_DMG_CAP=MAX_HP/2;
+/* Especial do Paulo Alexandre (corpo eletrocutado por 5s): uma ativação
+   causa no máximo 40% da vida máxima (50 HP) de dano de choque total no
+   mesmo adversário, somando os 3 HP de contato e os +3 HP dos golpes
+   que conectam. Ao atingir o teto naquele alvo, o choque não causa
+   mais dano nele nessa ativação; o dano base de soco/chute/poder
+   continua normal e não conta para o teto. */
+var SHOCK_DMG_CAP=MAX_HP*.40;   /* 50 HP */
 /* Arena 25% mais larga: meia-largura útil 5,7 → 7,125 (largura 11,4 → 14,25).
    Limites de movimento/empurrão/colisão, spawn, teleporte da Nycolle, carro
    do Luis, despawn de projéteis e cenário acompanham essa proporção. */
@@ -1381,17 +1391,19 @@ var ARENA_BEAM_EDGE=7.625;       /* 6,10 × 1,25: até onde o feixe visual alcan
 var ARENA_PROJECTILE_LIMIT=9.25; /* 7,40 × 1,25 */
 var ARENA_CAR_X=8.1875;          /* 6,55 × 1,25: carro nasce no limite do mapa */
 var ARENA_TELEPORT_X=6.5;        /* 5,20 × 1,25: Nycolle reaparece do outro lado */
-/* ===== Modo Arena (local): arena 3× a largura útil do X1 (25% menor
-   que a primeira versão, de 4×), com duas plataformas flutuantes
-   sólidas centradas (70% e 60% da largura). Cada andar fica 6 pulos
-   acima do de baixo (1 pulo ≈ 1,08 m → ~6,5 m entre andares): pulo e
-   pulo duplo normais NÃO alcançam o andar seguinte. O acesso é pelos
-   trampolins nas laterais: passar por cima do trampolim e apertar
-   pular dá um SUPER PULO (ápice ~7,9 m) que alcança e pousa na
-   plataforma de cima, com o pulo duplo ainda disponível no ar. */
-var ARENA_MODE_HALF=ARENA_HALF_WIDTH*3;          /* 21,375 · largura 42,75 */
-var ARENA_MODE_MID_HALF=ARENA_MODE_HALF*.70;     /* 14,9625 */
-var ARENA_MODE_TOP_HALF=ARENA_MODE_HALF*.60;     /* 12,825 */
+/* ===== Modo Arena: arena 2,25× a largura útil do X1 (25% mais
+   estreita que a versão de 3×), com plataformas flutuantes sólidas
+   centradas (70% e 60% da largura). Com 5 jogadores ou menos o mapa
+   cai para metade dessa largura e fica só com 2 superfícies (chão +
+   terreno de cima de 60%). Cada andar fica 6 pulos acima do de baixo
+   (1 pulo ≈ 1,08 m → ~6,5 m entre andares): pulo e pulo duplo
+   normais NÃO alcançam o andar seguinte. O acesso é pelos trampolins
+   nas laterais: passar por cima do trampolim e apertar pular dá um
+   SUPER PULO (ápice ~7,9 m) que alcança e pousa na plataforma de
+   cima, com o pulo duplo ainda disponível no ar. */
+var ARENA_MODE_HALF=ARENA_HALF_WIDTH*2.25;      /* 16,03125 · largura 32,0625 (mapa completo) */
+var ARENA_MODE_MID_HALF=ARENA_MODE_HALF*.70;     /* 11,221875 */
+var ARENA_MODE_TOP_HALF=ARENA_MODE_HALF*.60;     /* 9,61875 */
 var ARENA_MODE_LEVEL_H=6.5;                     /* 6 pulos entre andares */
 var ARENA_MODE_PLAT_THICK=.26;
 var ARENA_MODE_SUPER_JUMP_V=14.6;               /* ápice v²/2g ≈ 7,9 m */
@@ -2070,6 +2082,8 @@ var arena={
   zoom:2,   /* câmera: 0=mapa inteiro, 1=distância do X1, 2=dobro (padrão inicial), 3=triplo */
   shrinkWarned:false,shrinkAnnounced:false,shrinkDone:false,roundEndPending:false,
   winnerLabel:"",winnerTeam:-1,lastRoundLabel:"",startedAt:0,
+  tiebreak:false,tiebreakIds:[],tiebreakCount:0,tiebreakWinner:-1,lastTiedIds:[],
+  championViaTiebreak:false,layoutHalf:null,layoutSurfaces:null,
   online:false,onlineRole:"",endInfo:null   /* Arena online: papel neste aparelho e fim p/ snapshot */
 };
 function arenaIsTeams(){return arena.format==="2x2"||arena.format==="4x4";}
@@ -2082,19 +2096,68 @@ function arenaTargetWins(){return Math.ceil(arena.bestOf/2);}
 function arenaBotLabel(level){return ["FÁCIL","NORMAL","DIFÍCIL"][level]||"NORMAL";}
 function arenaTeamName(team){return team===0?"EQUIPE LARANJA":"EQUIPE AZUL";}
 function arenaTeamColor(team){return team===0?0xff8a1a:0x3fb9f0;}
-/* plataformas do Arena: [chão, meio (70%), topo (60%)] */
+/* tamanho do mapa da partida: 6 a 8 jogadores = largura completa
+   (2,25× o X1) com 3 superfícies; 5 ou menos (todos contra todos
+   3–5 e o 2×2) = metade dessa largura com 2 superfícies (chão +
+   terreno de cima de 60%, a 6 pulos, para onde o encolhimento vai).
+   No online o convidado usa o layout que vem no snapshot do
+   anfitrião, então os dois aparelhos enxergam o mesmo mapa. */
+function arenaPlayerCount(){
+  return arena.active&&arena.participants.length?arena.participants.length:arenaTotal();
+}
+function arenaIsSmallMap(){return arenaPlayerCount()<=5;}
+function arenaMapHalf(){
+  if(arena.online&&arena.onlineRole==="guest"&&typeof arena.layoutHalf==="number")
+    return arena.layoutHalf;
+  return ARENA_MODE_HALF*(arenaIsSmallMap()?.5:1);
+}
+function arenaSurfaceCount(){
+  if(arena.online&&arena.onlineRole==="guest"&&typeof arena.layoutSurfaces==="number")
+    return arena.layoutSurfaces;
+  return arenaIsSmallMap()?2:3;
+}
+function arenaTopLevel(){return arenaSurfaceCount()-1;}
+function arenaTopY(){return arenaTopLevel()*ARENA_MODE_LEVEL_H;}
+function arenaTopHalf(){return arenaMapHalf()*.60;}
+function arenaInTiebreakIndex(i){
+  return !arena.tiebreak||arena.tiebreakIds.indexOf(i)>=0;
+}
+function arenaInTiebreak(f){return arenaInTiebreakIndex(f.arenaIndex);}
+function arenaLeaders(){
+  var max=-1,ids=[];
+  AF.slice(0,arena.participants.length).forEach(function(f,i){
+    if(f.wins>max){max=f.wins;ids=[i];}
+    else if(f.wins===max)ids.push(i);
+  });
+  return ids;
+}
+function arenaTiebreakNames(){
+  return arena.tiebreakIds.map(function(i){
+    return AF[i]?arenaShortName(AF[i].char.name):"";
+  }).filter(Boolean).join(" × ");
+}
+/* plataformas do Arena: completo [chão, meio (70%), topo (60%)];
+   reduzido [chão, cima (60%)] */
 function arenaPlatforms(){
+  var half=arenaMapHalf();
+  if(arenaSurfaceCount()===2)
+    return [
+      {half:half,y:0,level:0},
+      {half:half*.60,y:ARENA_MODE_LEVEL_H,level:1}
+    ];
   return [
-    {half:ARENA_MODE_HALF,y:0,level:0},
-    {half:ARENA_MODE_MID_HALF,y:ARENA_MODE_LEVEL_H,level:1},
-    {half:ARENA_MODE_TOP_HALF,y:ARENA_MODE_LEVEL_H*2,level:2}
+    {half:half,y:0,level:0},
+    {half:half*.70,y:ARENA_MODE_LEVEL_H,level:1},
+    {half:half*.60,y:ARENA_MODE_LEVEL_H*2,level:2}
   ];
 }
-/* meia-largura útil de cada plataforma conforme o encolhimento: o chão e
-   o meio retraem junto com a área segura e somem no fim; o topo fica. */
+/* meia-largura útil de cada plataforma conforme o encolhimento: as
+   superfícies de baixo retraem junto com a área segura e somem no
+   fim; a de cima fica. */
 function arenaPlatformHalf(level){
   var plats=arenaPlatforms();
-  if(level>=2)return plats[2].half;
+  level=clamp(level,0,plats.length-1);
+  if(level>=arenaTopLevel())return plats[arenaTopLevel()].half;
   if(arena.shrink>=1)return 0;
   return Math.min(plats[level].half,arena.safeHalf);
 }
@@ -2112,9 +2175,12 @@ function fighterGroundY(f){return f&&typeof f.groundY==="number"?f.groundY:0;}
 function isAirborne(f){return f.y>fighterGroundY(f)+.02;}
 function isGrounded(f){return !isAirborne(f);}
 function arenaFighters(){return AF.slice(0,arena.participants.length);}
-function arenaAliveFighters(){return arenaFighters().filter(function(f){return !f.ko&&f.hp>0;});}
+function arenaAliveFighters(){return arenaFighters().filter(function(f){return !f.ko&&f.hp>0&&arenaInTiebreak(f);});}
 function arenaCanDamage(attacker,defender){
   if(!arena.active||!attacker||!defender||attacker===defender)return true;
+  /* no desempate só os líderes lutam: quem ficou fora não causa nem
+     recebe dano nessa rodada */
+  if(arena.tiebreak&&(!arenaInTiebreak(attacker)||!arenaInTiebreak(defender)))return false;
   if(!arenaIsTeams()||arena.friendlyFire)return true;
   return attacker.team!==defender.team;
 }
@@ -2135,20 +2201,23 @@ function opponentOf(f){
   if(arena.active)return arenaNearestEnemy(f)||f;
   return f===F[0]?F[1]:F[0];
 }
-function arenaBoundsHalf(){return arena.active?ARENA_MODE_HALF:ARENA_HALF_WIDTH;}
+function arenaBoundsHalf(){return arena.active?arenaMapHalf():ARENA_HALF_WIDTH;}
 /* trampolins do Arena: um de cada lado no chão (fora da projeção da
    plataforma do meio) e um de cada lado sobre a plataforma do meio
    (fora da projeção da de cima). Passar por cima e apertar pular dá o
    super pulo para o andar de cima; sem apertar, não faz nada. */
 function arenaTrampolins(){
-  var groundX=ARENA_MODE_MID_HALF+1.75;   /* 16,71 · fora do meio (14,96) */
-  var midX=(ARENA_MODE_TOP_HALF+ARENA_MODE_MID_HALF)/2;  /* 13,89 */
-  return [
-    {x:-groundX,y:0,level:0,r:1.2},
-    {x:groundX,y:0,level:0,r:1.2},
-    {x:-midX,y:ARENA_MODE_LEVEL_H,level:1,r:.95},
-    {x:midX,y:ARENA_MODE_LEVEL_H,level:1,r:.95}
-  ];
+  /* um par por andar abaixo do topo (mapa reduzido: só o par do
+     chão), fora da projeção da plataforma de cima e dentro da atual */
+  var plats=arenaPlatforms(),pads=[];
+  for(var level=0;level<arenaTopLevel();level++){
+    var cur=plats[level],upper=plats[level+1];
+    var x=upper.half+Math.min(1.75,(cur.half-upper.half)*.55);
+    var r=level===0?1.2:.95;
+    pads.push({x:-x,y:cur.y,level:level,r:r});
+    pads.push({x:x,y:cur.y,level:level,r:r});
+  }
+  return pads;
 }
 /* trampolim sob os pés do lutador (só vale no chão daquele andar e
    enquanto a plataforma dele ainda não encolheu para dentro do pad) */
@@ -2401,8 +2470,14 @@ var arenaChurchRoof=new THREE.Group();arenaChurchRoof.visible=false;arenaGroup.a
    existem no X1 (teto, vigas e paredes laterais originais) */
 function arenaSyncChurchRoof(on){
   var churchArena=!!on&&currentMapId==="church";
-  if(typeof arenaChurchRoof!=="undefined"&&arenaChurchRoof)
+  if(typeof arenaChurchRoof!=="undefined"&&arenaChurchRoof){
     arenaChurchRoof.visible=churchArena;
+    /* o telhado foi desenhado para o topo do mapa completo (60% a
+       13 m): no mapa reduzido ele desce para a superfície de cima
+       (6,5 m) e estreita junto, sem estrutura atravessando ninguém */
+    arenaChurchRoof.scale.x=arenaTopHalf()/ARENA_MODE_TOP_HALF;
+    arenaChurchRoof.position.y=arenaTopY()-ARENA_MODE_LEVEL_H*2;
+  }
   if(typeof churchAnim!=="undefined"&&churchAnim&&churchAnim.arenaHiddenParts)
     churchAnim.arenaHiddenParts.forEach(function(m){m.visible=!churchArena;});
 }
@@ -2411,7 +2486,7 @@ function arenaApplyPlatLook(){
   arenaPlatMeshes.forEach(function(g,i){
     /* PALCO: a plataforma de cima é a laje do telhado — superfície
        cinza-azulada legível, sem a parte de baixo flutuante nem tapete */
-    var roofTop=currentMapId==="church"&&i===2;
+    var roofTop=currentMapId==="church"&&i===arenaTopLevel();
     if(roofTop)look={top:0x8f96a8,side:0x4a2f73,trim:0x2e2440,
       under:0x5b4a7a,edge:0x22d3ee,core:0xff2e88};
     else look=ARENA_PLAT_LOOK[currentMapId]||ARENA_PLAT_LOOK.arena;
@@ -2434,8 +2509,8 @@ function arenaApplyPlatLook(){
     g.userData.chevrons.forEach(function(chev){chev.userData.mat.emissive.set(look.core);});
   });
 }
-/* alarga/levanta o cenário do mapa para a arena 3× com andares altos
-   (e restaura para o X1) */
+/* alarga/levanta o cenário do mapa para a arena larga com andares
+   altos (e restaura para o X1) */
 function arenaApplySceneScale(on){
   MAP_IDS.forEach(function(id){
     var g=mapGroups[id];
@@ -2444,7 +2519,10 @@ function arenaApplySceneScale(on){
          o topo das paredes (11,4) encosta exatamente no nível do
          telhado/plataforma de cima (13), e o teto original some (ver
          arenaSyncChurchRoof), então nada atravessa os personagens */
-      g.scale.set(1.35,ARENA_MODE_LEVEL_H*2/11.4,1);
+      /* largura acompanha o mapa (completo ou metade) e a altura
+         encosta na superfície de cima: 13 m com 3 superfícies,
+         6,5 m com 2 — o teto é a superfície nos dois casos */
+      g.scale.set(1.35*arenaMapHalf()/(ARENA_HALF_WIDTH*3),arenaTopY()/11.4,1);
       g.position.z=-6;g.position.y=0;
     }else{
       g.scale.set(on?2.05:1,on?1.65:1,1);
@@ -2471,11 +2549,16 @@ function arenaApplySceneScale(on){
 }
 function arenaUpdatePlatformVisuals(){
   var plats=arenaPlatforms();
+  /* as malhas foram desenhadas no mapa completo; a escala x leva
+     cada uma à largura da partida (metade no mapa reduzido, onde a
+     malha do meio vira a superfície de cima e a do topo some) */
+  var baseHalves=[ARENA_MODE_HALF,ARENA_MODE_MID_HALF,ARENA_MODE_TOP_HALF];
   arenaPlatMeshes.forEach(function(g,i){
+    if(i>=plats.length){g.visible=false;return;}
     var half=arenaPlatformHalf(i);
-    var scaleX=half>0?half/plats[i].half:0.0001;
+    var scaleX=half>0?half/baseHalves[i]:0.0001;
     g.scale.x=scaleX;
-    var fade=i<2?clamp(1-Math.max(0,arena.shrink-.82)/.18,0,1):1;
+    var fade=i<arenaTopLevel()?clamp(1-Math.max(0,arena.shrink-.82)/.18,0,1):1;
     g.visible=half>0&&fade>0;
     g.userData.mats.forEach(function(m){m.opacity=fade;});
     if(g.userData.core){
@@ -2484,9 +2567,13 @@ function arenaUpdatePlatformVisuals(){
     }
   });
   /* trampolins: pulsam, somem junto com o andar no encolhimento e
-     amassam com mola quando alguém usa o super pulo */
-  arenaPadMeshes.forEach(function(g){
-    var pad=g.userData.def;
+     amassam com mola quando alguém usa o super pulo; a posição segue
+     o layout da partida (mapa reduzido só tem o par do chão) */
+  var pads=arenaTrampolins();
+  arenaPadMeshes.forEach(function(g,i){
+    if(i>=pads.length){g.visible=false;return;}
+    var pad=pads[i];g.userData.def=pad;
+    g.position.set(pad.x,pad.y,0);
     var fade=clamp(1-Math.max(0,arena.shrink-.82)/.18,0,1);
     var supported=arenaPlatformHalf(pad.level)>=Math.abs(pad.x)-pad.r*.2;
     g.visible=fade>0&&supported;
@@ -2508,6 +2595,8 @@ function arenaUpdatePlatformVisuals(){
   arenaDangerWalls.forEach(function(wall,i){
     var sd=i===0?-1:1;
     wall.position.x=sd*arena.safeHalf;
+    wall.scale.y=(arenaTopY()+4.5)/17;
+    wall.position.y=arenaTopY()/2+.75;
     wall.visible=danger;
   });
   arenaDangerMats.forEach(function(m){
@@ -4865,7 +4954,8 @@ function makeFighter(charKey){
     handsT:0,handsCD:0,laserWarnT:0,laserT:0,laserHitAcc:0,laserLen:0,laserHit:false,
     paralyzedT:0,chainPendingT:0,waterSuspendT:0,waterSuspendY:0,
     visorT:0,glassesOffT:0,shieldT:0,shieldCD:0,reflectT:0,invertT:0,
-    electricT:0,electricContactArmed:true,phoenixT:0,phoenixContactArmed:true,phoenixFallArmed:false,
+    electricT:0,electricContactArmed:true,electricAct:0,electricDmg:{},
+    phoenixT:0,phoenixContactArmed:true,phoenixFallArmed:false,
     phoenixAct:0,phoenixDmg:{},
     kimonoT:0,rootedT:0,metalArmsT:0,metalArmsCD:0,metalBodyT:0,
     doubleJumpUsed:false,doubleJumpT:0,superJumpT:0,
@@ -4967,7 +5057,8 @@ function resetFighterState(f){
   f.handsT=0;f.handsCD=0;f.laserWarnT=0;f.laserT=0;f.laserHitAcc=0;f.laserLen=0;f.laserHit=false;
   f.paralyzedT=0;f.chainPendingT=0;f.waterSuspendT=0;f.waterSuspendY=0;
   f.visorT=0;f.glassesOffT=0;f.shieldT=0;f.shieldCD=0;f.reflectT=0;f.invertT=0;
-  f.electricT=0;f.electricContactArmed=true;f.phoenixT=0;f.phoenixContactArmed=true;f.phoenixFallArmed=false;
+  f.electricT=0;f.electricContactArmed=true;f.electricDmg={};
+  f.phoenixT=0;f.phoenixContactArmed=true;f.phoenixFallArmed=false;
   f.phoenixDmg={};
   f.kimonoT=0;f.rootedT=0;f.metalArmsT=0;f.metalArmsCD=0;f.metalBodyT=0;
   f.doubleJumpUsed=false;f.doubleJumpT=0;f.superJumpT=0;f.aiDoubleJump=false;f.flashT=0;
@@ -5078,9 +5169,45 @@ function phoenixDamage(src,target,dmg,opts){
 function burnRate(f){
   var r=0;f.burns.forEach(function(b){r+=b.rate;});return r;
 }
+/* Teto do especial do Paulo: igual ao da fênix, registra quanto dano
+   de choque esta ativação já causou em cada alvo. O dono da ativação
+   é quem está eletrocutado; no choque refletido pelo escudo refletor
+   o dano volta para o Paulo e conta no teto dele mesmo. */
+function shockOwner(source,target){
+  if(source&&source.electricT>0)return source;
+  if(target&&target.electricT>0)return target;
+  return source;
+}
+function shockRecipient(source,target,reflected){
+  /* escudo refletor devolve o choque para quem causou: quem recebe
+     de verdade é a fonte, e é no teto dela que o dano conta */
+  return target&&target.reflectT>0&&!reflected&&source!==target?source:target;
+}
+function shockCapLeft(source,target,reflected){
+  var owner=shockOwner(source,target);
+  var recipient=shockRecipient(source,target,reflected);
+  if(!owner||!recipient)return SHOCK_DMG_CAP;
+  if(!owner.electricDmg)owner.electricDmg={};
+  return Math.max(0,SHOCK_DMG_CAP-(owner.electricDmg[phoenixTargetKey(recipient)]||0));
+}
+function shockRecordDamage(owner,target,amount){
+  if(!owner||!target||!(amount>0))return;
+  if(!owner.electricDmg)owner.electricDmg={};
+  var key=phoenixTargetKey(target);
+  owner.electricDmg[key]=Math.min(SHOCK_DMG_CAP,(owner.electricDmg[key]||0)+amount);
+}
 function shockDamage(source,target,reflected){
-  return applyDamage(source,target,3,{shock:true,isSpecial:true,unblockable:true,
+  var owner=shockOwner(source,target);
+  var left=shockCapLeft(source,target,reflected);
+  if(left<=0)return "capped";   /* teto atingido: sem mais dano de choque neste alvo */
+  var hpBefore=target.hp,srcHpBefore=source.hp;
+  var result=applyDamage(source,target,Math.min(3,left),{shock:true,isSpecial:true,unblockable:true,
     reflected:!!reflected,noKnock:true,noStun:true,color:0xffe93a,colorCss:"#ffff8a"});
+  if(result==="hit"||result==="blocked")
+    shockRecordDamage(owner,target,Math.max(0,hpBefore-target.hp));
+  else if(result==="reflect")
+    shockRecordDamage(owner,owner,Math.max(0,srcHpBefore-source.hp));
+  return result;
 }
 /* Retorna: "hit" | "blocked" | "shield" | "reflect" | "electric" | "none".
    opts.isSpecial marca dano de especial (atravessa o escudo comum da Lud);
@@ -5141,7 +5268,7 @@ function applyDamage(attacker,defender,dmg,opts){
   var knockAmt=(opts.noKnock||defender.waterSuspendT>0)?0:(blocked?.10:(opts.knock===undefined?.22:opts.knock));
   if(knockAmt){
     /* no Arena o empurrão pode jogar para fora da plataforma (e cair) */
-    var kb=arena.active?ARENA_MODE_HALF+1.2:ARENA_HALF_WIDTH;
+    var kb=arena.active?arenaMapHalf()+1.2:ARENA_HALF_WIDTH;
     defender.x=clamp(defender.x+dir*knockAmt,-kb,kb);
   }
   var hx=defender.x-dir*.25,hy=defender.y+defender.char.cfg.height*.72;
@@ -5392,7 +5519,7 @@ function updateLaser(f,opp,dt){
   var hit=gameState==="fight"&&opp!==f&&!opp.ko&&inFront&&dist<=5.4&&heightOk&&
     (!arena.active||arenaCanDamage(f,opp));
   f.laserHit=hit;
-  var beamEdge=arena.active?ARENA_MODE_HALF+.5:ARENA_BEAM_EDGE;
+  var beamEdge=arena.active?arenaMapHalf()+.5:ARENA_BEAM_EDGE;
   var edgeDist=f.facing>0?(beamEdge-f.x):(f.x+beamEdge);
   f.laserLen=hit?Math.max(.35,dist-.12):clamp(edgeDist,.5,arena.active?9:7);
   /* partículas do feixe e do impacto */
@@ -5668,7 +5795,7 @@ function spawnProjectile(owner,kind){
   if(visual==="bird"){x=owner.x-dir*1.25;y=owner.y+owner.char.cfg.height*.98;}
   if(visual==="wave"){x=owner.x+dir*.55;y=owner.y+owner.char.cfg.height*.84;}
   if(visual==="car"){
-    if(arena.active){x=dir>0?-(ARENA_MODE_HALF+1):ARENA_MODE_HALF+1;y=fighterGroundY(owner);}
+    if(arena.active){x=dir>0?-(arenaMapHalf()+1):arenaMapHalf()+1;y=fighterGroundY(owner);}
     else{x=dir>0?-ARENA_CAR_X:ARENA_CAR_X;y=0;}
   }
   return spawnEntity(owner,visual,kind,{
@@ -5703,7 +5830,7 @@ function resolveBeam(owner,visual,damage,isSpecial,big,onHit){
   var heightOk=opp.y<y&&y<opp.y+opp.char.cfg.height;
   var hit=gameState==="fight"&&opp!==owner&&!opp.ko&&inFront&&dist<=5.6&&heightOk&&
     (!arena.active||arenaCanDamage(owner,opp));
-  var beamEdge=arena.active?ARENA_MODE_HALF+.5:ARENA_BEAM_EDGE;
+  var beamEdge=arena.active?arenaMapHalf()+.5:ARENA_BEAM_EDGE;
   var edgeDist=owner.facing>0?(beamEdge-owner.x):(owner.x+beamEdge);
   var len=hit?Math.max(.35,dist-.12):clamp(edgeDist,.5,arena.active?9:7.25);
   var result="none";
@@ -5830,7 +5957,7 @@ function updateProjectiles(dt){
       spawnP(px+rand(-.12,.12),py+rand(-.12,.12),rand(-.1,.18),
         -p.vx*.14+rand(-.3,.3),rand(-.2,.7),rand(-.2,.2),rand(.3,.6),
         cols[t],p.visual==="fire"||p.visual==="bird"?-1.4:2.0);
-    var projLimit=arena.active?ARENA_MODE_HALF+3:ARENA_PROJECTILE_LIMIT;
+    var projLimit=arena.active?arenaMapHalf()+3:ARENA_PROJECTILE_LIMIT;
     var dead=p.life<=0||Math.abs(px)>projLimit||py<-.4;
     /* escudo refletor: projétil, onda, pássaro e carro invertem dono/direção.
        No Arena vale o primeiro alvo válido com o escudo no caminho. */
@@ -6051,6 +6178,7 @@ function tryAction(f,type){
       shake=Math.min(.25,shake+.10);
     }else if(id==="paulo-choquelinho"){
       f.action="electricCast";f.hitDone=true;f.electricT=5;f.electricContactArmed=true;
+      f.electricAct=(f.electricAct||0)+1;f.electricDmg={};   /* teto novo por ativação */
       SFX.shock();
       burst(f.x,f.y+f.char.cfg.height*.55,.3,52,0xffe93a,3.2,.65,.8,0);
       dmgNumber(f.x,f.y+f.char.cfg.height+.3,"ELETROCUTADO!","#ffff8a");
@@ -6138,11 +6266,11 @@ function updateAction(f,dt){
            está encolhendo, vai direto para o terreno de cima */
         var tpSide=f.x<0?1:-1;
         if(arena.shrink>0){
-          f.x=tpSide*(ARENA_MODE_TOP_HALF-2.2);
-          f.y=ARENA_MODE_LEVEL_H*2;f.groundY=f.y;
+          f.x=tpSide*Math.max(1.2,arenaTopHalf()-2.2);
+          f.y=arenaTopY();f.groundY=f.y;
         }else{
           var tpLevel=Math.round(fighterGroundY(f)/ARENA_MODE_LEVEL_H);
-          var tpHalf=arenaPlatforms()[clamp(tpLevel,0,2)].half;
+          var tpHalf=arenaPlatforms()[clamp(tpLevel,0,arenaTopLevel())].half;
           f.x=tpSide*Math.max(2,tpHalf-2.2);
           f.y=fighterGroundY(f);
         }
@@ -6163,8 +6291,9 @@ function updateAction(f,dt){
       spawnEntity(f,"roots","special",{x:target.x,y:fighterGroundY(target),dir:1,vx:0,life:.85,
         radius:0,damage:0,isSpecial:true,throwable:false,reflectable:false,hitDone:true});
       if(target===opp&&opp.electricT>0){
+        if(shockCapLeft(opp,f)>0)
+          dmgNumber(f.x,f.y+f.char.cfg.height+.25,"CHOQUE!","#ffff8a");
         shockDamage(opp,f,false);
-        dmgNumber(f.x,f.y+f.char.cfg.height+.25,"CHOQUE!","#ffff8a");
       }else if(isGrounded(target)&&!target.ko){
         target.rootedT=4;target.action=null;target.stun=0;target.blocking=false;target.vx=0;
         SFX.roots();
@@ -6736,8 +6865,8 @@ function updateFighter(f,opp,intent,dt){
     if(arena.active){
       /* chão tem parede na extremidade; do topo dá para sair pela beirada
          (descer/cair) e, depois do encolhimento, cair do topo é morte */
-      bound=(arena.shrink>=1||f.y>=ARENA_MODE_LEVEL_H*2-.1)?
-        ARENA_MODE_HALF+1.2:ARENA_MODE_HALF;
+      bound=(arena.shrink>=1||f.y>=arenaTopY()-.1)?
+        arenaMapHalf()+1.2:arenaMapHalf();
     }
     f.x=clamp(f.x+f.vx*dt,-bound,bound);
     if(airborne)f.moving=f.vx>0?1:-1;
@@ -6798,7 +6927,7 @@ function separatePair(a,b){
     var aAir=isAirborne(a),bAir=isAirborne(b);
     var aShare=a.waterSuspendT>0?0:(b.waterSuspendT>0?1:((aAir&&!bAir)?.85:((!aAir&&bAir)?.15:.5)));
     var push=(min-Math.abs(d))*(d>=0?1:-1);
-    var bound=arena.active?ARENA_MODE_HALF+1.2:ARENA_HALF_WIDTH;
+    var bound=arena.active?arenaMapHalf()+1.2:ARENA_HALF_WIDTH;
     a.x=clamp(a.x-push*aShare,-bound,bound);
     b.x=clamp(b.x+push*(1-aShare),-bound,bound);
     if(arena.active){arenaPlatformSideCollision(a,a.x);arenaPlatformSideCollision(b,b.x);}
@@ -6837,10 +6966,12 @@ function updateContactEffects(dt){
         SFX.shock();
         burst((f.x+opp.x)/2,Math.max(f.y,opp.y)+.9,.3,24,0xffe93a,2.6,.45,.7,2);
         if(opp.reflectT>0){
-          dmgNumber(f.x,f.y+f.char.cfg.height+.25,"CHOQUE REFLETIDO!","#ffb3ec");
+          if(shockCapLeft(opp,f,true)>0)
+            dmgNumber(f.x,f.y+f.char.cfg.height+.25,"CHOQUE REFLETIDO!","#ffb3ec");
           shockDamage(opp,f,true);
         }else{
-          dmgNumber(opp.x,opp.y+opp.char.cfg.height+.25,"CHOQUE!","#ffff8a");
+          if(shockCapLeft(f,opp)>0)
+            dmgNumber(opp.x,opp.y+opp.char.cfg.height+.25,"CHOQUE!","#ffff8a");
           shockDamage(f,opp,false);
         }
       }else if(separated)f.electricContactArmed=true;
@@ -7345,7 +7476,7 @@ function chipsHTML(f,opp){
     else h+='<span class="chip shield">ESCUDO: PRONTO</span>';
   }
   if(f.invertT>0)h+='<span class="chip invert">CONTROLES INVERTIDOS '+fmtT(f.invertT)+'</span>';
-  if(f.electricT>0)h+='<span class="chip electric">ELETROCUTADO '+fmtT(f.electricT)+' · CHOQUE 3 HP</span>';
+  if(f.electricT>0)h+='<span class="chip electric">ELETROCUTADO '+fmtT(f.electricT)+' · CHOQUE 3 HP · MÁX 50</span>';
   if(f.phoenixT>0)h+='<span class="chip ignite">FÊNIX PEGANDO FOGO '+fmtT(f.phoenixT)+'</span>';
   if(f.kimonoT>0)h+='<span class="chip status">KIMONO · VELOCIDADE ×2 · '+fmtT(f.kimonoT)+'</span>';
   if(f.rootedT>0)h+='<span class="chip root">PRESO NAS RAÍZES '+fmtT(f.rootedT)+'</span>';
@@ -7392,6 +7523,9 @@ function arenaConfigSummaryText(){
     " · mapa: "+mapById(arena.mapChoice).name;
   if(arenaIsTeams()&&arena.humans===2)
     txt+=" · Jogador 2 na "+(arena.human2Team==="same"?"mesma equipe":"equipe adversária");
+  txt+=" · "+(total<=5?"mapa metade com 2 superfícies":"mapa completo com 3 superfícies");
+  if(!arenaIsTeams())
+    txt+=" · joga as "+arena.bestOf+" rodadas completas e, se empatar na liderança, rodada de desempate só entre os líderes";
   txt+=". Partida de 2:00 — aos 1:00 a arena encolhe até sobrar só o terreno de cima (60%).";
   return txt;
 }
@@ -7563,35 +7697,38 @@ function arenaEnsureFighters(){
   F.forEach(function(f){f.model.root.visible=false;});
 }
 function arenaSpawnPositions(){
-  var n=arena.participants.length;
-  /* 8 pontos de nascimento espalhados pelos 3 andares (dentro de cada
-     plataforma); com menos lutadores, escolhe pontos bem distribuídos */
-  var base=[
-    {x:-18,level:0},{x:-10.5,level:1},{x:-6,level:2},{x:-2.5,level:0},
-    {x:2.5,level:0},{x:6,level:2},{x:10.5,level:1},{x:18,level:0}
+  /* pontos de nascimento espalhados pelas superfícies do mapa da
+     partida (frações da meia-largura, dentro de cada plataforma);
+     no desempate só os líderes nascem — os demais ficam fora */
+  var half=arenaMapHalf();
+  var base=arenaSurfaceCount()===2?[
+    {x:-.78*half,level:0},{x:-.32*half,level:1},{x:0,level:1},
+    {x:.32*half,level:1},{x:.78*half,level:0}
+  ]:[
+    {x:-.84*half,level:0},{x:-.49*half,level:1},{x:-.28*half,level:2},{x:-.12*half,level:0},
+    {x:.12*half,level:0},{x:.28*half,level:2},{x:.49*half,level:1},{x:.84*half,level:0}
   ];
-  var slots=[];
-  if(n===3)slots=[base[1],base[4],base[6]];
+  var fighters=arenaFighters().filter(function(f){return arenaInTiebreak(f);});
+  var n=fighters.length,slots=[];
+  if(n===3&&arenaSurfaceCount()===3)slots=[base[1],base[4],base[6]];
   else for(var i=0;i<n;i++){
-    var idx=n===1?3:Math.round(i*(base.length-1)/(n-1));
+    var idx=n===1?Math.floor(base.length/2):Math.round(i*(base.length-1)/(n-1));
     slots.push(base[idx]);
   }
   if(arenaIsTeams()){
     /* equipes começam em metades opostas, níveis espelhados */
     var left=slots.filter(function(s2){return s2.x<0;});
     var right=slots.filter(function(s2){return s2.x>0;});
-    var t0=arenaFighters().filter(function(f){return f.team===0;});
-    var t1=arenaFighters().filter(function(f){return f.team===1;});
+    var t0=fighters.filter(function(f){return f.team===0;});
+    var t1=fighters.filter(function(f){return f.team===1;});
     t0.forEach(function(f,idx){var sl=left[idx%left.length];f.x=sl.x;f.groundY=sl.level*ARENA_MODE_LEVEL_H;});
     t1.forEach(function(f,idx){var sl=right[idx%right.length];f.x=sl.x;f.groundY=sl.level*ARENA_MODE_LEVEL_H;});
   }else{
-    AF.forEach(function(f,idx){
-      if(idx>=n)return;
+    fighters.forEach(function(f,idx){
       f.x=slots[idx].x;f.groundY=slots[idx].level*ARENA_MODE_LEVEL_H;
     });
   }
-  AF.forEach(function(f,idx){
-    if(idx>=n)return;
+  fighters.forEach(function(f){
     f.y=f.groundY;
     f.facing=f.x<=0?1:-1;
     f.model.root.position.set(f.x,f.y,0);
@@ -7609,7 +7746,8 @@ function arenaBuildCards(){
   arena.cardEls=AF.slice(0,arena.participants.length).map(function(f){
     var slot=arena.participants[f.arenaIndex];
     var el=document.createElement("div");
-    el.className="arena-card"+(arenaIsTeams()?" team"+f.team:"");
+    el.className="arena-card"+(arenaIsTeams()?" team"+f.team:"")+
+      (arena.tiebreak?(arenaInTiebreak(f)?" tiebreak":" out"):"");
     var cardName=slot.nick?escHtml(slot.nick):arenaShortName(f.char.name);
     var cardSub=slot.nick?(arenaShortName(f.char.name)+" · "+escHtml(f.skin.skinName)):arenaParticipantLabel(slot);
     el.innerHTML='<div class="ac-head"><div class="ac-photo"><img src="'+f.skin.face+'" alt="">'+
@@ -7642,7 +7780,8 @@ function arenaUpdateHUD(){
     $("arenaScoreR").textContent=arena.scores[1]+"  "+arenaTeamName(1);
   }else{
     $("arenaScoreL").textContent="TODOS CONTRA TODOS";
-    $("arenaScoreR").textContent="ROUND "+round+" · MELHOR DE "+arena.bestOf;
+    $("arenaScoreR").textContent=arena.tiebreak?"⚔ DESEMPATE":
+      "ROUND "+round+" DE "+arena.bestOf;
   }
   var warn=$("arenaWarning"),warnText="";
   if(gameState==="fight"&&roundTimer<=ARENA_MODE_SHRINK_AT+5&&roundTimer>ARENA_MODE_SHRINK_AT)
@@ -7651,8 +7790,12 @@ function arenaUpdateHUD(){
     warnText="⚠ A ARENA ESTÁ ENCOLHENDO — FIQUE NO TERRENO DE CIMA!";
   else if(gameState==="fight"&&arena.shrink>=1)
     warnText="SÓ O TERRENO DE CIMA — NÃO CAIA!";
+  var tiebreakText=(arena.tiebreak&&gameState!=="matchEnd")?
+    "⚔ DESEMPATE — SÓ OS LÍDERES: "+arenaTiebreakNames():"";
+  if(tiebreakText)warnText=warnText?tiebreakText+" · "+warnText:tiebreakText;
   warn.textContent=warnText;
   warn.classList.toggle("show",!!warnText);
+  warn.classList.toggle("tiebreak",!!tiebreakText&&arena.shrink<=0);
   if(!arena.cardEls)return;
   AF.slice(0,arena.participants.length).forEach(function(f,i){
     var c=arena.cardEls[i];if(!c)return;
@@ -7661,15 +7804,20 @@ function arenaUpdateHUD(){
     c.hpNum.textContent=Math.ceil(Math.max(0,f.hp))+" HP";
     c.meterFill.style.width=clamp(f.meter,0,100)+"%";
     c.meter.classList.toggle("full",f.meter>=100);
-    if(f.meter>=100)c.power.textContent="★ ESPECIAL PRONTO! ★";
+    var out=arena.tiebreak&&!arenaInTiebreak(f);
+    if(out)c.power.textContent="FORA DO DESEMPATE";
+    else if(f.meter>=100)c.power.textContent="★ ESPECIAL PRONTO! ★";
     else c.power.innerHTML='<span class="ac-power-prefix">PODER: </span>'+
       f.skin.powerLabel.toUpperCase();
     c.wins.textContent="★"+(arenaIsTeams()?arena.scores[f.team]:f.wins);
-    c.root.classList.toggle("ko",!!f.ko);
+    c.root.classList.toggle("ko",!!f.ko&&!out);
+    c.root.classList.toggle("out",out);
+    c.root.classList.toggle("tiebreak",arena.tiebreak&&!out);
   });
 }
 function arenaResetRound(){
-  arena.shrink=0;arena.safeHalf=ARENA_MODE_HALF;arena.camSnap=true;
+  arena.shrink=0;arena.safeHalf=arenaMapHalf();arena.camSnap=true;
+  arena.tiebreakWinner=-1;
   arena.zoom=2;arenaRefreshZoomBtn();   /* todo round começa no ZOOM 2x */
   arena.shrinkWarned=false;arena.shrinkAnnounced=false;arena.shrinkDone=false;
   arena.roundEndPending=false;
@@ -7682,6 +7830,13 @@ function arenaResetRound(){
     f.model.root.visible=true;
   });
   arenaSpawnPositions();
+  if(arena.tiebreak)AF.forEach(function(f,i){
+    if(i>=arena.participants.length||arenaInTiebreak(f))return;
+    f.hp=0;f.ko=true;f.koT=0;f.eliminated=true;f.fallDeath=false;
+    f.x=0;f.y=-5;f.groundY=-5;f.vx=0;f.vy=0;
+    f.model.root.visible=false;
+    f.model.root.position.set(0,-5,0);
+  });
   clearProjectiles();
   arenaUpdatePlatformVisuals();
   arenaBuildCards();
@@ -7691,7 +7846,8 @@ function arenaBeginIntro(){
   gameState="intro";stateT=0;introPhase=0;roundTimer=ARENA_MODE_TIME;
   /* convidado do Arena online recebe anúncio e sino do anfitrião */
   if(!(arena.online&&arena.onlineRole==="guest")){
-    announce("ROUND "+round,round%2===0,1050);
+    if(arena.tiebreak)announce("DESEMPATE!",true,1400);
+    else announce("ROUND "+round,round%2===0,1050);
     SFX.bell();
   }
   updateMusic();
@@ -7702,6 +7858,9 @@ function arenaStartMatch(keepResolvedMap){
   /* vindo do lobby, vale o mapa sorteado mostrado lá; revanche sorteia outro */
   if(arena.mapChoice==="random"&&!keepResolvedMap)arena.resolvedMap=randomMapId();
   arena.active=true;humanSide=0;
+  arena.tiebreak=false;arena.tiebreakIds=[];arena.tiebreakCount=0;
+  arena.tiebreakWinner=-1;arena.lastTiedIds=[];arena.championViaTiebreak=false;
+  arena.layoutHalf=null;arena.layoutSurfaces=null;
   mode=arena.online?(arena.onlineRole==="host"?"online-host":"online-guest"):"arena";
   setMap(arena.resolvedMap);
   arenaApplySceneScale(true);
@@ -7729,6 +7888,9 @@ function arenaStartMatch(keepResolvedMap){
 }
 function arenaCleanup(){
   arena.online=false;arena.onlineRole="";
+  arena.tiebreak=false;arena.tiebreakIds=[];arena.tiebreakCount=0;
+  arena.tiebreakWinner=-1;arena.lastTiedIds=[];arena.championViaTiebreak=false;
+  arena.layoutHalf=null;arena.layoutSurfaces=null;
   if(!arena.active&&!arenaGroup.visible){
     $("arenaHud").style.display="none";
     $("arenaIndicators").style.display="none";
@@ -7755,6 +7917,7 @@ function arenaAliveGroups(){
 }
 function arenaEliminate(f,attacker,reason){
   if(!arena.active||f.ko||gameState!=="fight")return false;
+  if(arena.tiebreak&&!arenaInTiebreak(f))return false;
   f.hp=0;f.ko=true;f.koT=0;f.eliminated=true;
   f.fallDeath=(reason==="fall"||reason==="shrink");
   f.action=null;f.blocking=false;f.moving=0;
@@ -7773,9 +7936,14 @@ function arenaEliminate(f,attacker,reason){
   if(arenaAliveGroups().length<=1)arena.roundEndPending=true;
   return true;
 }
-function arenaEndRound(winnerGroup,timeout){
+function arenaEndRound(winnerGroup,timeout,tiedGroups){
   if(gameState!=="fight")return;
   gameState="roundEnd";stateT=0;arena.roundEndPending=false;
+  arena.tiebreakWinner=(arena.tiebreak&&winnerGroup&&winnerGroup.fighter)?
+    winnerGroup.fighter.arenaIndex:-1;
+  arena.lastTiedIds=tiedGroups?tiedGroups.map(function(g){return g.fighter.arenaIndex;}):
+    (winnerGroup?[winnerGroup.fighter.arenaIndex]:
+      (arena.tiebreak?arena.tiebreakIds.slice():[]));
   AF.forEach(function(f){
     f.laserWarnT=0;f.laserT=0;f.laserHit=false;f.laserLen=0;f.chainPendingT=0;
   });
@@ -7787,15 +7955,17 @@ function arenaEndRound(winnerGroup,timeout){
     }else{
       winnerGroup.fighter.wins++;
       arena.winnerTeam=-1;
-      arena.lastRoundLabel=winnerGroup.fighter.char.name+" VENCE O ROUND!";
+      arena.lastRoundLabel=winnerGroup.fighter.char.name+
+        (arena.tiebreak?" VENCE O DESEMPATE!":" VENCE O ROUND!");
     }
     announce(arena.lastRoundLabel,false,2100);
     SFX.roundEnd();
     slowmoT=.55;timeScale=.4;
   }else{
     arena.winnerTeam=-1;
-    arena.lastRoundLabel="ROUND EMPATADO!";
-    announce(timeout?"TEMPO ESGOTADO — EMPATE!":"EMPATE!",false,2100);
+    arena.lastRoundLabel=arena.tiebreak?"DESEMPATE EMPATADO!":"ROUND EMPATADO!";
+    announce(arena.tiebreak?"EMPATE NO DESEMPATE — REPETE!":
+      (timeout?"TEMPO ESGOTADO — EMPATE!":"EMPATE!"),false,2100);
     SFX.roundEnd();
   }
   arenaUpdateHUD();
@@ -7809,7 +7979,9 @@ function arenaCheckRoundEnd(timeout){
   /* tempo esgotado com vários vivos: maior HP (equipe: soma dos vivos) */
   var sorted=groups.slice().sort(function(a,b){return b.hp-a.hp;});
   if(sorted.length>1&&Math.abs(sorted[0].hp-sorted[1].hp)<.001){
-    arenaEndRound(null,true);return true;
+    /* empate de HP no topo: no desempate, repete só com quem empatou */
+    var tied=sorted.filter(function(g){return Math.abs(g.hp-sorted[0].hp)<.001;});
+    arenaEndRound(null,true,tied);return true;
   }
   arenaEndRound(sorted[0],true);
   return true;
@@ -7821,9 +7993,19 @@ function arenaMatchWinner(){
     if(arena.scores[1]>=target)return {team:1,label:arenaTeamName(1)+" VENCE!"};
     return null;
   }
-  for(var i=0;i<AF.length;i++)
-    if(i<arena.participants.length&&AF[i].wins>=target)
-      return {team:-1,fighter:AF[i],label:AF[i].char.name+" VENCE!"};
+  /* todos contra todos: melhor de 3/5/7 joga TODAS as rodadas,
+     mesmo com maioria decidida antes; campeão só no fim — líder
+     único leva, empate na liderança vai para o desempate */
+  if(arena.tiebreak){
+    if(arena.tiebreakWinner>=0&&AF[arena.tiebreakWinner])
+      return {team:-1,fighter:AF[arena.tiebreakWinner],
+        label:AF[arena.tiebreakWinner].char.name+" VENCE!"};
+    return null;
+  }
+  if(round<arena.bestOf)return null;
+  var leaders=arenaLeaders();
+  if(leaders.length===1)
+    return {team:-1,fighter:AF[leaders[0]],label:AF[leaders[0]].char.name+" VENCE!"};
   return null;
 }
 function arenaFinishRoundEnd(){
@@ -7838,7 +8020,8 @@ function arenaFinishRoundEnd(){
       arenaTeamName(0)+" "+arena.scores[0]+" × "+arena.scores[1]+" "+arenaTeamName(1):
       AF.slice(0,arena.participants.length).map(function(f){
         return f.char.name+" ★"+f.wins;}).join(" · ");
-    $("winner-sub").textContent="MODO ARENA · "+arenaFormatLabel()+" · "+scoreTxt;
+    $("winner-sub").textContent="MODO ARENA · "+arenaFormatLabel()+" · "+scoreTxt+
+      (arena.championViaTiebreak?" · CAMPEÃO NO DESEMPATE":"");
     arena.endInfo={label:w.label,team:arenaIsTeams()?w.team:-1,
       sub:$("winner-sub").textContent,
       color:$("winner-name").style.color};
@@ -7849,6 +8032,23 @@ function arenaFinishRoundEnd(){
     SFX.victory();
     updateMusic();
   }else{
+    if(!arenaIsTeams()){
+      if(!arena.tiebreak&&round>=arena.bestOf){
+        /* rodadas completas e liderança empatada: rodada extra só
+           com os líderes lutando entre si */
+        arena.tiebreak=true;
+        arena.tiebreakIds=arenaLeaders();
+        arena.tiebreakCount=1;
+        arena.championViaTiebreak=true;
+      }else if(arena.tiebreak){
+        /* desempate empatado de novo: repete só com quem seguiu
+           empatado na liderança dele */
+        var subset=arena.lastTiedIds.filter(function(i){
+          return arena.tiebreakIds.indexOf(i)>=0;});
+        if(subset.length>=2)arena.tiebreakIds=subset;
+        arena.tiebreakCount++;
+      }
+    }
     round++;
     arenaResetRound();
     arenaBeginIntro();
@@ -7860,7 +8060,7 @@ function arenaUpdateShrink(dt){
     arena.shrink=clamp((ARENA_MODE_SHRINK_AT-roundTimer)/
       (ARENA_MODE_SHRINK_AT-ARENA_MODE_SHRINK_END),0,1);
   else arena.shrink=0;
-  arena.safeHalf=lerp(ARENA_MODE_HALF,ARENA_MODE_TOP_HALF,arena.shrink);
+  arena.safeHalf=lerp(arenaMapHalf(),arenaTopHalf(),arena.shrink);
   if(gameState==="fight"&&roundTimer<=ARENA_MODE_SHRINK_AT+5&&
      roundTimer>ARENA_MODE_SHRINK_AT&&!arena.shrinkWarned){
     arena.shrinkWarned=true;
@@ -7874,27 +8074,27 @@ function arenaUpdateShrink(dt){
   }
   arenaUpdatePlatformVisuals();
   if(gameState!=="fight")return;
-  var topY=ARENA_MODE_LEVEL_H*2;
+  var topY=arenaTopY();
   if(arena.shrink>=1&&!arena.shrinkDone){
     arena.shrinkDone=true;
     announce("SÓ O TERRENO DE CIMA!",false,1500);
     /* quem não estiver no terreno de cima ao fim do encolhimento morre */
     AF.slice(0,arena.participants.length).forEach(function(f){
       if(f.ko)return;
-      var onTop=f.y>=topY-.05&&Math.abs(f.x)<=ARENA_MODE_TOP_HALF+.25;
+      var onTop=f.y>=topY-.05&&Math.abs(f.x)<=arenaTopHalf()+.25;
       if(!onTop)arenaEliminate(f,null,"shrink");
     });
   }
   AF.slice(0,arena.participants.length).forEach(function(f){
-    if(f.ko)return;
+    if(f.ko||(arena.tiebreak&&!arenaInTiebreak(f)))return;
     if(f.y<-1.1)arenaEliminate(f,null,"fall");
     else if(arena.shrinkDone&&f.y<topY-.75)arenaEliminate(f,null,"fall");
   });
 }
 /* --- IA dos bots do Arena: navegação entre níveis + combate do X1 --- */
 function arenaFighterLevel(f){
-  if(isGrounded(f))return clamp(Math.round(fighterGroundY(f)/ARENA_MODE_LEVEL_H),0,2);
-  return clamp(Math.round(f.y/ARENA_MODE_LEVEL_H),0,2);
+  if(isGrounded(f))return clamp(Math.round(fighterGroundY(f)/ARENA_MODE_LEVEL_H),0,arenaTopLevel());
+  return clamp(Math.round(f.y/ARENA_MODE_LEVEL_H),0,arenaTopLevel());
 }
 function arenaBotTarget(f,dt){
   f.aiRetargetT-=dt;
@@ -7921,7 +8121,7 @@ function arenaBotIntent(f,dt){
   var level=arenaFighterLevel(f);
   var targetLevel=arenaFighterLevel(target);
   var shrinkSoon=roundTimer<=[64,68,72][f.botLevel]||arena.shrink>0;
-  var desired=shrinkSoon?2:targetLevel;
+  var desired=shrinkSoon?arenaTopLevel():targetLevel;
   if(f.navJumpCD>0)f.navJumpCD-=dt;
   var plats=arenaPlatforms();
   /* voo do super pulo: avançar para dentro até pousar no andar de cima;
@@ -7929,7 +8129,7 @@ function arenaBotIntent(f,dt){
   if(f.navSuperT>0){
     f.navSuperT-=dt;
     if(isAirborne(f)){
-      var tp=plats[clamp(f.navTargetLevel||1,1,2)];
+      var tp=plats[clamp(f.navTargetLevel||1,1,arenaTopLevel())];
       it.move=-(f.navSide||1);
       if(!f.doubleJumpUsed&&f.vy<-.5&&f.y<tp.y-.25&&Math.abs(f.x)>tp.half-.2)
         it.jump=true;
@@ -7985,10 +8185,10 @@ function arenaBotIntent(f,dt){
     /* não sair da plataforma sem querer; no topo durante o encolhimento,
        ficar longe da beirada (difícil fica mais no centro) */
     var half=plats[level].half;
-    var margin=arena.shrink>0&&level===2?[.45,.75,1.15][f.botLevel]:.32;
+    var margin=arena.shrink>0&&level===arenaTopLevel()?[.45,.75,1.15][f.botLevel]:.32;
     if(f.x>half-margin&&it.move>0&&target.x<f.x)it.move=0;
     if(f.x<-(half-margin)&&it.move<0&&target.x>f.x)it.move=0;
-    if(arena.shrink>0&&level===2&&Math.abs(f.x)>half-margin&&
+    if(arena.shrink>0&&level===arenaTopLevel()&&Math.abs(f.x)>half-margin&&
        Math.abs(target.x-f.x)>2.2)it.move=-Math.sign(f.x);
   }
   return it;
@@ -8044,16 +8244,16 @@ function arenaX1ZoomZ(aspect){
    tela, com o terreno de cima abaixo dos cards do HUD (a faixa útil
    desconta os cards em cima e uma margem embaixo). */
 function arenaWholeMapFrame(aspect,vTan){
-  var mapTop=ARENA_MODE_LEVEL_H*2+2.4,mapBottom=-1.3;
+  var mapTop=arenaTopY()+2.4,mapBottom=-1.3;
   var hudBottom=$("arenaHud").getBoundingClientRect().bottom;
   var topFrac=clamp(hudBottom/viewportH+.015,.08,.42);
   var bottomFrac=document.body.classList.contains("touch")?.13:.045;
   var band=Math.max(.34,1-topFrac-bottomFrac);
   var visH=(mapTop-mapBottom)/band;
-  var z=Math.max((ARENA_MODE_HALF+1.15)/(vTan*aspect),visH/(2*vTan));
+  var z=Math.max((arenaMapHalf()+1.15)/(vTan*aspect),visH/(2*vTan));
   var actualVisH=2*z*vTan;
   return {x:0,z:z,
-    lookY:clamp(mapTop-(.5-topFrac)*actualVisH,3.2,10.5)};
+    lookY:clamp(mapTop-(.5-topFrac)*actualVisH,2.6,10.5)};
 }
 var ARENA_ZOOM_LABELS=["MAPA","ZOOM 1x","ZOOM 2x","ZOOM 3x"];
 function arenaRefreshZoomBtn(){
@@ -8092,7 +8292,7 @@ function arenaCamera(rawDt){
       (focus.spanY+4.4)/(2*vTan));
     targetZ=Math.min(Math.max(arenaX1ZoomZ(aspect)*arena.zoom,fitZ),whole.z);
     var visHalfW=targetZ*vTan*aspect;
-    var maxCamX=Math.max(0,ARENA_MODE_HALF+1-visHalfW*.75);
+    var maxCamX=Math.max(0,arenaMapHalf()+1-visHalfW*.75);
     targetX=clamp(focus.cx,-maxCamX,maxCamX);
     targetLookY=Math.max(1.35,focus.cy+.35);
   }else{
@@ -8104,9 +8304,9 @@ function arenaCamera(rawDt){
   var blendT=clamp((arena.shrink-.15)/.85,0,1);
   var blend=blendT*blendT*(3-2*blendT);
   if(blend>0){
-    var topHalfW=ARENA_MODE_TOP_HALF+1.3;
+    var topHalfW=arenaTopHalf()+1.3;
     var topZ=(topHalfW/(vTan*aspect))*1.03+2.2;
-    var topLookY=ARENA_MODE_LEVEL_H*2+0.10*(2*topZ*vTan);
+    var topLookY=arenaTopY()+0.10*(2*topZ*vTan);
     targetX=lerp(targetX,0,blend);
     targetLookY=lerp(targetLookY,topLookY,blend);
     targetZ=lerp(targetZ,topZ,blend);
@@ -9927,7 +10127,10 @@ function aoConfigSummaryText(){
     " · "+total+" lutadores ("+humans+" humano"+(humans===1?"":"s")+" + "+bots+" bot"+
     (bots===1?"":"s")+" "+arenaBotLabel(ao.config.botLevel).toLowerCase()+") · melhor de "+
     ao.config.bestOf+" · fogo amigo "+(ao.config.friendlyFire?"LIGADO":"desligado")+
-    " · mapa: "+mapById(ao.config.mapChoice).name+" · prontos: "+ready+"/"+humans+
+    " · mapa: "+mapById(ao.config.mapChoice).name+
+    " · "+(total<=5?"mapa metade com 2 superfícies":"mapa completo com 3 superfícies")+
+    (aoIsTeams()?"":" · joga as "+ao.config.bestOf+" rodadas completas e, se empatar na liderança, rodada de desempate só entre os líderes")+
+    " · prontos: "+ready+"/"+humans+
     ". Partida de 2:00 — aos 1:00 a arena encolhe até sobrar só o terreno de cima (60%).";
   if(humans>total)txt+=" ⚠ Há mais humanos ("+humans+") que vagas ("+total+") — o anfitrião precisa aumentar o total ou mudar o formato.";
   return txt;
@@ -10200,10 +10403,14 @@ function aoSendSnapshot(){
   aoBroadcast({type:"aoSnap",code:ao.code,seq:++ao.snapSeq,matchId:ao.matchId,
     gs:gameState,round:round,timer:roundTimer,paused:paused,
     shrink:arena.shrink,safeHalf:arena.safeHalf,scores:arena.scores.slice(),
+    mapHalf:arenaMapHalf(),surfaces:arenaSurfaceCount(),topHalf:arenaTopHalf(),
+    tiebreak:arena.tiebreak,tiebreakIds:arena.tiebreakIds.slice(),
+    tiebreakCount:arena.tiebreakCount,
     mapId:arena.resolvedMap,endInfo:arena.endInfo,
     F:AF.slice(0,arena.participants.length).map(function(f){
       var s=fighterSnapshot(f);
       s.groundY=f.groundY;s.team=f.team;s.eliminated=!!f.eliminated;
+      s.out=arena.tiebreak&&!arenaInTiebreak(f);
       s.fallDeath=!!f.fallDeath;s.superJumpT=f.superJumpT;s.skinId=f.skin.id;
       return s;
     }),
@@ -10221,6 +10428,11 @@ function aoApplySnapshot(dt){
   var alpha=1;
   if(prev&&curr._recv>prev._recv)
     alpha=clamp(((now-70)-prev._recv)/(curr._recv-prev._recv),0,1);
+  if(typeof curr.mapHalf==="number")arena.layoutHalf=curr.mapHalf;
+  if(typeof curr.surfaces==="number")arena.layoutSurfaces=curr.surfaces;
+  arena.tiebreak=!!curr.tiebreak;
+  arena.tiebreakIds=Array.isArray(curr.tiebreakIds)?curr.tiebreakIds.slice():[];
+  arena.tiebreakCount=curr.tiebreakCount||0;
   if(isMapId(curr.mapId)&&currentMapId!==curr.mapId){
     online.hostMapId=curr.mapId;setMap(curr.mapId);
     arena.resolvedMap=curr.mapId;arenaApplySceneScale(true);
@@ -10228,7 +10440,7 @@ function aoApplySnapshot(dt){
   var prevGs=gameState;
   gameState=curr.gs;round=curr.round;roundTimer=Math.max(0,curr.timer-age);
   arena.shrink=curr.shrink||0;
-  arena.safeHalf=typeof curr.safeHalf==="number"?curr.safeHalf:ARENA_MODE_HALF;
+  arena.safeHalf=typeof curr.safeHalf==="number"?curr.safeHalf:arenaMapHalf();
   arena.scores=curr.scores||[0,0];
   if(!!curr.paused!==paused)setPaused(!!curr.paused);
   if(round!==ao.lastRound||(prevGs!=="intro"&&gameState==="intro")){
@@ -10263,6 +10475,7 @@ function aoApplySnapshot(dt){
       return {rate:b.rate,t:Math.max(0,b.t-age),tick:0,
         ticksLeft:Math.ceil(Math.max(0,b.t-age)),tag:b.tag};});
     f.ko=s.ko;f.koT=s.koT+age;f.eliminated=!!s.eliminated;f.fallDeath=!!s.fallDeath;
+    f.model.root.visible=!s.out;   /* fora do desempate: some da arena, card apagado */
     f.doubleJumpT=Math.max(0,s.doubleJumpT-age);f.doubleJumpUsed=s.doubleJumpUsed;
     f.superJumpT=Math.max(0,(s.superJumpT||0)-age);f.flashT=s.flashT;
     if(f.ignitedT>0||f.phoenixT>0)for(var j=0;j<2;j++)
@@ -11129,6 +11342,7 @@ window.RHEMA_FIGHT_DEBUG={
   GRAVITY:GRAVITY,JUMP_VELOCITY:JUMP_VELOCITY,
   updateLaser:updateLaser,burnRate:burnRate,PHOENIX_DMG_CAP:PHOENIX_DMG_CAP,
   phoenixDamage:phoenixDamage,phoenixCapLeft:phoenixCapLeft,addBurn:addBurn,tickStatuses:tickStatuses,
+  SHOCK_DMG_CAP:SHOCK_DMG_CAP,shockDamage:shockDamage,shockCapLeft:shockCapLeft,
   camera:function(){return {x:camera.position.x,y:camera.position.y,z:camera.position.z,fov:camera.fov,aspect:camera.aspect};},
   projectiles:function(){return projectiles;},
   state:function(){return {gameState:gameState,mode:mode,humanSide:humanSide,round:round,roundTimer:roundTimer};},
@@ -11185,6 +11399,9 @@ window.RHEMA_FIGHT_DEBUG={
   arenaEliminate:arenaEliminate,arenaCheckRoundEnd:arenaCheckRoundEnd,
   arenaFinishRoundEnd:arenaFinishRoundEnd,arenaBotIntent:arenaBotIntent,
   arenaPlatforms:arenaPlatforms,arenaPlatformHalf:arenaPlatformHalf,
+  arenaMapHalf:arenaMapHalf,arenaSurfaceCount:arenaSurfaceCount,
+  arenaTopHalf:arenaTopHalf,arenaTopY:arenaTopY,arenaLeaders:arenaLeaders,
+  arenaMatchWinner:arenaMatchWinner,
   arenaTrampolins:arenaTrampolins,arenaTrampolinAt:arenaTrampolinAt,
   ARENA_MODE_HALF:ARENA_MODE_HALF,ARENA_MODE_MID_HALF:ARENA_MODE_MID_HALF,
   ARENA_MODE_TOP_HALF:ARENA_MODE_TOP_HALF,ARENA_MODE_LEVEL_H:ARENA_MODE_LEVEL_H,
@@ -11206,6 +11423,10 @@ window.RHEMA_FIGHT_DEBUG={
     total:arenaTotal(),humans:arena.humans,botLevel:arena.botLevel,
     bestOf:arena.bestOf,friendlyFire:arena.friendlyFire,scores:arena.scores.slice(),
     shrink:arena.shrink,safeHalf:arena.safeHalf,zoom:arena.zoom,
+    mapHalf:arenaMapHalf(),surfaces:arenaSurfaceCount(),
+    topHalf:arenaTopHalf(),topY:arenaTopY(),
+    tiebreak:arena.tiebreak,tiebreakIds:arena.tiebreakIds.slice(),
+    tiebreakCount:arena.tiebreakCount,wins:AF.slice(0,arena.participants.length).map(function(f){return f.wins;}),
     round:round,roundTimer:roundTimer,
     gameState:gameState,participants:arena.participants.map(function(x){
       return {human:x.human,team:x.team,skinId:x.skinId};})};},
